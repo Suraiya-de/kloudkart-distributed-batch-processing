@@ -1,0 +1,30 @@
+# Secrets: only ever in .env, never committed
+.env
+.env.*
+!resources/.env.example
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.cache/
+.local/
+.jupyter/
+.ipython/
+.config/
+.npm/
+.conda/
+
+# Output of the Pandas baseline run (regenerated, not source)
+baseline_report.csv
+
+# Scratch experiments and local pip installs for benchmarks
+scratch/
+.pylibs/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Built artefacts
+dist/

@@ -1,0 +1,242 @@
+{
+  "run_id": "rebuild-20261211T230410Z-67370f",
+  "job": "rebuild",
+  "status": "failed",
+  "message": "AnalysisException: [INVALID_NON_DETERMINISTIC_EXPRESSIONS] The operator expects a deterministic expression, but the actual expression is \"((order_id = order_id) AND (line_no = line_no))\", \"exists(order_id, line_no)\". SQLSTATE: 42K0E; line 2 pos 8;\nReplaceData RelationV2[order_id#2890, line_no#2891, order_ts#2892, order_date#2893, order_ts_recorded#2894, ts_correction_seconds#2895, customer_id#2896L, product_id#2897, category#2898, quantity#2899, unit_price_ghs#2900, gross_ghs#2901, discount_ghs#2902, discount_ghs_exported#2903, net_ghs#2904, promo_code#2905, channel#2906, city#2907, status#2908, status_is_final#2909, exported_at#2910, export_copies#2911, source_system#2912, source_file#2913, ingest_run_id#2914] lake.dev_curated.order_lines.branch_staging\n:  +- Filter ((outer(order_id#2890) = order_id#3017) AND (outer(line_no#2891) = line_no#3018))\n:     +- SubqueryAlias c\n:        +- SubqueryAlias kk_corrections_to_apply\n:           +- View (`kk_corrections_to_apply`, [order_id#3017, line_no#3018, correct_discount_ghs#3019, reason#3020, raised_on#3021])\n:              +- Project [order_id#3017, line_no#3018, correct_discount_ghs#3019, reason#3020, raised_on#3021]\n:                 +- Filter true\n:                    +- Filter (outcome#3028 = applied)\n:                       +- Project [order_id#3017, line_no#3018, correct_discount_ghs#3019, reason#3020, raised_on#3021, file_row#3016, order_ts#2136, gross_ghs#2145, discount_before#3027, outcome#3028]\n:                          +- Project [order_id#3017, line_no#3018, correct_discount_ghs#3019, reason#3020, raised_on#3021, file_row#3016, _dup#3023, _amounts#3026, order_ts#2136, gross_ghs#2145, discount_before#3027, CASE WHEN (((isnull(order_id#3017) OR isnull(line_no#3018)) OR isnull(correct_discount_ghs#3019)) OR isnull(raised_on#3021)) THEN invalid WHEN _dup#3023 THEN duplicate_in_file WHEN (_amounts#3026 > 1) THEN conflicting_amounts WHEN isnull(gross_ghs#2145) THEN no_matching_order_line WHEN ((correct_discount_ghs#3019 < cast(cast(",
+  "args": {
+    "profile": "tuned",
+    "conf": null
+  },
+  "profile": "tuned",
+  "git_sha": "unknown",
+  "data_root": "/home/jovyan/data/dev",
+  "env": "dev",
+  "started_at": "2026-12-11T23:04:10.246914+00:00",
+  "seconds": 170.26,
+  "phases": [
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 5.24
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.15
+    },
+    {
+      "phase": "reference",
+      "seconds": 2.53
+    },
+    {
+      "phase": "events",
+      "seconds": 146.72
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 10.98
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 2.01
+    }
+  ],
+  "facts": {
+    "raw_files": {
+      "clickstream": 9198,
+      "orders": 25
+    },
+    "event_files_read": 9198,
+    "events_raw_rows_read": 2161783,
+    "reconciliation_raw": {
+      "clickstream": {
+        "2025-05": {
+          "raw_rows": 79165
+        },
+        "2025-04": {
+          "raw_rows": 75913
+        },
+        "2024-11": {
+          "raw_rows": 70199
+        },
+        "2024-12": {
+          "raw_rows": 101743
+        },
+        "2025-03": {
+          "raw_rows": 74852
+        },
+        "2025-06": {
+          "raw_rows": 79484
+        },
+        "2025-02": {
+          "raw_rows": 65139
+        },
+        "2024-10": {
+          "raw_rows": 66763
+        },
+        "2025-01": {
+          "raw_rows": 65495
+        },
+        "2024-09": {
+          "raw_rows": 1
+        },
+        "2025-07": {
+          "raw_rows": 77753
+        },
+        "2026-02": {
+          "raw_rows": 97105
+        },
+        "2025-10": {
+          "raw_rows": 92457
+        },
+        "2026-09": {
+          "raw_rows": 107783
+        },
+        "2026-01": {
+          "raw_rows": 89226
+        },
+        "2026-04": {
+          "raw_rows": 99443
+        },
+        "2026-08": {
+          "raw_rows": 109854
+        },
+        "2026-03": {
+          "raw_rows": 98621
+        },
+        "2026-06": {
+          "raw_rows": 101543
+        },
+        "2026-07": {
+          "raw_rows": 108019
+        },
+        "2026-05": {
+          "raw_rows": 102966
+        },
+        "2025-11": {
+          "raw_rows": 92943
+        },
+        "2025-12": {
+          "raw_rows": 135651
+        },
+        "2025-09": {
+          "raw_rows": 84076
+        },
+        "2025-08": {
+          "raw_rows": 85589
+        }
+      },
+      "orders": {
+        "2025-05": {
+          "raw_rows": 3755
+        },
+        "2024-12": {
+          "raw_rows": 4938
+        },
+        "2025-06": {
+          "raw_rows": 3535
+        },
+        "2025-04": {
+          "raw_rows": 3510
+        },
+        "2024-11": {
+          "raw_rows": 3198
+        },
+        "2025-03": {
+          "raw_rows": 3530
+        },
+        "2025-01": {
+          "raw_rows": 3099
+        },
+        "2025-02": {
+          "raw_rows": 3148
+        },
+        "2024-10": {
+          "raw_rows": 3208
+        },
+        "2026-09": {
+          "raw_rows": 4947
+        },
+        "2026-08": {
+          "raw_rows": 5319
+        },
+        "2026-07": {
+          "raw_rows": 5148
+        },
+        "2025-12": {
+          "raw_rows": 6324
+        },
+        "2026-04": {
+          "raw_rows": 4756
+        },
+        "2026-03": {
+          "raw_rows": 4685
+        },
+        "2026-06": {
+          "raw_rows": 4824
+        },
+        "2026-05": {
+          "raw_rows": 4737
+        },
+        "2026-02": {
+          "raw_rows": 4192
+        },
+        "2025-10": {
+          "raw_rows": 4539
+        },
+        "2025-11": {
+          "raw_rows": 9012
+        },
+        "2025-09": {
+          "raw_rows": 3898
+        },
+        "2025-08": {
+          "raw_rows": 4057
+        },
+        "2026-01": {
+          "raw_rows": 4077
+        },
+        "2025-07": {
+          "raw_rows": 3699
+        }
+      }
+    },
+    "rows_read_for_other_months": {
+      "clickstream": 0,
+      "orders": 0
+    },
+    "order_raw_rows_read": 106135,
+    "correction_outcomes": {
+      "applied": 27,
+      "duplicate_in_file": 2,
+      "no_matching_order_line": 5
+    },
+    "corrections_applied_in_scope": 27
+  },
+  "published": {},
+  "spark_app_id": "local-1797030241366",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  }
+}

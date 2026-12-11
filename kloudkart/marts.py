@@ -1,0 +1,247 @@
+"""Analytical marts built from the curated tables (staging branch).
+
+hourly_activity
+    Storefront events and order revenue per hour and category, plus a
+    whole-site row (category = 'ALL'). Every promotion window starts and ends
+    on the hour, so promotion figures and their baselines are sums of rows of
+    this small table (~90 k rows for two years) instead of fresh scans of 100 M
+    events. Rebuilt for the months in scope only.
+
+promo_performance / promo_baseline_days
+    One row per promotion: what happened inside its window, against the mean
+    of the same clock window on comparable ordinary days. Recomputed whole on
+    every run (it is tiny), so a single-month reprocess can never leave it
+    out of step with the curated tables.
+
+Definitions (also in ADR-005 and the memo):
+* revenue net of discount = gross - discount, for delivered and pending lines.
+  Cancelled lines never count; returned lines are reported separately, because
+  the money went back.
+* a comparable ordinary day = same weekday as the promotion, within 5 weeks
+  either side, in the same season (Dec 1-24 peak, Jan 1-10 lull, otherwise
+  normal), with no promotion of any kind and not a dark day.
+* bulk buyer = a customer whose median line quantity is 10 or more (one
+  reseller account). Their orders are real revenue but arrive at random, a
+  few a day, each worth hundreds of ordinary orders; the lift is reported with
+  and without them.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import functions as F
+
+from . import config as C
+from . import transform as X
+from .runtime import RunContext
+
+CATEGORIES_ALL = "ALL"
+BASELINE_WEEKS = 5
+BULK_MEDIAN_QTY = 10
+
+
+def _scope(col: str, scope: str | None):
+    if scope is None:
+        return F.lit(True)
+    start, end = X.month_bounds(scope)
+    return (F.col(col) >= F.lit(start)) & (F.col(col) < F.lit(end))
+
+
+def bulk_buyers(order_lines: DataFrame) -> DataFrame:
+    return (order_lines.groupBy("customer_id")
+            .agg(F.expr("percentile(quantity, 0.5)").alias("median_qty"))
+            .filter(F.col("median_qty") >= BULK_MEDIAN_QTY)
+            .select("customer_id", F.lit(True).alias("is_bulk")))
+
+
+def hourly_activity(events: DataFrame, order_lines: DataFrame, bulk: DataFrame,
+                    scope: str | None, run_id: str) -> DataFrame:
+    ev = events.filter(_scope("event_ts", scope)).withColumn(
+        "hour_start", F.date_trunc("hour", "event_ts"))
+    t = F.col("event_type")
+    e = (ev.rollup("hour_start", "category").agg(
+            F.sum((t == "view").cast("long")).alias("views"),
+            F.sum((t == "search").cast("long")).alias("searches"),
+            F.sum((t == "cart_add").cast("long")).alias("cart_adds"),
+            F.sum((t == "wishlist").cast("long")).alias("wishlists"),
+            F.sum((t == "purchase").cast("long")).alias("purchase_events"),
+            F.grouping_id().alias("_g"))
+         # rollup also yields (NULL hour) and (hour, NULL category = searches);
+         # keep real categories and the per-hour total only
+         .filter("hour_start IS NOT NULL AND (_g = 1 OR category IS NOT NULL)")
+         .withColumn("category", F.when(F.col("_g") == 1, CATEGORIES_ALL)
+                     .otherwise(F.col("category"))).drop("_g"))
+
+    ol = (order_lines.filter(_scope("order_ts", scope))
+          .join(F.broadcast(bulk), "customer_id", "left")
+          .withColumn("hour_start", F.date_trunc("hour", "order_ts")))
+    st = F.col("status")
+    booked = st.isin("delivered", "pending")
+    bulk_c = F.coalesce(F.col("is_bulk"), F.lit(False))
+    dec0 = F.lit(0).cast("decimal(18,2)")
+    o = (ol.rollup("hour_start", "category").agg(
+            F.countDistinct(F.when(st != "cancelled", F.col("order_id"))).alias("orders"),
+            F.countDistinct(F.when((st != "cancelled") & bulk_c, F.col("order_id")))
+             .alias("bulk_orders"),
+            F.sum((st != "cancelled").cast("long")).alias("order_lines"),
+            F.sum(F.when(booked, F.col("quantity")).otherwise(0)).cast("long").alias("units"),
+            F.sum(F.when(booked, F.col("gross_ghs")).otherwise(dec0)).alias("gross_ghs"),
+            F.sum(F.when(booked, F.col("discount_ghs")).otherwise(dec0)).alias("discount_ghs"),
+            F.sum(F.when(booked, F.col("net_ghs")).otherwise(dec0)).alias("net_ghs"),
+            F.sum(F.when(booked & bulk_c, F.col("net_ghs")).otherwise(dec0)).alias("bulk_net_ghs"),
+            F.sum(F.when(st == "returned", F.col("net_ghs")).otherwise(dec0)).alias("returned_net_ghs"),
+            F.sum(F.when(st == "cancelled", F.col("net_ghs")).otherwise(dec0)).alias("cancelled_net_ghs"),
+            F.sum(F.when(st == "pending", F.col("net_ghs")).otherwise(dec0)).alias("pending_net_ghs"),
+            F.sum(F.when(booked & (F.col("discount_ghs") != F.col("discount_ghs_exported")), 1)
+                  .otherwise(0)).cast("long").alias("corrected_lines"),
+            F.grouping_id().alias("_g"))
+         .filter("hour_start IS NOT NULL AND (_g = 1 OR category IS NOT NULL)")
+         .withColumn("category", F.when(F.col("_g") == 1, CATEGORIES_ALL)
+                     .otherwise(F.col("category"))).drop("_g"))
+
+    # Complete grid: every hour x category, so quiet hours are zeros, not gaps.
+    if scope is None:
+        g_start = dt.datetime.combine(C.EARLIEST_PLAUSIBLE, dt.time())
+        g_end = dt.datetime.combine(C.HISTORY_END + dt.timedelta(days=1), dt.time())
+    else:
+        g_start, g_end = X.month_bounds(scope)
+    spark = events.sparkSession
+    cats = [r[0] for r in order_lines.select("category").distinct().collect() if r[0]] \
+        + [CATEGORIES_ALL]
+    grid = spark.sql(
+        f"SELECT explode(sequence(TIMESTAMP'{g_start}', TIMESTAMP'{g_end}' - INTERVAL 1 HOUR, "
+        f"INTERVAL 1 HOUR)) AS hour_start").crossJoin(
+        spark.createDataFrame([(c,) for c in sorted(cats)], "category string"))
+    zero_long = ["views", "searches", "cart_adds", "wishlists", "purchase_events", "orders",
+                 "bulk_orders", "order_lines", "units", "corrected_lines"]
+    zero_dec = ["gross_ghs", "discount_ghs", "net_ghs", "bulk_net_ghs", "returned_net_ghs",
+                "cancelled_net_ghs", "pending_net_ghs"]
+    out = grid.join(e, ["hour_start", "category"], "left").join(o, ["hour_start", "category"], "left")
+    out = out.fillna(0, subset=zero_long)
+    for c in zero_dec:
+        out = out.withColumn(c, F.coalesce(F.col(c), dec0))
+    return out.select("hour_start", "category", *zero_long[:5], "orders", "bulk_orders",
+                      "order_lines", "units", *zero_dec, "corrected_lines",
+                      F.lit(run_id).alias("ingest_run_id"))
+
+
+def season(d: F.Column) -> F.Column:
+    """Retail season of a date, as seen in the daily series (data_findings.md F-14)."""
+    m, day = F.month(d), F.dayofmonth(d)
+    return (F.when((m == 12) & (day <= 24), "december_peak")
+            .when((m == 1) & (day <= 10), "january_lull")
+            .otherwise("normal"))
+
+
+def promo_performance(spark: SparkSession, promos: DataFrame, hourly: DataFrame,
+                      run_id: str) -> tuple[DataFrame, DataFrame]:
+    p = promos.select("promo_code", "promo_name", "category", "kind", "discount_pct",
+                      "starts_at", "ends_at",
+                      F.to_date("starts_at").alias("promo_date"),
+                      ((F.unix_timestamp("ends_at") - F.unix_timestamp("starts_at")) / 3600)
+                      .cast("int").alias("hours"))
+
+    # Days touched by any promotion are never "ordinary".
+    promo_days = promos.select(F.explode(F.sequence(
+        F.to_date("starts_at"), F.to_date(F.col("ends_at") - F.expr("INTERVAL 1 SECOND"))))
+        .alias("d")).distinct()
+    dark = spark.createDataFrame([(d,) for d in C.DARK_DAYS], "d date")
+    excluded = promo_days.unionByName(dark).withColumn("_x", F.lit(True))
+
+    offsets = spark.createDataFrame(
+        [(7 * k,) for k in range(-BASELINE_WEEKS, BASELINE_WEEKS + 1) if k], "off int")
+    cand = (p.crossJoin(offsets)
+            .withColumn("baseline_date", F.date_add("promo_date", F.col("off")))
+            .filter(F.col("baseline_date").between(F.lit(C.HISTORY_START), F.lit(C.HISTORY_END)))
+            .filter(season(F.col("baseline_date")) == season(F.col("promo_date")))
+            .join(F.broadcast(excluded), F.col("baseline_date") == F.col("d"), "left")
+            .filter(F.col("_x").isNull())
+            .select("promo_code", "baseline_date", "off"))
+    baseline_days = cand.select("promo_code", "baseline_date",
+                                F.lit(run_id).alias("ingest_run_id"))
+
+    metrics = ["views", "cart_adds", "purchase_events", "orders", "bulk_orders", "units",
+               "gross_ghs", "discount_ghs", "net_ghs", "bulk_net_ghs", "pending_net_ghs",
+               "corrected_lines"]
+    h = hourly.select("hour_start", "category", *metrics)
+
+    def window_sum(frame: DataFrame, start: F.Column, end: F.Column, key: list[str], suffix=""):
+        j = frame.join(h, (h.category == frame.scope_category)
+                       & (h.hour_start >= start) & (h.hour_start < end))
+        return j.groupBy(*key).agg(*[F.sum(m).alias(m + suffix) for m in metrics])
+
+    pp = p.withColumn("scope_category", F.col("category"))
+    shift = lambda c, days: c + F.make_dt_interval(days=days)  # noqa: E731
+
+    # Inside the promotion window, and the 24 h after it (pull-forward check).
+    inside = window_sum(pp, pp.starts_at, pp.ends_at, ["promo_code"])
+    after = window_sum(pp, pp.ends_at, shift(pp.ends_at, F.lit(1)), ["promo_code"], "_next24")
+
+    # The same clock windows on each baseline day, then averaged across days.
+    bd = pp.join(cand, "promo_code").withColumn("b_start", shift(F.col("starts_at"), F.col("off"))) \
+           .withColumn("b_end", shift(F.col("ends_at"), F.col("off")))
+    b_in = window_sum(bd, bd.b_start, bd.b_end, ["promo_code", "baseline_date"])
+    b_next = window_sum(bd, bd.b_end, shift(bd.b_end, F.lit(1)), ["promo_code", "baseline_date"],
+                        "_next24")
+    base = (b_in.join(b_next, ["promo_code", "baseline_date"])
+            .groupBy("promo_code").agg(
+                F.count("*").alias("baseline_days"),
+                *[F.avg(F.col(m).cast("double")).alias("base_" + m) for m in metrics],
+                F.avg(F.col("net_ghs_next24").cast("double")).alias("base_next_24h_net_ghs"),
+                F.avg((F.col("net_ghs") - F.col("bulk_net_ghs")).cast("double"))
+                 .alias("base_retail_net_ghs"),
+                F.stddev_samp((F.col("net_ghs") - F.col("bulk_net_ghs")).cast("double"))
+                 .alias("base_retail_net_sd")))
+
+    def lift(a, b):
+        return F.when(F.col(b) > 0, F.col(a).cast("double") / F.col(b) - 1)
+
+    out = (p.join(inside, "promo_code", "left").join(after, "promo_code", "left")
+           .join(base, "promo_code", "left")
+           .withColumn("retail_net_ghs", F.col("net_ghs") - F.col("bulk_net_ghs"))
+           .select(
+               "promo_code", "promo_name", "category", "kind", "discount_pct",
+               "starts_at", "ends_at",
+               F.coalesce("baseline_days", F.lit(0)).alias("baseline_days"),
+               "views", "cart_adds", "purchase_events", "orders", "bulk_orders", "units",
+               "gross_ghs", "discount_ghs", "net_ghs", "retail_net_ghs",
+               "base_views", "base_cart_adds", "base_purchase_events", "base_orders",
+               "base_gross_ghs", "base_discount_ghs", "base_net_ghs", "base_retail_net_ghs",
+               lift("views", "base_views").alias("views_lift"),
+               lift("orders", "base_orders").alias("orders_lift"),
+               lift("net_ghs", "base_net_ghs").alias("net_lift"),
+               lift("retail_net_ghs", "base_retail_net_ghs").alias("retail_net_lift"),
+               (F.col("net_ghs") - F.col("base_net_ghs")).alias("incremental_net_ghs"),
+               (F.col("retail_net_ghs") - F.col("base_retail_net_ghs"))
+               .alias("incremental_retail_net_ghs"),
+               ((F.col("retail_net_ghs") - F.col("base_retail_net_ghs"))
+                / F.col("base_retail_net_sd")).alias("retail_net_z"),
+               F.when(F.col("views") > 0, F.col("orders") / F.col("views")).alias("view_to_order"),
+               F.when(F.col("base_views") > 0, F.col("base_orders") / F.col("base_views"))
+               .alias("base_view_to_order"),
+               F.col("net_ghs_next24").cast("double").alias("next_24h_net_ghs"),
+               "base_next_24h_net_ghs",
+               F.when(F.col("net_ghs") != 0, F.col("pending_net_ghs") / F.col("net_ghs"))
+               .cast("double").alias("pending_share"),
+               F.col("corrected_lines").alias("corrections_applied"),
+               F.lit(run_id).alias("ingest_run_id")))
+    return out, baseline_days
+
+
+def build(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
+    s = ctx.s
+    events = spark.table(ctx.staging(s.table("events")))
+    lines = spark.table(ctx.staging(s.table("order_lines")))
+    bulk = bulk_buyers(lines).cache()
+    ctx.facts["bulk_buyers"] = [r["customer_id"] for r in bulk.collect()]
+    hourly = hourly_activity(events, lines, bulk, scope, ctx.run_id)
+    target = ctx.staging(s.table("hourly_activity"))
+    hourly.writeTo(target).overwrite(_scope("hour_start", scope))
+
+    promos = spark.table(ctx.staging(s.table("promotions")))
+    perf, days = promo_performance(spark, promos, spark.table(target), ctx.run_id)
+    perf.writeTo(ctx.staging(s.table("promo_performance"))).overwrite(F.lit(True))
+    days.writeTo(ctx.staging(s.table("promo_baseline_days"))).overwrite(F.lit(True))
+    bulk.unpersist()

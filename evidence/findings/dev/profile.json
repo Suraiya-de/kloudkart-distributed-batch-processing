@@ -1,0 +1,1711 @@
+{
+  "files_by_contract": [
+    {
+      "source": "clickstream",
+      "contract": "clickstream/legacy",
+      "micro_batch": false,
+      "files": 10,
+      "rows": 709315,
+      "mb": 16.3,
+      "median_kb": 1666.7,
+      "files_under_1mb": 1
+    },
+    {
+      "source": "clickstream",
+      "contract": "clickstream/platform",
+      "micro_batch": false,
+      "files": 356,
+      "rows": 1198352,
+      "mb": 23.9,
+      "median_kb": 63.7,
+      "files_under_1mb": 356
+    },
+    {
+      "source": "clickstream",
+      "contract": "clickstream/platform",
+      "micro_batch": true,
+      "files": 8832,
+      "rows": 254116,
+      "mb": 41.0,
+      "median_kb": 4.6,
+      "files_under_1mb": 8832
+    },
+    {
+      "source": "orders",
+      "contract": "orders/legacy",
+      "micro_batch": false,
+      "files": 9,
+      "rows": 31921,
+      "mb": 0.7,
+      "median_kb": 71.3,
+      "files_under_1mb": 9
+    },
+    {
+      "source": "orders",
+      "contract": "orders/platform",
+      "micro_batch": false,
+      "files": 16,
+      "rows": 74214,
+      "mb": 1.5,
+      "median_kb": 96.1,
+      "files_under_1mb": 16
+    }
+  ],
+  "resend_files": [
+    {
+      "path": "/home/jovyan/data/dev/clickstream/ingest_date=2026-02-16/part-00001-resend.parquet",
+      "num_rows": 8921
+    }
+  ],
+  "event_types_by_platform": [
+    {
+      "source_system": "legacy",
+      "source_event_type": "cart_add",
+      "count": 71846
+    },
+    {
+      "source_system": "legacy",
+      "source_event_type": "page_view",
+      "count": 531459
+    },
+    {
+      "source_system": "legacy",
+      "source_event_type": "purchase",
+      "count": 33385
+    },
+    {
+      "source_system": "legacy",
+      "source_event_type": "search",
+      "count": 44681
+    },
+    {
+      "source_system": "legacy",
+      "source_event_type": "wishlist",
+      "count": 27944
+    },
+    {
+      "source_system": "platform",
+      "source_event_type": "add_to_cart",
+      "count": 148100
+    },
+    {
+      "source_system": "platform",
+      "source_event_type": "purchase",
+      "count": 68655
+    },
+    {
+      "source_system": "platform",
+      "source_event_type": "search",
+      "count": 91092
+    },
+    {
+      "source_system": "platform",
+      "source_event_type": "view",
+      "count": 1087501
+    },
+    {
+      "source_system": "platform",
+      "source_event_type": "wishlist",
+      "count": 57120
+    }
+  ],
+  "platform_eras": [
+    {
+      "source_system": "legacy",
+      "first": "2024-09-30 23:58:54",
+      "last": "2025-07-11 23:56:01",
+      "rows": 709315
+    },
+    {
+      "source_system": "platform",
+      "first": "2025-07-14 00:02:00",
+      "last": "2026-09-30 23:45:13",
+      "rows": 1452468
+    }
+  ],
+  "days_without_events": [
+    {
+      "d": "2025-07-12"
+    },
+    {
+      "d": "2025-07-13"
+    }
+  ],
+  "days_without_orders": [
+    {
+      "d": "2025-07-12"
+    },
+    {
+      "d": "2025-07-13"
+    }
+  ],
+  "platform_arrival_days_late": [
+    {
+      "days_late": 0,
+      "count": 1255828
+    },
+    {
+      "days_late": 1,
+      "count": 161198
+    },
+    {
+      "days_late": 2,
+      "count": 21003
+    },
+    {
+      "days_late": 3,
+      "count": 5518
+    },
+    {
+      "days_late": 4,
+      "count": 3262
+    },
+    {
+      "days_late": 5,
+      "count": 2905
+    },
+    {
+      "days_late": 6,
+      "count": 2753
+    },
+    {
+      "days_late": 7,
+      "count": 1
+    }
+  ],
+  "legacy_events_filed_in_later_month": [
+    {
+      "other_month": false,
+      "count": 705564
+    },
+    {
+      "other_month": true,
+      "count": 3751
+    }
+  ],
+  "events_in_a_different_month_than_their_arrival_folder": [
+    {
+      "crosses_month": false,
+      "count": 2151288
+    },
+    {
+      "crosses_month": true,
+      "count": 10495
+    }
+  ],
+  "duplicate_event_ids": [
+    {
+      "n": 2,
+      "variants": 1,
+      "event_ids": 8921,
+      "rows": 17842
+    }
+  ],
+  "duplicate_rows_by_event_day_and_arrival": [
+    {
+      "event_day": "2026-02-09",
+      "arrival_partition": "2026-02-10",
+      "count": 1
+    },
+    {
+      "event_day": "2026-02-09",
+      "arrival_partition": "2026-02-16",
+      "count": 1
+    },
+    {
+      "event_day": "2026-02-10",
+      "arrival_partition": "2026-02-10",
+      "count": 2390
+    },
+    {
+      "event_day": "2026-02-10",
+      "arrival_partition": "2026-02-11",
+      "count": 314
+    },
+    {
+      "event_day": "2026-02-10",
+      "arrival_partition": "2026-02-12",
+      "count": 38
+    },
+    {
+      "event_day": "2026-02-10",
+      "arrival_partition": "2026-02-13",
+      "count": 11
+    },
+    {
+      "event_day": "2026-02-10",
+      "arrival_partition": "2026-02-16",
+      "count": 2753
+    },
+    {
+      "event_day": "2026-02-11",
+      "arrival_partition": "2026-02-11",
+      "count": 2460
+    },
+    {
+      "event_day": "2026-02-11",
+      "arrival_partition": "2026-02-12",
+      "count": 394
+    },
+    {
+      "event_day": "2026-02-11",
+      "arrival_partition": "2026-02-13",
+      "count": 38
+    },
+    {
+      "event_day": "2026-02-11",
+      "arrival_partition": "2026-02-14",
+      "count": 13
+    },
+    {
+      "event_day": "2026-02-11",
+      "arrival_partition": "2026-02-16",
+      "count": 2905
+    },
+    {
+      "event_day": "2026-02-12",
+      "arrival_partition": "2026-02-12",
+      "count": 2834
+    },
+    {
+      "event_day": "2026-02-12",
+      "arrival_partition": "2026-02-13",
+      "count": 365
+    },
+    {
+      "event_day": "2026-02-12",
+      "arrival_partition": "2026-02-14",
+      "count": 42
+    },
+    {
+      "event_day": "2026-02-12",
+      "arrival_partition": "2026-02-15",
+      "count": 21
+    },
+    {
+      "event_day": "2026-02-12",
+      "arrival_partition": "2026-02-16",
+      "count": 3262
+    }
+  ],
+  "anonymous_marker": [
+    {
+      "source_system": "legacy",
+      "anonymous_after_mapping": 222041,
+      "rows": 709315
+    },
+    {
+      "source_system": "platform",
+      "anonymous_after_mapping": 450333,
+      "rows": 1452468
+    }
+  ],
+  "event_price_vs_list_price": [
+    {
+      "source_system": "legacy",
+      "p01_p50_p99": [
+        0.59999391162727,
+        1.0,
+        1.0
+      ],
+      "min": "0E-15",
+      "max": "1.000000000000000"
+    },
+    {
+      "source_system": "platform",
+      "p01_p50_p99": [
+        0.599990195838133,
+        1.0,
+        1.0
+      ],
+      "min": "0E-15",
+      "max": "1.000000000000000"
+    }
+  ],
+  "events_total_raw": 2161783,
+  "top_products_share_of_events": [
+    {
+      "product_id": 10558,
+      "count": 275652,
+      "share": 0.1275
+    },
+    {
+      "product_id": 10319,
+      "count": 217371,
+      "share": 0.1006
+    },
+    {
+      "product_id": null,
+      "count": 135773,
+      "share": 0.0628
+    },
+    {
+      "product_id": 11056,
+      "count": 132892,
+      "share": 0.0615
+    },
+    {
+      "product_id": 10599,
+      "count": 85929,
+      "share": 0.0397
+    }
+  ],
+  "searches_without_product": [
+    {
+      "event_type": "cart_add",
+      "no_product": false,
+      "no_price": false,
+      "count": 219946
+    },
+    {
+      "event_type": "purchase",
+      "no_product": false,
+      "no_price": false,
+      "count": 102040
+    },
+    {
+      "event_type": "search",
+      "no_product": true,
+      "no_price": true,
+      "count": 135773
+    },
+    {
+      "event_type": "view",
+      "no_product": false,
+      "no_price": false,
+      "count": 1618960
+    },
+    {
+      "event_type": "wishlist",
+      "no_product": false,
+      "no_price": false,
+      "count": 85064
+    }
+  ],
+  "order_lines_per_export": [
+    {
+      "export_date": "2024-11-02",
+      "source_system": "legacy",
+      "lines": 3208,
+      "first_order": "2024-10-01 00:30:23",
+      "last_order": "2024-10-31 23:43:23",
+      "pending_share": 0.1116
+    },
+    {
+      "export_date": "2024-12-02",
+      "source_system": "legacy",
+      "lines": 3198,
+      "first_order": "2024-11-01 02:20:17",
+      "last_order": "2024-11-30 22:26:37",
+      "pending_share": 0.1348
+    },
+    {
+      "export_date": "2025-01-02",
+      "source_system": "legacy",
+      "lines": 4938,
+      "first_order": "2024-12-01 00:49:02",
+      "last_order": "2024-12-31 23:56:17",
+      "pending_share": 0.0759
+    },
+    {
+      "export_date": "2025-02-02",
+      "source_system": "legacy",
+      "lines": 3099,
+      "first_order": "2025-01-01 00:52:54",
+      "last_order": "2025-01-31 23:18:11",
+      "pending_share": 0.1142
+    },
+    {
+      "export_date": "2025-03-02",
+      "source_system": "legacy",
+      "lines": 3148,
+      "first_order": "2025-02-01 00:05:38",
+      "last_order": "2025-02-28 23:29:30",
+      "pending_share": 0.1086
+    },
+    {
+      "export_date": "2025-04-02",
+      "source_system": "legacy",
+      "lines": 3530,
+      "first_order": "2025-03-01 01:14:44",
+      "last_order": "2025-03-31 23:54:57",
+      "pending_share": 0.1263
+    },
+    {
+      "export_date": "2025-05-02",
+      "source_system": "legacy",
+      "lines": 3510,
+      "first_order": "2025-04-01 01:55:50",
+      "last_order": "2025-04-30 23:59:35",
+      "pending_share": 0.1274
+    },
+    {
+      "export_date": "2025-06-02",
+      "source_system": "legacy",
+      "lines": 3755,
+      "first_order": "2025-05-01 02:07:46",
+      "last_order": "2025-06-01 00:35:45",
+      "pending_share": 0.1089
+    },
+    {
+      "export_date": "2025-07-02",
+      "source_system": "legacy",
+      "lines": 3535,
+      "first_order": "2025-06-01 00:51:50",
+      "last_order": "2025-06-30 23:15:09",
+      "pending_share": 0.1281
+    },
+    {
+      "export_date": "2025-08-02",
+      "source_system": "platform",
+      "lines": 3699,
+      "first_order": "2025-07-01 00:39:15",
+      "last_order": "2025-08-01 00:32:04",
+      "pending_share": 0.1195
+    },
+    {
+      "export_date": "2025-09-02",
+      "source_system": "platform",
+      "lines": 4057,
+      "first_order": "2025-08-01 00:57:39",
+      "last_order": "2025-08-31 23:08:01",
+      "pending_share": 0.1082
+    },
+    {
+      "export_date": "2025-10-02",
+      "source_system": "platform",
+      "lines": 3898,
+      "first_order": "2025-09-01 00:26:05",
+      "last_order": "2025-10-01 00:21:10",
+      "pending_share": 0.1057
+    },
+    {
+      "export_date": "2025-11-02",
+      "source_system": "platform",
+      "lines": 4539,
+      "first_order": "2025-10-01 00:43:33",
+      "last_order": "2025-11-01 00:57:52",
+      "pending_share": 0.1117
+    },
+    {
+      "export_date": "2025-12-02",
+      "source_system": "platform",
+      "lines": 4506,
+      "first_order": "2025-11-01 00:04:44",
+      "last_order": "2025-11-30 23:55:39",
+      "pending_share": 0.1309
+    },
+    {
+      "export_date": "2026-01-02",
+      "source_system": "platform",
+      "lines": 6324,
+      "first_order": "2025-12-01 01:47:53",
+      "last_order": "2025-12-31 23:57:27",
+      "pending_share": 0.0726
+    },
+    {
+      "export_date": "2026-01-05",
+      "source_system": "platform",
+      "lines": 4506,
+      "first_order": "2025-11-01 00:04:44",
+      "last_order": "2025-11-30 23:55:39",
+      "pending_share": 0.0
+    },
+    {
+      "export_date": "2026-02-02",
+      "source_system": "platform",
+      "lines": 4077,
+      "first_order": "2026-01-01 01:12:36",
+      "last_order": "2026-02-01 00:40:29",
+      "pending_share": 0.1266
+    },
+    {
+      "export_date": "2026-03-02",
+      "source_system": "platform",
+      "lines": 4192,
+      "first_order": "2026-02-01 00:25:44",
+      "last_order": "2026-03-01 00:31:10",
+      "pending_share": 0.1202
+    },
+    {
+      "export_date": "2026-04-02",
+      "source_system": "platform",
+      "lines": 4685,
+      "first_order": "2026-03-01 00:34:24",
+      "last_order": "2026-04-01 00:32:47",
+      "pending_share": 0.1321
+    },
+    {
+      "export_date": "2026-05-02",
+      "source_system": "platform",
+      "lines": 4756,
+      "first_order": "2026-04-01 03:48:51",
+      "last_order": "2026-05-01 00:48:36",
+      "pending_share": 0.1177
+    },
+    {
+      "export_date": "2026-06-02",
+      "source_system": "platform",
+      "lines": 4737,
+      "first_order": "2026-05-01 00:36:33",
+      "last_order": "2026-05-31 23:47:10",
+      "pending_share": 0.1039
+    },
+    {
+      "export_date": "2026-07-02",
+      "source_system": "platform",
+      "lines": 4824,
+      "first_order": "2026-06-01 00:36:24",
+      "last_order": "2026-06-30 22:50:11",
+      "pending_share": 0.115
+    },
+    {
+      "export_date": "2026-08-02",
+      "source_system": "platform",
+      "lines": 5148,
+      "first_order": "2026-07-01 00:34:03",
+      "last_order": "2026-07-31 23:54:14",
+      "pending_share": 0.1366
+    },
+    {
+      "export_date": "2026-09-02",
+      "source_system": "platform",
+      "lines": 5319,
+      "first_order": "2026-08-01 00:49:58",
+      "last_order": "2026-08-31 23:39:12",
+      "pending_share": 0.1089
+    },
+    {
+      "export_date": "2026-10-02",
+      "source_system": "platform",
+      "lines": 4947,
+      "first_order": "2026-09-01 01:44:39",
+      "last_order": "2026-09-30 22:51:21",
+      "pending_share": 0.1065
+    }
+  ],
+  "order_line_copies": [
+    {
+      "copies": 2,
+      "fin_variants": 1,
+      "status_variants": 1,
+      "rows": 7832
+    },
+    {
+      "copies": 1,
+      "fin_variants": 1,
+      "status_variants": 1,
+      "rows": 97123
+    },
+    {
+      "copies": 2,
+      "fin_variants": 1,
+      "status_variants": 2,
+      "rows": 1180
+    }
+  ],
+  "reexport_status_transitions": [
+    {
+      "first": "cancelled",
+      "latest": "cancelled",
+      "count": 245
+    },
+    {
+      "first": "delivered",
+      "latest": "delivered",
+      "count": 3546
+    },
+    {
+      "first": "pending",
+      "latest": "cancelled",
+      "count": 35
+    },
+    {
+      "first": "pending",
+      "latest": "delivered",
+      "count": 546
+    },
+    {
+      "first": "pending",
+      "latest": "returned",
+      "count": 9
+    },
+    {
+      "first": "returned",
+      "latest": "returned",
+      "count": 125
+    }
+  ],
+  "pending_share_by_day_of_month": [
+    {
+      "month_len": 28,
+      "dom": 1,
+      "pending": 0.033
+    },
+    {
+      "month_len": 28,
+      "dom": 24,
+      "pending": 0.592
+    },
+    {
+      "month_len": 28,
+      "dom": 25,
+      "pending": 0.726
+    },
+    {
+      "month_len": 28,
+      "dom": 26,
+      "pending": 0.648
+    },
+    {
+      "month_len": 28,
+      "dom": 27,
+      "pending": 0.714
+    },
+    {
+      "month_len": 28,
+      "dom": 28,
+      "pending": 0.715
+    },
+    {
+      "month_len": 30,
+      "dom": 1,
+      "pending": 0.007
+    },
+    {
+      "month_len": 30,
+      "dom": 26,
+      "pending": 0.686
+    },
+    {
+      "month_len": 30,
+      "dom": 27,
+      "pending": 0.695
+    },
+    {
+      "month_len": 30,
+      "dom": 28,
+      "pending": 0.684
+    },
+    {
+      "month_len": 30,
+      "dom": 29,
+      "pending": 0.692
+    },
+    {
+      "month_len": 30,
+      "dom": 30,
+      "pending": 0.742
+    },
+    {
+      "month_len": 31,
+      "dom": 1,
+      "pending": 0.002
+    },
+    {
+      "month_len": 31,
+      "dom": 27,
+      "pending": 0.711
+    },
+    {
+      "month_len": 31,
+      "dom": 28,
+      "pending": 0.712
+    },
+    {
+      "month_len": 31,
+      "dom": 29,
+      "pending": 0.702
+    },
+    {
+      "month_len": 31,
+      "dom": 30,
+      "pending": 0.696
+    },
+    {
+      "month_len": 31,
+      "dom": 31,
+      "pending": 0.71
+    }
+  ],
+  "orders_without_purchase_events": 0,
+  "order_minus_purchase_event_seconds_by_month_channel": [
+    {
+      "month": "2024-10",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 779
+    },
+    {
+      "month": "2024-10",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        25.0,
+        59.0
+      ],
+      "orders": 856
+    },
+    {
+      "month": "2024-10",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        22.5,
+        59.0
+      ],
+      "orders": 140
+    },
+    {
+      "month": "2024-11",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 783
+    },
+    {
+      "month": "2024-11",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 878
+    },
+    {
+      "month": "2024-11",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        22.0,
+        59.0
+      ],
+      "orders": 186
+    },
+    {
+      "month": "2024-12",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1212
+    },
+    {
+      "month": "2024-12",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1317
+    },
+    {
+      "month": "2024-12",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 278
+    },
+    {
+      "month": "2025-01",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 754
+    },
+    {
+      "month": "2025-01",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        22.0,
+        59.0
+      ],
+      "orders": 814
+    },
+    {
+      "month": "2025-01",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 175
+    },
+    {
+      "month": "2025-02",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 774
+    },
+    {
+      "month": "2025-02",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 841
+    },
+    {
+      "month": "2025-02",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 187
+    },
+    {
+      "month": "2025-03",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 865
+    },
+    {
+      "month": "2025-03",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 942
+    },
+    {
+      "month": "2025-03",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        58.0
+      ],
+      "orders": 199
+    },
+    {
+      "month": "2025-04",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 846
+    },
+    {
+      "month": "2025-04",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        25.0,
+        59.0
+      ],
+      "orders": 973
+    },
+    {
+      "month": "2025-04",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        26.0,
+        59.0
+      ],
+      "orders": 191
+    },
+    {
+      "month": "2025-05",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3623.0,
+        3659.0
+      ],
+      "orders": 943
+    },
+    {
+      "month": "2025-05",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 1013
+    },
+    {
+      "month": "2025-05",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        25.0,
+        59.0
+      ],
+      "orders": 214
+    },
+    {
+      "month": "2025-06",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3623.0,
+        3659.0
+      ],
+      "orders": 848
+    },
+    {
+      "month": "2025-06",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 939
+    },
+    {
+      "month": "2025-06",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        25.5,
+        59.0
+      ],
+      "orders": 204
+    },
+    {
+      "month": "2025-07",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 939
+    },
+    {
+      "month": "2025-07",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 974
+    },
+    {
+      "month": "2025-07",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        27.0,
+        58.0
+      ],
+      "orders": 207
+    },
+    {
+      "month": "2025-08",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3623.0,
+        3659.0
+      ],
+      "orders": 957
+    },
+    {
+      "month": "2025-08",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 1107
+    },
+    {
+      "month": "2025-08",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        25.0,
+        57.0
+      ],
+      "orders": 243
+    },
+    {
+      "month": "2025-09",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 949
+    },
+    {
+      "month": "2025-09",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 1054
+    },
+    {
+      "month": "2025-09",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        26.0,
+        59.0
+      ],
+      "orders": 243
+    },
+    {
+      "month": "2025-10",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3625.0,
+        3659.0
+      ],
+      "orders": 1118
+    },
+    {
+      "month": "2025-10",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1198
+    },
+    {
+      "month": "2025-10",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 241
+    },
+    {
+      "month": "2025-11",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3623.0,
+        3659.0
+      ],
+      "orders": 1065
+    },
+    {
+      "month": "2025-11",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1231
+    },
+    {
+      "month": "2025-11",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 247
+    },
+    {
+      "month": "2025-12",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 1560
+    },
+    {
+      "month": "2025-12",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 1707
+    },
+    {
+      "month": "2025-12",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        58.0
+      ],
+      "orders": 371
+    },
+    {
+      "month": "2026-01",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 1001
+    },
+    {
+      "month": "2026-01",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 1088
+    },
+    {
+      "month": "2026-01",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 239
+    },
+    {
+      "month": "2026-02",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 977
+    },
+    {
+      "month": "2026-02",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1134
+    },
+    {
+      "month": "2026-02",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 254
+    },
+    {
+      "month": "2026-03",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 1135
+    },
+    {
+      "month": "2026-03",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1268
+    },
+    {
+      "month": "2026-03",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 271
+    },
+    {
+      "month": "2026-04",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3622.0,
+        3659.0
+      ],
+      "orders": 1185
+    },
+    {
+      "month": "2026-04",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1233
+    },
+    {
+      "month": "2026-04",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        22.0,
+        59.0
+      ],
+      "orders": 285
+    },
+    {
+      "month": "2026-05",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        24.0,
+        3655.0
+      ],
+      "orders": 1187
+    },
+    {
+      "month": "2026-05",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1228
+    },
+    {
+      "month": "2026-05",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 276
+    },
+    {
+      "month": "2026-06",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 1181
+    },
+    {
+      "month": "2026-06",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1269
+    },
+    {
+      "month": "2026-06",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 268
+    },
+    {
+      "month": "2026-07",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1241
+    },
+    {
+      "month": "2026-07",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 1380
+    },
+    {
+      "month": "2026-07",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        25.0,
+        59.0
+      ],
+      "orders": 282
+    },
+    {
+      "month": "2026-08",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1311
+    },
+    {
+      "month": "2026-08",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1423
+    },
+    {
+      "month": "2026-08",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        21.0,
+        59.0
+      ],
+      "orders": 291
+    },
+    {
+      "month": "2026-09",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 1206
+    },
+    {
+      "month": "2026-09",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 1325
+    },
+    {
+      "month": "2026-09",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 281
+    }
+  ],
+  "offset_after_correction_outside_5_to_60s": [],
+  "purchase_events_vs_order_lines": {
+    "purchase_events_dedup": 101629,
+    "order_lines_dedup": 101629
+  },
+  "customer_id_format_by_export_system": [
+    {
+      "source_system": "legacy",
+      "min(customer_id)": 12,
+      "max(customer_id)": 299999,
+      "count(1)": 31921
+    },
+    {
+      "source_system": "platform",
+      "min(customer_id)": 19,
+      "max(customer_id)": 299967,
+      "count(1)": 74214
+    }
+  ],
+  "free_gift_lines": [
+    {
+      "gift": null,
+      "zero_price": false,
+      "count": 95430
+    },
+    {
+      "gift": true,
+      "zero_price": true,
+      "count": 200
+    },
+    {
+      "gift": false,
+      "zero_price": false,
+      "count": 5999
+    }
+  ],
+  "top_customers_by_net_revenue": [
+    {
+      "customer_id": 100001,
+      "lines": 671,
+      "units": 72017,
+      "median_qty": 106.0,
+      "share_of_net": "0.3519"
+    },
+    {
+      "customer_id": 197607,
+      "lines": 168,
+      "units": 225,
+      "median_qty": 1.0,
+      "share_of_net": "0.0010"
+    },
+    {
+      "customer_id": 26073,
+      "lines": 68,
+      "units": 107,
+      "median_qty": 1.0,
+      "share_of_net": "0.0005"
+    },
+    {
+      "customer_id": 64990,
+      "lines": 65,
+      "units": 97,
+      "median_qty": 1.0,
+      "share_of_net": "0.0005"
+    },
+    {
+      "customer_id": 219458,
+      "lines": 62,
+      "units": 83,
+      "median_qty": 1.0,
+      "share_of_net": "0.0005"
+    }
+  ],
+  "unit_price_matches_catalogue": [
+    {
+      "matches": true,
+      "gift": null,
+      "count": 95430
+    },
+    {
+      "matches": true,
+      "gift": false,
+      "count": 5999
+    },
+    {
+      "matches": false,
+      "gift": true,
+      "count": 200
+    }
+  ],
+  "cities": [
+    {
+      "city": "Accra",
+      "count": 39040
+    },
+    {
+      "city": "Kumasi",
+      "count": 16889
+    },
+    {
+      "city": "Tema",
+      "count": 10002
+    },
+    {
+      "city": "Takoradi",
+      "count": 7140
+    },
+    {
+      "city": "Tamale",
+      "count": 5959
+    },
+    {
+      "city": "Lagos",
+      "count": 5146
+    },
+    {
+      "city": "Cape Coast",
+      "count": 4996
+    },
+    {
+      "city": "Sunyani",
+      "count": 4342
+    },
+    {
+      "city": "Ho",
+      "count": 4084
+    },
+    {
+      "city": "Koforidua",
+      "count": 4031
+    }
+  ],
+  "status_mix": [
+    {
+      "status": "delivered",
+      "count": 81515
+    },
+    {
+      "status": "pending",
+      "count": 11519
+    },
+    {
+      "status": "cancelled",
+      "count": 5554
+    },
+    {
+      "status": "returned",
+      "count": 3041
+    }
+  ],
+  "promotions": [
+    {
+      "kind": "flash",
+      "category": "Phones and Accessories",
+      "count": 15
+    },
+    {
+      "kind": "flash",
+      "category": "Fashion",
+      "count": 11
+    },
+    {
+      "kind": "flash",
+      "category": "Appliances",
+      "count": 27
+    },
+    {
+      "kind": "flash",
+      "category": "Groceries",
+      "count": 19
+    },
+    {
+      "kind": "day",
+      "category": "ALL",
+      "count": 2
+    }
+  ],
+  "overlapping_promotions": [],
+  "promo_window_discounted_share_by_channel": [
+    {
+      "promo_code": "FS2603A",
+      "web": 0.82,
+      "app": 0.0,
+      "whatsapp": 0.875,
+      "gap": 0.82
+    },
+    {
+      "promo_code": "FS2511C",
+      "web": 0.932,
+      "app": 0.737,
+      "whatsapp": 1.0,
+      "gap": 0.19500000000000006
+    },
+    {
+      "promo_code": "FS2509C",
+      "web": 0.925,
+      "app": 0.733,
+      "whatsapp": 0.75,
+      "gap": 0.19200000000000006
+    },
+    {
+      "promo_code": "FS2503C",
+      "web": 0.844,
+      "app": 0.688,
+      "whatsapp": 0.8,
+      "gap": 0.15600000000000003
+    },
+    {
+      "promo_code": "FS2501B",
+      "web": 0.871,
+      "app": 0.722,
+      "whatsapp": 1.0,
+      "gap": 0.14900000000000002
+    }
+  ],
+  "corrections_summary": [
+    {
+      "reason": "promo discount not recorded on app orders",
+      "line_exists": true,
+      "rows": 29,
+      "distinct_lines": 27,
+      "current_discount_sum": 0.0,
+      "corrected_sum": 4880.74
+    },
+    {
+      "reason": "customer complaint refund",
+      "line_exists": false,
+      "rows": 5,
+      "distinct_lines": 5,
+      "current_discount_sum": null,
+      "corrected_sum": 968.0
+    }
+  ],
+  "corrections_exact_duplicate_rows": [
+    {
+      "order_id": "KK-1039765",
+      "line_no": "2",
+      "correct_discount_ghs": "72.50",
+      "reason": "promo discount not recorded on app orders",
+      "raised_on": "2026-09-18",
+      "count": 2
+    },
+    {
+      "order_id": "KK-1039849",
+      "line_no": "1",
+      "correct_discount_ghs": "82.75",
+      "reason": "promo discount not recorded on app orders",
+      "raised_on": "2026-09-18",
+      "count": 2
+    }
+  ],
+  "corrections_same_line_different_amount": [],
+  "_meta": {
+    "data_root": "/home/jovyan/data/dev",
+    "seconds": 358.2,
+    "spark_app_id": "local-1797028498539"
+  }
+}

@@ -1,0 +1,107 @@
+"""Table maintenance: compaction, manifest rewrite, snapshot expiry, orphan clean-up.
+
+    make maintain                                  # all published tables
+    make maintain ARGS="--orphan-age-hours 1"      # after an incident (lock held)
+
+For each table, in this order, measuring the table before and after each step:
+
+1. rewrite_data_files   bin-pack small files towards the 128 MB target. Month
+                        reprocesses and the hourly mart leave small files;
+                        readers pay per file opened.
+2. rewrite_manifests    one manifest per partition range instead of one per
+                        commit, so query planning stays fast.
+3. expire_snapshots     drop snapshots older than --retain-days (default 7),
+                        always keeping the last 10 and every tagged snapshot
+                        (the Finance before/after audit tags are kept 10 years).
+4. remove_orphan_files  delete files no snapshot references: what a killed
+                        write leaves behind. Default age 72 h; the pipeline
+                        lock guarantees no write is in flight, so after an
+                        incident a shorter age is safe.
+
+Holds the pipeline lock: maintenance never runs during a build.
+Results: evidence/maintenance/<env>/<run_id>.json
+"""
+
+import datetime as dt
+import json
+import sys
+
+sys.path.insert(0, "/home/jovyan/work")
+
+from pyspark.sql import functions as F  # noqa: E402
+
+from kloudkart import cli  # noqa: E402
+from kloudkart.tables import PUBLISHED_TABLES  # noqa: E402
+
+
+def table_stats(spark, t: str) -> dict:
+    f = spark.table(f"{t}.files").agg(
+        F.count("*").alias("data_files"),
+        F.coalesce(F.sum("file_size_in_bytes"), F.lit(0)).alias("bytes"),
+        F.coalesce(F.avg("file_size_in_bytes"), F.lit(0)).alias("avg_file_bytes"),
+        F.coalesce(F.sum((F.col("file_size_in_bytes") < 16 * 1024 * 1024).cast("int")),
+                   F.lit(0)).alias("files_under_16mb")).first().asDict()
+    f["snapshots"] = spark.table(f"{t}.snapshots").count()
+    f["manifests"] = spark.table(f"{t}.manifests").count()
+    loc = spark.sql(f"DESCRIBE TABLE EXTENDED {t}").filter("col_name = 'Location'").first()[1]
+    jvm = spark.sparkContext._jvm
+    path = jvm.org.apache.hadoop.fs.Path(loc)
+    fs = path.getFileSystem(spark.sparkContext._jsc.hadoopConfiguration())
+    summary = fs.getContentSummary(path)
+    f["files_on_disk"] = summary.getFileCount()
+    f["bytes_on_disk"] = summary.getLength()
+    return {k: (round(v) if isinstance(v, float) else v) for k, v in f.items()}
+
+
+def main() -> int:
+    ap = cli.parser(__doc__.splitlines()[0])
+    ap.add_argument("--retain-days", type=int, default=7)
+    ap.add_argument("--orphan-age-hours", type=float, default=72)
+    ap.add_argument("--tables", nargs="*", default=list(PUBLISHED_TABLES))
+    ap.add_argument("--skip-compaction", action="store_true")
+    ns = ap.parse_args()
+    spark, s, ctx = cli.start("maintenance", ns)
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    report = {}
+    with ctx:
+        for name in ns.tables:
+            t = s.table(name)
+            steps = {"before": table_stats(spark, t)}
+            with ctx.phase(f"{name}"):
+                if not ns.skip_compaction:
+                    r = spark.sql(f"""CALL lake.system.rewrite_data_files(
+                            table => '{t}', strategy => 'binpack',
+                            options => map('min-input-files', '2',
+                                           'target-file-size-bytes', '{128 * 1024 * 1024}',
+                                           'partial-progress.enabled', 'true'))""").first()
+                    steps["rewrite_data_files"] = r.asDict()
+                    steps["after_compaction"] = table_stats(spark, t)
+                    r = spark.sql(f"CALL lake.system.rewrite_manifests(table => '{t}')").first()
+                    steps["rewrite_manifests"] = r.asDict()
+                older = now - dt.timedelta(days=ns.retain_days)
+                r = spark.sql(f"""CALL lake.system.expire_snapshots(
+                        table => '{t}', older_than => TIMESTAMP '{older:%Y-%m-%d %H:%M:%S}',
+                        retain_last => 10)""").first()
+                steps["expire_snapshots"] = r.asDict()
+                orphan_before = now - dt.timedelta(hours=ns.orphan_age_hours)
+                orphans = spark.sql(f"""CALL lake.system.remove_orphan_files(
+                        table => '{t}',
+                        older_than => TIMESTAMP '{orphan_before:%Y-%m-%d %H:%M:%S}')""")
+                steps["remove_orphan_files"] = {"files_removed": orphans.count()}
+                steps["after"] = table_stats(spark, t)
+            report[name] = steps
+            b, a = steps["before"], steps["after"]
+            print(f"  {name:22s} files {b['data_files']:>6} -> {a['data_files']:>6}  "
+                  f"avg {b['avg_file_bytes'] / 1e6:7.1f} -> {a['avg_file_bytes'] / 1e6:7.1f} MB  "
+                  f"snapshots {b['snapshots']:>4} -> {a['snapshots']:>4}  "
+                  f"on disk {b['files_on_disk']:>6} -> {a['files_on_disk']:>6} files, "
+                  f"{b['bytes_on_disk'] / 1e9:6.2f} -> {a['bytes_on_disk'] / 1e9:6.2f} GB")
+        ctx.facts["maintenance"] = report
+    out = s.evidence_dir / "maintenance" / s.env
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{ctx.run_id}.json").write_text(json.dumps(report, indent=2, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    cli.exit_code(main)

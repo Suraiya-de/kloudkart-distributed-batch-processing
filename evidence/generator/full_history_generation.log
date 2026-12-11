@@ -1,0 +1,32 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T spark bash -c 'python /home/jovyan/tools/generate_history.py --cohort "$COHORT" --out /home/jovyan/data/history'
+Kloud Kart history export v2026.09  cohort='Suraiya-26'  scale=1.0
+  2024-10-01  events so far       93,714  files      1       0s
+  2024-11-01  events so far    3,347,129  files      5       7s
+  2024-12-01  events so far    6,840,380  files      9      14s
+  2025-01-01  events so far   11,807,427  files     14      25s
+  2025-02-01  events so far   15,174,088  files     18      34s
+  2025-03-01  events so far   18,490,169  files     22      42s
+  2025-04-01  events so far   22,320,396  files     26      53s
+  2025-05-01  events so far   25,986,060  files     30      63s
+  2025-06-01  events so far   29,954,021  files     34      73s
+  2025-07-01  events so far   33,876,789  files     38      84s
+  2025-08-01  events so far   37,793,286  files  1,776      95s
+  2025-09-01  events so far   42,056,938  files  4,753     109s
+  2025-10-01  events so far   46,276,672  files  7,634     123s
+  2025-11-01  events so far   50,775,264  files  8,901     135s
+  2025-12-01  events so far   55,494,572  files  8,932     146s
+  2026-01-01  events so far   62,221,304  files  8,965     163s
+  2026-02-01  events so far   66,727,166  files  8,997     175s
+  2026-03-01  events so far   71,176,510  files  9,027     192s
+  2026-04-01  events so far   76,113,633  files  9,059     232s
+  2026-05-01  events so far   81,057,457  files  9,090     273s
+  2026-06-01  events so far   86,227,738  files  9,122     305s
+  2026-07-01  events so far   91,358,613  files  9,153     347s
+  2026-08-01  events so far   96,935,975  files  9,185     385s
+  2026-09-01  events so far  102,288,598  files  9,217     425s
+  2026-09-30  events so far  107,542,733  files  9,247     452s
+done in 453s: 9,252 Parquet files, 2.16 GB under /home/jovyan/data/history
+
+real	7m34.115s
+user	0m0.120s
+sys	0m0.051s
