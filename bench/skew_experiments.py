@@ -14,7 +14,8 @@ SAMPLE_MONTHS months of curated events:
     agg_product      events counted by product_id (partial aggregation, no join)
 
 For each variant we report wall time and, for the slowest stage, the median and
-maximum task run time and shuffle bytes read per task (from the live UI API).
+maximum task run time and shuffle bytes read per task in the join's
+reduce stage (the stage that reads the most shuffle data) (from the live UI API).
 The ratio max/median is the skew the brief asks about.
 Results: evidence/skew/skew_experiments.json and .md
 """
@@ -36,6 +37,8 @@ SAMPLE_MONTHS = 6
 OUT = "/home/jovyan/work/evidence/skew"
 EVENTS = "lake.curated.events"
 PRODUCTS = "lake.curated.products"
+WIDE = ["product_id", "event_id", "event_ts", "event_type", "session_id", "customer_id",
+        "price_ghs", "device", "city", "referrer", "order_id", "source_file"]
 
 # Spark's default skew threshold is 256 MB per partition. On a 6-month sample the
 # hot product's partition is smaller than that, so the threshold is scaled down
@@ -60,8 +63,12 @@ def group_stages(app_id: str, group: str) -> list[dict]:
             if s["stageId"] in ids]
 
 
-def slowest_stage(app_id: str, stages: list[dict]) -> dict:
-    """Task-time spread of the stage with the longest task."""
+def join_stage(app_id: str, stages: list[dict]) -> dict:
+    """Task-time spread of the stage that reads the most shuffle data (the
+    join's reduce side); for variants without a shuffle join, the slowest stage."""
+    shuffled = [s for s in stages if s.get("shuffleReadBytes", 0) > 2**20]   # not the 1-task final sum
+    if shuffled:
+        stages = [max(shuffled, key=lambda s: s["shuffleReadBytes"])]
     best = None
     for s in stages:
         q = rest(f"/applications/{app_id}/stages/{s['stageId']}/{s['attemptId']}"
@@ -85,7 +92,9 @@ def main() -> int:
     last = spark.table(EVENTS).agg(F.max("event_ts")).first()[0]
     since = dt.datetime(last.year, last.month, 1) - dt.timedelta(days=31 * (SAMPLE_MONTHS - 1))
     since = since.replace(day=1)
-    events = spark.table(EVENTS).filter(F.col("event_ts") >= F.lit(since)).select("product_id")
+    # Full-width rows, as the pipeline's own joins carry them: the shuffle moves
+    # every column, so the hot product's partition is as heavy as it really is.
+    events = spark.table(EVENTS).filter(F.col("event_ts") >= F.lit(since)).select(*WIDE)
     products = spark.table(PRODUCTS).select("product_id", "list_price_ghs")
 
     total = events.count()
@@ -95,8 +104,11 @@ def main() -> int:
 
     def joined(hint):
         p = products.hint(hint) if hint else products
+        # Every column is used (via the row width), so none is pruned before the shuffle.
+        width = F.length(F.concat_ws("|", *[F.col(c).cast("string") for c in WIDE]))
         return (events.join(p, "product_id")
-                .agg(F.count("*").alias("n"), F.sum("list_price_ghs").alias("value")))
+                .agg(F.count("*").alias("n"), F.sum("list_price_ghs").alias("value"),
+                     F.sum(width).alias("bytes")))
 
     variants = [
         ("smj_no_aqe", lambda: joined("merge"),
@@ -126,10 +138,11 @@ def main() -> int:
             secs = round(time.time() - t0, 1)
             spark.sparkContext.setJobGroup("", "", True)
             rows = int(row[0])
-            stage = slowest_stage(app_id, group_stages(app_id, group))
-            results.append({"variant": name, "seconds": secs, "rows": rows, **stage,
+            stages_all = group_stages(app_id, group)
+            stage = join_stage(app_id, stages_all)
+            results.append({"variant": name, "stages": len(stages_all), "seconds": secs, "rows": rows, **stage,
                             "conf": conf})
-            print(f"{name:14s} {secs:6.1f}s  slowest stage {stage['stage']}: "
+            print(f"{name:14s} {secs:6.1f}s  join stage {stage['stage']}: "
                   f"{stage['tasks']} tasks, p50 {stage['task_p50_ms']} ms, "
                   f"max {stage['task_max_ms']} ms (x{stage['skew_max_over_p50']}), "
                   f"shuffle read max {stage['shuffle_read_max_mb']} MB")
@@ -140,14 +153,14 @@ def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     meta = {"app_id": app_id, "sample_since": str(since.date()), "events": total,
             "hot_product": hot["product_id"], "hot_share": round(hot["count"] / total, 4),
-            "taken_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"}
+            "taken_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}
     with open(f"{OUT}/skew_experiments.json", "w") as f:
         json.dump({"meta": meta, "results": results}, f, indent=2)
     with open(f"{OUT}/skew_experiments.md", "w") as f:
         f.write(f"Sample: {total:,} curated events since {since:%Y-%m-%d}; product "
                 f"{hot['product_id']} carries {hot['count'] / total:.1%} of them. "
                 f"App `{app_id}`.\n\n")
-        f.write("| variant | s | slowest stage | tasks | task p50 ms | task max ms | max/p50 "
+        f.write("| variant | s | join/slowest stage | tasks | task p50 ms | task max ms | max/p50 "
                 "| shuffle read p50 MB | shuffle read max MB | spill disk MB |\n")
         f.write("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
         for r in results:

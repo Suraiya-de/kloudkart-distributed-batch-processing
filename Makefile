@@ -25,7 +25,7 @@ SUBMIT := $(EXEC) spark-submit \
           --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" \
           --py-files /home/jovyan/work/dist/kloudkart.zip
 
-.PHONY: layout-experiments skew-experiments rollback profile impact test-deps verify-month up down ps logs history-ui generate-dev generate package rebuild month \
+.PHONY: layout-experiments skew-experiments scale-test rollback profile impact test-deps verify-month up down ps logs history-ui generate-dev generate package rebuild month \
         corrections maintain migrate status reconcile test baseline bench shell
 
 up:
@@ -87,6 +87,9 @@ layout-experiments: package   ## file-layout experiments (bench/layout_experimen
 
 skew-experiments: package   ## hot-key skew: shuffle join vs AQE skew-join vs broadcast
 	$(SUBMIT) /home/jovyan/work/bench/skew_experiments.py $(ARGS)
+
+scale-test: package   ## events phase at N x volume, rows replicated in flight (bench/scale_test.py)
+	$(SUBMIT) /home/jovyan/work/bench/scale_test.py $(ARGS)
 
 impact: package          ## what each data problem does to the promotion lifts
 	$(SUBMIT) /home/jovyan/work/jobs/impact.py $(ARGS)
