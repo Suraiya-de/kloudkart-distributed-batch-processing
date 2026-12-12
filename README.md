@@ -12,7 +12,7 @@ Everything runs on one ordinary machine inside the provided containers
 | [memo.md](memo.md) | The answer for Nana, in business language |
 | [data_findings.md](data_findings.md) | Every data problem, how it was found, what it would do to the numbers, row reconciliation |
 | [runtime_report.md](runtime_report.md) | Measurements: Pandas failure, Spark runs, tuning, file layout, targets |
-| [decisions/](decisions/) | Architecture decision records |
+| [decisions/](decisions/) | Architecture decision records: [001 distributed processing, 1x and 3x](decisions/ADR-001-distributed-processing.md) · [002 table layout](decisions/ADR-002-curated-table-layout.md) · [003 duplicates and corrections](decisions/ADR-003-duplicates-and-corrections.md) · [004 uneven work (skew)](decisions/ADR-004-uneven-work-across-tasks.md) · [005 measuring lift](decisions/ADR-005-measuring-promotion-lift.md) · [006 contracts and write-audit-publish](decisions/ADR-006-contracts-and-write-audit-publish.md) |
 | [runbooks/recovery.md](runbooks/recovery.md) | On call: did it finish, recover, re-run a month, roll back |
 | [postmortems/](postmortems/) | Incident drills |
 | [improvement.md](improvement.md) | The improvement beyond the brief |
@@ -66,7 +66,7 @@ leaves `main` exactly as it was; re-running the same command recovers.
 | `curated.quarantine` | one rejected raw row | (source, period_month) | raw row as JSON + reason |
 | `marts.hourly_activity` | hour x category | years | basis of promotion windows and baselines |
 | `marts.daily_category_activity` | day x category | years | Adwoa's "last 90 days by day and category" (M001) |
-| `marts.promo_performance` | one promotion | none | in-window vs comparable ordinary days |
+| `marts.promo_performance` | one promotion | none | in-window vs comparable ordinary days; lift range + trust grade with reasons (M005, improvement.md) |
 | `marts.promo_baseline_days` | promotion x baseline day | none | which days each promotion was compared with |
 | `audit.*` | runs, reconciliation, dq_results, source_files, schema_migrations | | the paper trail |
 
@@ -87,6 +87,11 @@ make rollback TO=<run_id>            # every table back to what that run publish
 make profile                         # data diagnosis queries -> evidence/findings
 make impact                          # what each data problem does to the promotion lifts
 make layout-experiments              # file-layout experiments -> evidence/layout
+make skew-experiments                # hot-key skew: shuffle join vs AQE vs broadcast -> evidence/skew
+make scale-test ARGS="--replicas 3 --scope 2025-11"   # N x volume without storing it -> evidence/scale
+bash bench/pandas_baseline.sh        # the analyst's script on the 2 GB laptop -> evidence/baseline
+bash bench/single_machine.sh spark 1 # DuckDB alternative -> evidence/baseline
+bash bench/tuning_ladder.sh          # tuning before/after rows -> evidence/tuning
 make test                            # unit tests (make test-deps once)
 ```
 

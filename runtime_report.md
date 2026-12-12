@@ -7,7 +7,17 @@ The resources folder ships no measurement template, so every measurement uses
 the same fields: **what ran, on what data, under which limits, the command that
 reproduces it, the result, and the evidence file**.
 
-<!-- SECTIONS -->
+| § | Measurement | Verdict |
+|---|---|---|
+| 1 | Pandas script on the 2 GB laptop | fails at 3 % of the history; survives 2 % at 1.57 GiB |
+| 2 | The full rebuild in Spark, with stage evidence | 18 min 28 s (job), all rows reconciled |
+| 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | before/after rows |
+| 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
+| 5 | The targets: 20 min full, 3 min one month | **both met at 1x** |
+| 6 | Single-machine alternative (DuckDB) | does not finish on either box |
+| 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
+| 8 | Table maintenance: compaction, expiry, orphans | before/after |
+
 
 ## 1. The analyst's Pandas script on the laptop
 
@@ -52,3 +62,112 @@ killed. Every fact below is visible in the probe's memory timeline:
   that streams through the data in bounded memory is required; section 2 (one
   machine, distributed engine) and section 6 (one machine, single-process
   columnar engine) are the two candidates measured.
+
+## 2. The same job in Spark, with stage evidence
+
+| | |
+|---|---|
+| What ran | `make rebuild` (jobs/rebuild.py): every source read with its explicit schema, validated, de-duplicated, corrected, reconciled, marts built, published |
+| Where | `kloudkart-spark-1`: Spark 4.1.2 `local[4]`, 4 CPU / 6 GB, profile `tuned` (`kloudkart/spark.py`) |
+| Run | `rebuild-20261212T084220Z-e5ed28`, app `local-1797064932874`, 2026-12-12 |
+| Evidence | `evidence/runs/prod/rebuild-20261212T084220Z-e5ed28.json` (phases, facts), `evidence/stages/tuned-full-v2.{md,json}` (history-server REST API: every stage's tasks, shuffle, spill, task-time spread) |
+
+| phase | s | what dominates (stage evidence) |
+|---|---:|---|
+| events | 837 | 108 M rows decoded once by the key scan (stage 40: 262 s, 1.6 GB shuffle, 1.1 GB spill), then again for the write (stage 50: 257 s map side, 4.5 GB shuffle; stage 52: 217 s write, no spill) |
+| order_lines | 102 | 5.3 M lines, 2.1 GB spilled in memory, 139 MB to disk |
+| finance_corrections | 29 | MERGE of 1,948 corrections into staging |
+| reconcile_and_quality_gate | 51 | row accounting against Parquet footers + the error-severity quality checks (`kloudkart/dq.py`) |
+| marts | 78 | hourly mart (90 k rows) from events and lines; promotion figures from the hourly mart |
+| other (sources, reference, publish) | 9 | |
+| **total** | **1,108** | min free disk during the run 12.34 GB |
+
+Why Spark finishes where Pandas cannot: no step holds the history in memory.
+The key scan's 12.8 GB of aggregation state was spilled in bounded pieces
+(1.1 GB reached disk); the largest single task used well under its share of
+the 6 GB. Every one of the 107,972,662 raw events is accounted for
+(107,542,733 curated + 429,929 duplicates + 0 unexplained;
+`lake.audit.reconciliation`).
+
+Where the time goes, honestly: the events phase is 76 % of the run and is
+bound by Parquet decode and hashing on 4 cores (the big stages keep all four
+cores busy: task time / (stage time x 4) = 1.00 for stage 40, ADR-004). The
+raw files are decoded twice (key scan, then write); merging both passes would
+need the whole curated history in memory or on disk once more, so two cheap
+scans were kept.
+
+## 4. File layout experiments
+
+Full write-up and decision: `decisions/ADR-002-curated-table-layout.md`.
+Script: `make layout-experiments` (`bench/layout_experiments.py`). Data: the
+last 6 months of curated events (31.6 M rows) copied into throw-away tables;
+three queries in the shape of real questions, each run once to warm up and
+three times measured (median); bytes and files from Iceberg's scan metrics.
+Evidence: `evidence/layout/layout_experiments.{md,json}`.
+
+| layout | files | MB | write s | Adwoa 90 days: s / MB read / files | flash 2 h: s / MB read | full scan s |
+|---|---:|---:|---:|---|---|---:|
+| raw exports as they arrived | 186 | 537 | - | 3.42 / 537 / 186 | 0.74 / 537 | 3.08 |
+| **monthly, zstd, unsorted (chosen)** | 7 | 503 | **95** | 1.65 / 260 / 4 | 0.30 / 78 | 0.89 |
+| monthly, zstd, sorted | 11 | 499 | 136 | 1.53 / 259 / 6 | 0.29 / 78 | 0.79 |
+| daily, zstd, sorted | 188 | 472 | 139 | 1.83 / 240 / 93 | 0.15 / 3 | 1.38 |
+| daily, 8 MB files (un-compacted daily writes) | 184 | 472 | 108 | 1.69 / 239 / 91 | 0.13 / 3 | 1.28 |
+| unpartitioned, sorted | 5 | 503 | 138 | 1.49 / 283 / 3 | 0.42 / 110 | 0.83 |
+| monthly, snappy | 12 | 699 | 135 | 1.41 / 362 / 7 | 0.30 / 109 | 1.02 |
+| monthly, gzip | 11 | 493 | 154 | 1.36 / 255 / 6 | 0.34 / 77 | 0.77 |
+
+What the numbers say: zstd is 28 % smaller than snappy for the same speed;
+daily partitions read 17x more files for no gain on Adwoa's 90-day question
+(they win only the 2-hour flash query, already 0.3 s); sorting inside files
+costs 43 % more write time and buys no file skipping on these queries; the raw
+exports are 2–4x slower to query than any curated layout.
+
+## 5. Did the targets hold?
+
+| target | measured | runs | verdict |
+|---|---|---|---|
+| full rebuild < 20 min | **18 min 28 s** job time (18 min 41 s wall incl. container start) | `rebuild-20261212T084220Z-e5ed28` | met, 1 min 32 s to spare |
+| one month < 3 min, other months untouched | **152–169 s** (6 runs: 2025-11 x3, 2026-02, 2026-03 x2); 2 min 47 s wall for 2025-11 | `evidence/runs/prod/reprocess_month-*` | met |
+| month = full rebuild for that month | identical row-for-row for 2025-11, 2026-02, 2026-03; files of every other month unchanged | `make verify-month`, `evidence/verify/prod/` | met |
+
+The first full rebuild (before the fixes in §3) took 29 min 23 s (1,763 s) under host
+swap (`evidence/stages/tuned-full-under-swap.md`) and missed the target; the
+first month reprocess failed safely (`evidence/stages/month-2025-11-failed.md`:
+Iceberg refused a delete that would split files; fixed by delete-then-append
+on the marts).
+
+## 6. The single-machine alternative, actually run
+
+DuckDB 1.4.1 running the same algorithm (`bench/duckdb_pipeline.py`), wrapped
+in the same probe. Full table and observations:
+`evidence/baseline/single_machine.md`.
+
+| box | DuckDB limit | result |
+|---|---|---|
+| laptop 2 CPU / 2 GB | 1.5 GB, 1 GB | OOM-killed in 8–9 s |
+| Spark box 4 CPU / 6 GB | 5 GB | did not finish: grew to 6.2 GB resident (over its own limit), then paged without progress (58 M major faults); stopped at 854 s |
+| Spark box 4 CPU / 6 GB | 3 GB | same: 6.2 GB within 15 s, ~68,000 major faults/s, spill stalled; stopped at ~6 min |
+
+Conclusion (ADR-001): on this data the limit is not CPU but one process's
+memory for 108 M distinct keys and 9,226 readers. Spark's per-task memory
+bound is what lets the same box finish.
+
+## 7. Three times the volume
+
+Measured with `bench/scale_test.py` (rows replicated in flight with distinct
+ids; no 3x copy stored). A full 3x rebuild could not be run: it needs ~25 GB of
+free disk and the lab machine has 15–17 GB. Evidence: `evidence/scale/scale_test.jsonl`.
+
+| measured | 1x | 3x | 3x / 1x |
+|---|---:|---:|---:|
+| events phase, month 2025-11 (7.2 M raw rows) | 71.5 s | 159.1 s | 2.23 |
+| key scan, full history (108 M raw rows) | 418.0 s | 958.1 s | 2.29 |
+| duplicate ids found | 429,929 | 1,289,787 | 3.00 (exact) |
+
+| estimate (not measured end to end) | at 3x | target | |
+|---|---:|---:|---|
+| full rebuild | 42–55 min | 20 min | missed on this box |
+| one month | 4.5–5.5 min | 3 min | missed on this box |
+
+Neither 3x run came near the memory limit; they are slower, not failing.
+ADR-001 sets out what that means for buying hardware.
