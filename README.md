@@ -59,8 +59,8 @@ leaves `main` exactly as it was; re-running the same command recovers.
 
 | Table | Grain | Partitioning | Notes |
 |---|---|---|---|
-| `curated.events` | one storefront event | months(event_ts) → days for recent data (M001) | both platforms, one vocabulary, de-duplicated |
-| `curated.order_lines` | (order_id, line_no) | months(order_ts) → days (M001) | latest export wins, clock fix, Finance corrections + reason (M002) |
+| `curated.events` | one storefront event | months(event_ts) | both platforms, one vocabulary, de-duplicated |
+| `curated.order_lines` | (order_id, line_no) | months(order_ts) | latest export wins, clock fix, Finance corrections + reason (M002) |
 | `curated.products`, `curated.promotions` | reference | none | |
 | `curated.finance_corrections` | one row of Finance's list | none | what became of every row (applied, duplicate, orphan...) |
 | `curated.quarantine` | one rejected raw row | (source, period_month) | raw row as JSON + reason |
@@ -82,6 +82,11 @@ make month M=2026-03                 # reprocess one month only
 make verify-month M=2026-03          # prove month reprocess == full rebuild, other months untouched
 make maintain                        # compaction, snapshot expiry, orphan clean-up
 make status                          # did the last run finish? what is published?
+make reconcile                       # + row reconciliation of the last run
+make rollback TO=<run_id>            # every table back to what that run published
+make profile                         # data diagnosis queries -> evidence/findings
+make impact                          # what each data problem does to the promotion lifts
+make layout-experiments              # file-layout experiments -> evidence/layout
 make test                            # unit tests (make test-deps once)
 ```
 
@@ -97,7 +102,7 @@ kloudkart/        the pipeline package (pure DataFrame transforms + I/O orchestr
   transform.py    cleaning rules (built-in functions only, unit-tested)
   pipeline.py     one code path for full rebuild and single month
   dq.py           reconciliation, corrections classification, quality gate
-  marts.py        hourly activity, promotion performance
+  marts.py        hourly and daily activity, promotion performance
   runtime.py      run id, lock, phases, run log, staging/publish
   migrations.py   requirement changes applied to existing tables
   tables.py       Iceberg DDL (v1)

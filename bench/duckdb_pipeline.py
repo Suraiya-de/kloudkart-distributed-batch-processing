@@ -55,6 +55,8 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--memory-limit", default="1500MB")
     ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--max-spill", default="8GB",
+                    help="cap on DuckDB's spill files: fail rather than fill the host disk")
     ap.add_argument("--replicas", type=int, default=1,
                     help="read the history N times with distinct ids (volume x N)")
     ns = ap.parse_args()
@@ -74,6 +76,7 @@ def main() -> int:
     con.execute(f"SET memory_limit = '{ns.memory_limit}'")
     con.execute(f"SET threads = {ns.threads}")
     con.execute(f"SET temp_directory = '{spill}'")
+    con.execute(f"SET max_temp_directory_size = '{ns.max_spill}'")
     con.execute("SET TimeZone = 'UTC'")
     con.execute("SET preserve_insertion_order = false")
 
@@ -115,19 +118,24 @@ def main() -> int:
                order_id || {rid}, app_version, 'platform', event_type, {arrival}, filename
         FROM read_parquet({plat}, filename=true), {reps};
     """)
-    # Validation as in Spark: anything failing goes to quarantine, not dropped.
+    # Same algorithm as Spark (ADR-003): find duplicated ids on narrow keys,
+    # then keep the first-arriving copy; no window over full-width rows.
+    step(con, "event_duplicate_keys", """
+        CREATE TABLE dup AS
+        SELECT event_id, min(arrival_partition || '|' || source_file) keep_key,
+               count(*)::INT copies_received
+        FROM events_raw GROUP BY event_id HAVING count(*) > 1;
+    """)
     step(con, "events_curated_parquet", f"""
         COPY (
-          SELECT e.* EXCLUDE (rn), strftime(event_ts, '%Y-%m') AS month
-          FROM (
-            SELECT e.*, p.category,
-                   count(*) OVER (PARTITION BY event_id)::INT copies_received,
-                   row_number() OVER (PARTITION BY event_id
-                                      ORDER BY arrival_partition, source_file) rn
-            FROM events_raw e LEFT JOIN products p USING (product_id)
-            WHERE event_type IN ('view','search','cart_add','wishlist','purchase')
-              AND event_ts >= TIMESTAMP '{C.EARLIEST_PLAUSIBLE}'
-          ) e WHERE rn = 1
+          SELECT e.*, p.category, coalesce(d.copies_received, 1) copies_received,
+                 strftime(e.event_ts, '%Y-%m') AS month
+          FROM events_raw e
+          LEFT JOIN dup d USING (event_id)
+          LEFT JOIN products p USING (product_id)
+          WHERE (d.event_id IS NULL OR e.arrival_partition || '|' || e.source_file = d.keep_key)
+            AND e.event_type IN ('view','search','cart_add','wishlist','purchase')
+            AND e.event_ts >= TIMESTAMP '{C.EARLIEST_PLAUSIBLE}'
         ) TO '{ns.out}/events' (FORMAT parquet, COMPRESSION zstd, PARTITION_BY (month));
     """)
     lo = dt.datetime.combine(C.GATEWAY_SKEW_UNTIL + dt.timedelta(days=1), dt.time())

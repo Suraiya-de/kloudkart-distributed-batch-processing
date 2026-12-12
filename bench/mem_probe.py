@@ -86,7 +86,11 @@ def main() -> int:
         "cmd": cmd,
         "exit_code": 128 + (-code) if code < 0 else code,
         "seconds": round(secs, 1),
+        # memory.peak covers the container's whole life: exact for a fresh
+        # `run --rm` container, not for the long-lived Spark container, so the
+        # peak of memory.current sampled during this run is recorded as well.
         "cgroup_peak_bytes": int(_read("memory.peak") or 0),
+        "cgroup_peak_sampled_bytes": max((c for _, _, c in samples if c), default=0),
         "child_peak_rss_bytes": peak_rss,
         "memory_limit_bytes": _read("memory.max"),
         "cpu_limit": _read("cpu.max"),
@@ -98,6 +102,7 @@ def main() -> int:
         f.write(json.dumps(rec) + "\n")
     print(f"\n[mem_probe] {ns.label}: exit={rec['exit_code']} {rec['seconds']}s "
           f"cgroup peak={rec['cgroup_peak_bytes'] / 2**30:.2f} GiB "
+          f"(sampled in run {rec['cgroup_peak_sampled_bytes'] / 2**30:.2f} GiB) "
           f"rss peak={peak_rss / 2**30:.2f} GiB oom_killed={rec['oom_killed']}", flush=True)
     return rec["exit_code"]
 

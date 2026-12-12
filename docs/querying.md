@@ -52,7 +52,7 @@ SELECT device,
        count_if(event_type = 'view')     AS views,
        count_if(event_type = 'purchase') AS purchases
 FROM lake.curated.events
-WHERE event_ts >= TIMESTAMP'2026-07-03 00:00:00'      -- prunes to daily partitions
+WHERE event_ts >= TIMESTAMP'2026-07-03 00:00:00'      -- prunes to the last 4 monthly partitions
 GROUP BY device
 ```
 
