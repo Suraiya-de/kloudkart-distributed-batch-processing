@@ -1,0 +1,163 @@
+"""Uneven work across tasks: what the hot product does to a shuffle, and what fixes it.
+
+    make skew-experiments                 # ~5 min, reads lake.curated.events, writes nothing
+
+One product carries 12.7 % of all events (data_findings D-8: real popularity, not
+an error). Any shuffle keyed on product_id sends all of those rows to one task.
+The pipeline never shuffles on it (the catalogue join is a broadcast and every
+aggregation over it is partial), and this script shows why, on the last
+SAMPLE_MONTHS months of curated events:
+
+    smj_no_aqe       sort-merge join on product_id, adaptive execution off
+    smj_aqe_skew     the same join, adaptive execution on with skew-join splitting
+    broadcast        the catalogue broadcast to every task (what the pipeline does)
+    agg_product      events counted by product_id (partial aggregation, no join)
+
+For each variant we report wall time and, for the slowest stage, the median and
+maximum task run time and shuffle bytes read per task (from the live UI API).
+The ratio max/median is the skew the brief asks about.
+Results: evidence/skew/skew_experiments.json and .md
+"""
+
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.request
+
+sys.path.insert(0, "/home/jovyan/work")
+
+from pyspark.sql import functions as F  # noqa: E402
+
+from kloudkart.spark import build_session  # noqa: E402
+
+SAMPLE_MONTHS = 6
+OUT = "/home/jovyan/work/evidence/skew"
+EVENTS = "lake.curated.events"
+PRODUCTS = "lake.curated.products"
+
+# Spark's default skew threshold is 256 MB per partition. On a 6-month sample the
+# hot product's partition is smaller than that, so the threshold is scaled down
+# with the data (a partition counts as skewed at 5x the median and over 16 MB).
+SKEW_CONF = {
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.adaptive.skewJoin.skewedPartitionFactor": "5",
+    "spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes": "16m",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "16m",
+}
+
+
+def rest(path: str):
+    with urllib.request.urlopen(f"http://localhost:4040/api/v1{path}", timeout=30) as r:
+        return json.load(r)
+
+
+def group_stages(app_id: str, group: str) -> list[dict]:
+    jobs = [j for j in rest(f"/applications/{app_id}/jobs") if j.get("jobGroup") == group]
+    ids = {s for j in jobs for s in j["stageIds"]}
+    return [s for s in rest(f"/applications/{app_id}/stages?status=complete")
+            if s["stageId"] in ids]
+
+
+def slowest_stage(app_id: str, stages: list[dict]) -> dict:
+    """Task-time spread of the stage with the longest task."""
+    best = None
+    for s in stages:
+        q = rest(f"/applications/{app_id}/stages/{s['stageId']}/{s['attemptId']}"
+                 "/taskSummary?quantiles=0.5,1.0")
+        p50, mx = q["executorRunTime"]
+        rd = q.get("shuffleReadMetrics", {}).get("readBytes", [0, 0])
+        row = {"stage": s["stageId"], "tasks": s["numTasks"], "name": s["name"][:60],
+               "task_p50_ms": p50, "task_max_ms": mx,
+               "skew_max_over_p50": round(mx / p50, 1) if p50 else None,
+               "shuffle_read_p50_mb": round(rd[0] / 2**20, 1),
+               "shuffle_read_max_mb": round(rd[1] / 2**20, 1),
+               "spill_disk_mb": round(s.get("diskBytesSpilled", 0) / 2**20, 1)}
+        if best is None or mx > best["task_max_ms"]:
+            best = row
+    return best
+
+
+def main() -> int:
+    spark = build_session("kk-skew-experiments", "tuned")
+    app_id = spark.sparkContext.applicationId
+    last = spark.table(EVENTS).agg(F.max("event_ts")).first()[0]
+    since = dt.datetime(last.year, last.month, 1) - dt.timedelta(days=31 * (SAMPLE_MONTHS - 1))
+    since = since.replace(day=1)
+    events = spark.table(EVENTS).filter(F.col("event_ts") >= F.lit(since)).select("product_id")
+    products = spark.table(PRODUCTS).select("product_id", "list_price_ghs")
+
+    total = events.count()
+    hot = (events.groupBy("product_id").count().orderBy(F.desc("count")).first())
+    print(f"sample: {total:,} events since {since:%Y-%m-%d}; hottest product "
+          f"{hot['product_id']} has {hot['count']:,} ({hot['count'] / total:.1%})")
+
+    def joined(hint):
+        p = products.hint(hint) if hint else products
+        return (events.join(p, "product_id")
+                .agg(F.count("*").alias("n"), F.sum("list_price_ghs").alias("value")))
+
+    variants = [
+        ("smj_no_aqe", lambda: joined("merge"),
+         {"spark.sql.adaptive.enabled": "false"}),
+        ("smj_aqe_skew", lambda: joined("merge"),
+         {"spark.sql.adaptive.enabled": "true", **SKEW_CONF}),
+        ("broadcast", lambda: joined("broadcast"),
+         {"spark.sql.adaptive.enabled": "true"}),
+        ("agg_product", lambda: events.groupBy("product_id").count().agg(F.sum("count")),
+         {"spark.sql.adaptive.enabled": "true"}),
+    ]
+    # Never let the optimiser turn the sort-merge join back into a broadcast.
+    spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "-1")
+    spark.conf.set("spark.sql.adaptive.autoBroadcastJoinThreshold", "-1")
+
+    results = []
+    for name, build, conf in variants:
+        saved = {k: spark.conf.get(k, None) for k in conf}
+        for k, v in conf.items():
+            spark.conf.set(k, v)
+        try:
+            build().collect()                                   # warm-up
+            group = f"skew:{name}"
+            spark.sparkContext.setJobGroup(group, group, True)
+            t0 = time.time()
+            row = build().first()
+            secs = round(time.time() - t0, 1)
+            spark.sparkContext.setJobGroup("", "", True)
+            rows = int(row[0])
+            stage = slowest_stage(app_id, group_stages(app_id, group))
+            results.append({"variant": name, "seconds": secs, "rows": rows, **stage,
+                            "conf": conf})
+            print(f"{name:14s} {secs:6.1f}s  slowest stage {stage['stage']}: "
+                  f"{stage['tasks']} tasks, p50 {stage['task_p50_ms']} ms, "
+                  f"max {stage['task_max_ms']} ms (x{stage['skew_max_over_p50']}), "
+                  f"shuffle read max {stage['shuffle_read_max_mb']} MB")
+        finally:
+            for k, v in saved.items():
+                spark.conf.unset(k) if v is None else spark.conf.set(k, v)
+
+    os.makedirs(OUT, exist_ok=True)
+    meta = {"app_id": app_id, "sample_since": str(since.date()), "events": total,
+            "hot_product": hot["product_id"], "hot_share": round(hot["count"] / total, 4),
+            "taken_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"}
+    with open(f"{OUT}/skew_experiments.json", "w") as f:
+        json.dump({"meta": meta, "results": results}, f, indent=2)
+    with open(f"{OUT}/skew_experiments.md", "w") as f:
+        f.write(f"Sample: {total:,} curated events since {since:%Y-%m-%d}; product "
+                f"{hot['product_id']} carries {hot['count'] / total:.1%} of them. "
+                f"App `{app_id}`.\n\n")
+        f.write("| variant | s | slowest stage | tasks | task p50 ms | task max ms | max/p50 "
+                "| shuffle read p50 MB | shuffle read max MB | spill disk MB |\n")
+        f.write("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
+        for r in results:
+            f.write(f"| {r['variant']} | {r['seconds']} | {r['stage']} | {r['tasks']} | "
+                    f"{r['task_p50_ms']:.0f} | {r['task_max_ms']:.0f} | "
+                    f"{r['skew_max_over_p50']} | {r['shuffle_read_p50_mb']} | "
+                    f"{r['shuffle_read_max_mb']} | {r['spill_disk_mb']} |\n")
+    spark.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
