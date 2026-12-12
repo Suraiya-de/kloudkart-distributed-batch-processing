@@ -28,7 +28,9 @@ import datetime as dt
 import fcntl
 import json
 import os
+import shutil
 import subprocess
+import threading
 import time
 import traceback
 import uuid
@@ -46,6 +48,21 @@ class PipelineLocked(RuntimeError):
 
 class DataQualityFailure(RuntimeError):
     pass
+
+
+class DiskSpaceGuard(RuntimeError):
+    pass
+
+
+# Disk guard rails (the host disk is shared with everything else on the
+# laptop). A run needs ~5 GB of temporary shuffle space at full volume.
+MIN_FREE_TO_START_GB = float(os.environ.get("KK_MIN_FREE_TO_START_GB", "12"))
+MIN_FREE_WHILE_RUNNING_GB = float(os.environ.get("KK_MIN_FREE_WHILE_RUNNING_GB", "5"))
+GUARDED_PATHS = ("/home/jovyan/lake", "/tmp")
+
+
+def free_gb() -> float:
+    return min(shutil.disk_usage(p).free for p in GUARDED_PATHS if os.path.exists(p)) / 1e9
 
 
 def _git_sha() -> str:
@@ -75,13 +92,15 @@ _RUNS_SCHEMA = T.StructType([
 class RunContext:
     def __init__(self, spark: SparkSession, settings: Settings, job: str,
                  args: dict | None = None, profile: str | None = None,
-                 take_lock: bool = True):
+                 take_lock: bool = True, min_free_to_start_gb: float | None = None):
         self.spark = spark
         self.s = settings
         self.job = job
         self.args = args or {}
         self.profile = profile
         self.take_lock = take_lock
+        self.min_free_to_start = (MIN_FREE_TO_START_GB if min_free_to_start_gb is None
+                                  else min_free_to_start_gb)
         now = dt.datetime.now(dt.timezone.utc)
         self.run_id = f"{job}-{now:%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
         self.started = now
@@ -90,11 +109,20 @@ class RunContext:
         self.published: dict[str, int] = {}
         self._lock_fh = None
         self._t0 = time.time()
+        self._watch_stop = threading.Event()
+        self._disk_tripped = False
 
     # ------------------------------------------------------------ lifecycle
     def __enter__(self) -> "RunContext":
+        free = free_gb()
+        if free < self.min_free_to_start:
+            raise DiskSpaceGuard(
+                f"only {free:.1f} GB free on the lake/temp disk; a run needs at least "
+                f"{self.min_free_to_start:.0f} GB to start. Free space (or run `make maintain`) "
+                "and retry. Nothing was written.")
         if self.take_lock:
             self._acquire_lock()
+        self._start_disk_watchdog()
         self._log_run("running")
         print(f"[{self.run_id}] started ({self.job}, profile={self.profile}, "
               f"data={self.s.data_root}, env={self.s.env})", flush=True)
@@ -105,6 +133,10 @@ class RunContext:
         msg = None if exc is None else f"{exc_type.__name__}: {str(exc)[:2000]}"
         if exc is not None:
             traceback.print_exception(exc_type, exc, tb)
+        self._watch_stop.set()
+        if self._disk_tripped and exc is not None:
+            msg = (f"DiskSpaceGuard: free disk fell below {MIN_FREE_WHILE_RUNNING_GB:.0f} GB, "
+                   f"all Spark jobs cancelled; main is unchanged. Original error: {msg}")
         try:
             self._log_run(status, message=msg)
         finally:
@@ -126,6 +158,27 @@ class RunContext:
             secs = round(time.time() - t, 2)
             self.phases.append({"phase": name, "seconds": secs})
             print(f"[{self.run_id}] <- {name} {secs:,.1f}s", flush=True)
+
+    # ------------------------------------------------------------ disk
+    def _start_disk_watchdog(self) -> None:
+        """Cancel every Spark job if free disk falls below the floor.
+
+        Writes only ever go to the staging branch, so cancelling mid-write
+        is safe: main is untouched and the partial files are orphans that
+        `make maintain` removes.
+        """
+        def watch():
+            while not self._watch_stop.wait(5):
+                free = free_gb()
+                self.facts["min_free_disk_gb"] = round(
+                    min(free, self.facts.get("min_free_disk_gb", free)), 2)
+                if free < MIN_FREE_WHILE_RUNNING_GB:
+                    self._disk_tripped = True
+                    print(f"[{self.run_id}] DISK GUARD: {free:.1f} GB free < "
+                          f"{MIN_FREE_WHILE_RUNNING_GB} GB, cancelling all Spark jobs", flush=True)
+                    self.spark.sparkContext.cancelAllJobs()
+                    return
+        threading.Thread(target=watch, daemon=True, name="kk-disk-guard").start()
 
     # ------------------------------------------------------------ lock
     def _acquire_lock(self) -> None:
@@ -189,6 +242,15 @@ class RunContext:
     def staging(self, table: str) -> str:
         """Identifier that reads/writes the table's staging branch."""
         return f"{table}.branch_{STAGING_BRANCH}"
+
+    def stage(self, df, table: str):
+        """Writer for `table`'s staging branch, stamped with this run's id.
+
+        The id lands in the snapshot summary (`kk.run_id`), so every snapshot
+        can be traced to the run that made it, and maintenance can tell a
+        published staging branch from an abandoned one.
+        """
+        return df.writeTo(self.staging(table)).option("snapshot-property.kk.run_id", self.run_id)
 
     def open_staging(self, tables: list[str]) -> None:
         """Point every staging branch at main's current snapshot.

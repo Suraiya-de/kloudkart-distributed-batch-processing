@@ -79,10 +79,8 @@ def load_reference(spark: SparkSession, ctx: RunContext) -> tuple[DataFrame, Dat
     if bad:
         raise dq.DataQualityFailure(f"{bad} promotion rows have unparseable or empty windows")
     run = F.lit(ctx.run_id)
-    products.withColumn("ingest_run_id", run).writeTo(
-        ctx.staging(s.table("products"))).overwrite(F.lit(True))
-    promos.withColumn("ingest_run_id", run).writeTo(
-        ctx.staging(s.table("promotions"))).overwrite(F.lit(True))
+    ctx.stage(products.withColumn("ingest_run_id", run), s.table("products")).overwrite(F.lit(True))
+    ctx.stage(promos.withColumn("ingest_run_id", run), s.table("promotions")).overwrite(F.lit(True))
     return products, promos
 
 
@@ -133,15 +131,14 @@ def build_events(spark: SparkSession, ctx: RunContext, files: list[contracts.Sou
     if strategy == "window":
         deduped = X.dedupe_events(valid)
     else:
-        dups = X.find_duplicates(valid).cache()
+        # Materialised once (localCheckpoint cuts the lineage), so the write
+        # does not recompute the duplicate scan; ~430 k narrow rows.
+        dups = X.find_duplicates(valid).localCheckpoint(eager=True)
         ctx.facts["duplicated_event_ids"] = dups.count()
         deduped = X.dedupe_events_keyed(valid, dups)
     good = X.finalise_events(deduped, ctx.run_id)
-    good.writeTo(ctx.staging(s.table("events"))) \
-        .option("snapshot-property.kk.run_id", ctx.run_id) \
+    ctx.stage(good, s.table("events")) \
         .overwrite(_scope_filter("event_ts", scope))
-    if strategy != "window":
-        dups.unpersist()
 
     # rejected rows -> quarantine (scanned again only if there are any)
     rejected = [r for r in acct if r["reject_reason"] and (scope is None or r["period_month"] == scope)]
@@ -171,8 +168,7 @@ def build_order_lines(spark: SparkSession, ctx: RunContext, files: list[contract
     in_scope = checked.filter(F.lit(True) if scope is None else F.col("period_month") == scope)
     good = X.finalise_order_lines(
         X.dedupe_order_lines(in_scope.filter("reject_reason IS NULL")), ctx.run_id)
-    good.writeTo(ctx.staging(s.table("order_lines"))) \
-        .option("snapshot-property.kk.run_id", ctx.run_id) \
+    ctx.stage(good, s.table("order_lines")) \
         .overwrite(_scope_filter("order_ts", scope))
 
     acct = checked.groupBy("period_month", "reject_reason").count().collect()
@@ -191,7 +187,6 @@ def build_order_lines(spark: SparkSession, ctx: RunContext, files: list[contract
 
 def _write_quarantine(ctx: RunContext, source: str, rejected: DataFrame,
                       scope: str | None, has_rows: bool) -> None:
-    t = ctx.staging(ctx.s.table("quarantine"))
     cond = F.col("source") == source
     if scope is not None:
         cond = cond & (F.col("period_month") == scope)
@@ -203,7 +198,7 @@ def _write_quarantine(ctx: RunContext, source: str, rejected: DataFrame,
         "source_file", F.lit(ctx.run_id).alias("ingest_run_id"))
     if not has_rows:
         rows = rows.limit(0)   # still overwrite: clears rows a previous run quarantined
-    rows.writeTo(t).overwrite(cond)
+    ctx.stage(rows, ctx.s.table("quarantine")).overwrite(cond)
 
 
 # ============================================================= corrections
@@ -225,10 +220,10 @@ def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -
         "order_id", "line_no", "order_ts", "gross_ghs",
         F.col("discount_ghs_exported").alias("discount_before"))
     classified = dq.classify_corrections(raw, lines).cache()
-    classified.select(
+    ctx.stage(classified.select(
         "order_id", "line_no", "correct_discount_ghs", "reason", "raised_on", "file_row",
         "outcome", "discount_before", F.lit(ctx.run_id).alias("ingest_run_id"),
-    ).writeTo(ctx.staging(s.table("finance_corrections"))).overwrite(F.lit(True))
+    ), s.table("finance_corrections")).overwrite(F.lit(True))
 
     outcomes = {r["outcome"]: r["count"] for r in classified.groupBy("outcome").count().collect()}
     ctx.facts["correction_outcomes"] = outcomes

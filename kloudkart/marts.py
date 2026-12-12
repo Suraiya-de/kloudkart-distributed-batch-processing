@@ -237,11 +237,10 @@ def build(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     bulk = bulk_buyers(lines).cache()
     ctx.facts["bulk_buyers"] = [r["customer_id"] for r in bulk.collect()]
     hourly = hourly_activity(events, lines, bulk, scope, ctx.run_id)
-    target = ctx.staging(s.table("hourly_activity"))
-    hourly.writeTo(target).overwrite(_scope("hour_start", scope))
+    ctx.stage(hourly, s.table("hourly_activity")).overwrite(_scope("hour_start", scope))
 
     promos = spark.table(ctx.staging(s.table("promotions")))
-    perf, days = promo_performance(spark, promos, spark.table(target), ctx.run_id)
-    perf.writeTo(ctx.staging(s.table("promo_performance"))).overwrite(F.lit(True))
-    days.writeTo(ctx.staging(s.table("promo_baseline_days"))).overwrite(F.lit(True))
+    perf, days = promo_performance(spark, promos, spark.table(ctx.staging(s.table("hourly_activity"))), ctx.run_id)
+    ctx.stage(perf, s.table("promo_performance")).overwrite(F.lit(True))
+    ctx.stage(days, s.table("promo_baseline_days")).overwrite(F.lit(True))
     bulk.unpersist()

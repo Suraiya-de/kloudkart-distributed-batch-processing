@@ -27,13 +27,14 @@ def month_arg(value: str) -> str:
     return value
 
 
-def start(job: str, ns: argparse.Namespace, take_lock: bool = True):
+def start(job: str, ns: argparse.Namespace, take_lock: bool = True,
+          min_free_to_start_gb: float | None = None, apply_migrations: bool = True):
     """Build the session, make sure the tables exist, open the run context."""
     settings = C.load_settings()
     spark = build_session(f"kk-{job}", ns.profile, parse_overrides(ns.conf))
     ensure_tables(spark, settings)
     ctx = RunContext(spark, settings, job=job, args=vars(ns), profile=ns.profile,
-                     take_lock=take_lock)
+                     take_lock=take_lock, min_free_to_start_gb=min_free_to_start_gb)
     return spark, settings, ctx
 
 

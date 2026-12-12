@@ -52,6 +52,9 @@ PROFILES: dict[str, dict[str, str]] = {
         # No Python UDFs and no caching of large data: give execution (sorts,
         # aggregates) more of the 4 GB heap than the 0.6 default (ADR-004).
         "spark.memory.fraction": "0.75",
+        # Shuffle and spill files: zstd instead of lz4 roughly halves the
+        # ~10 GB of temporary disk a full rebuild writes (laptop disk, ADR-004).
+        "spark.io.compression.codec": "zstd",
         # Start wide enough that no shuffle partition spills, let AQE merge.
         "spark.sql.shuffle.partitions": "64",
         "spark.sql.adaptive.coalescePartitions.enabled": "true",

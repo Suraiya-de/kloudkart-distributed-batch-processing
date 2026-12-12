@@ -1,0 +1,67 @@
+{
+  "run_id": "maintenance-20261212T072537Z-bf3ecd",
+  "job": "maintenance",
+  "status": "failed",
+  "message": "AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `r`.`run_id` cannot be resolved. Did you mean one of the following? [`r`.`args`, `r`.`job`, `s`.`parent_id`, `r`.`profile`, `r`.`seconds`]. SQLSTATE: 42703; line 3 pos 17;\n'Project [unresolvedalias(1)]\n+- 'Filter (('s.snapshot_id = 3645580013619132797) AND ('r.status = succeeded))\n   +- 'Join Inner, ('r.run_id = summary#484[kk.run_id])\n      :- SubqueryAlias s\n      :  +- SubqueryAlias lake.curated.events.snapshots\n      :     +- RelationV2[committed_at#479, snapshot_id#480L, parent_id#481L, operation#482, manifest_list#483, summary#484] lake.curated.events.snapshots\n      +- SubqueryAlias r\n         +- SubqueryAlias lake.audit.runs\n            +- RelationV2[ingest_run_id#485, job#486, args#487, profile#488, started_at#489, finished_at#490, status#491, seconds#492, published_snapshots#493, spark_app_id#494, message#495] lake.audit.runs\n",
+  "args": {
+    "profile": "tuned",
+    "conf": null,
+    "retain_days": 0,
+    "retain_last": 1,
+    "orphan_age_hours": 1.0,
+    "tables": [
+      "events",
+      "order_lines",
+      "products",
+      "promotions",
+      "finance_corrections",
+      "quarantine",
+      "hourly_activity",
+      "promo_performance",
+      "promo_baseline_days"
+    ],
+    "skip_compaction": true
+  },
+  "profile": "tuned",
+  "git_sha": "b47decd",
+  "data_root": "/home/jovyan/data/history",
+  "env": "prod",
+  "started_at": "2026-12-12T07:25:37.599419+00:00",
+  "seconds": 4.8,
+  "phases": [
+    {
+      "phase": "events",
+      "seconds": 0.5
+    }
+  ],
+  "facts": {},
+  "published": {},
+  "spark_app_id": "local-1797060328240",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  }
+}
