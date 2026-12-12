@@ -49,6 +49,9 @@ PROFILES: dict[str, dict[str, str]] = {
     # The production profile. Rationale per setting in decisions/ADR-004.
     "tuned": {
         "spark.sql.adaptive.enabled": "true",
+        # No Python UDFs and no caching of large data: give execution (sorts,
+        # aggregates) more of the 4 GB heap than the 0.6 default (ADR-004).
+        "spark.memory.fraction": "0.75",
         # Start wide enough that no shuffle partition spills, let AQE merge.
         "spark.sql.shuffle.partitions": "64",
         "spark.sql.adaptive.coalescePartitions.enabled": "true",
@@ -57,6 +60,10 @@ PROFILES: dict[str, dict[str, str]] = {
         "spark.sql.adaptive.skewJoin.enabled": "true",
         # The catalogue (1,200 rows) and promotion calendar are always broadcast.
         "spark.sql.autoBroadcastJoinThreshold": "32m",
+        # The jobs pass an explicit list of ~9,200 validated files. Above this
+        # threshold Spark lists them with a distributed job, one task per file
+        # (measured: minutes); below it the driver stats them directly.
+        "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
         # Many tiny micro-batch files: pack several into one read task.
         "spark.sql.files.maxPartitionBytes": "128m",
         "spark.sql.files.openCostInBytes": "1m",

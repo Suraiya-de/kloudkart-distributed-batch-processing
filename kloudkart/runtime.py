@@ -117,6 +117,9 @@ class RunContext:
     def phase(self, name: str) -> Iterator[None]:
         t = time.time()
         print(f"[{self.run_id}] -> {name}", flush=True)
+        # Tag every Spark job with the phase, so the UI / history server (and
+        # bench/stage_report.py) attribute stages, shuffle and spill to it.
+        self.spark.sparkContext.setJobGroup(name, f"{self.job}:{name}")
         try:
             yield
         finally:

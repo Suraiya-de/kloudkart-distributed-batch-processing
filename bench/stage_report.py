@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Turn a finished Spark application into evidence: per-phase and per-stage
+time, input, shuffle, spill and task skew, read from the history server's REST
+API (the same numbers the Spark UI shows).
+
+    make history-ui                                   # start the history server
+    python3 bench/stage_report.py <app-id> [--label tuned-full]
+    python3 bench/stage_report.py latest
+
+Writes evidence/stages/<label>.json (raw) and evidence/stages/<label>.md
+(tables pasted into runtime_report.md). Phases come from the job groups the
+pipeline sets (kloudkart/runtime.py), so every stage is attributed to the step
+of the run that caused it.
+
+Skew is reported as max / median task run time within a stage: 1.0 is
+perfectly even; above ~3 one task holds the stage back.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+API = "http://localhost:18080/api/v1"
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def get(path: str):
+    with urllib.request.urlopen(f"{API}{path}", timeout=60) as r:
+        return json.load(r)
+
+
+def mb(b) -> str:
+    return f"{(b or 0) / 1e6:,.0f}"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("app_id")
+    ap.add_argument("--label")
+    ap.add_argument("--top", type=int, default=12)
+    ns = ap.parse_args()
+    app_id = ns.app_id
+    if app_id == "latest":
+        app_id = get("/applications?limit=1")[0]["id"]
+    app = get(f"/applications/{app_id}")
+    attempt = app["attempts"][-1]
+    base = f"/applications/{app_id}"
+    jobs = get(f"{base}/jobs")
+    stages = get(f"{base}/stages?details=false")
+    stage_group = {}
+    for j in jobs:
+        for sid in j.get("stageIds", []):
+            stage_group[sid] = j.get("jobGroup") or "(no phase)"
+
+    rows = []
+    for st in stages:
+        if st["status"] != "COMPLETE":
+            continue
+        sid, att = st["stageId"], st["attemptId"]
+        try:
+            q = get(f"{base}/stages/{sid}/{att}/taskSummary?quantiles=0.5,0.95,1.0")
+            rt = q["executorRunTime"]
+            skew = (rt[2] / rt[0]) if rt[0] else None
+            p50, pmax = rt[0], rt[2]
+        except Exception:
+            skew, p50, pmax = None, None, None
+        sub, comp = st.get("submissionTime"), st.get("completionTime")
+        dur = None
+        if sub and comp:
+            from datetime import datetime
+            f = "%Y-%m-%dT%H:%M:%S.%fGMT"
+            dur = (datetime.strptime(comp, f) - datetime.strptime(sub, f)).total_seconds()
+        rows.append({
+            "stage": sid, "phase": stage_group.get(sid, "(no phase)"),
+            "name": st["name"][:60], "tasks": st["numTasks"], "seconds": dur,
+            "input_bytes": st.get("inputBytes", 0), "input_records": st.get("inputRecords", 0),
+            "output_bytes": st.get("outputBytes", 0),
+            "shuffle_read_bytes": st.get("shuffleReadBytes", 0),
+            "shuffle_write_bytes": st.get("shuffleWriteBytes", 0),
+            "spill_memory_bytes": st.get("memoryBytesSpilled", 0),
+            "spill_disk_bytes": st.get("diskBytesSpilled", 0),
+            "task_p50_ms": p50, "task_max_ms": pmax, "skew_max_over_median": skew,
+        })
+
+    phases = defaultdict(lambda: defaultdict(float))
+    for r in rows:
+        p = phases[r["phase"]]
+        for k in ("seconds", "input_bytes", "shuffle_read_bytes", "shuffle_write_bytes",
+                  "spill_memory_bytes", "spill_disk_bytes", "output_bytes"):
+            p[k] += r[k] or 0
+        p["stages"] += 1
+        p["tasks"] += r["tasks"]
+
+    label = ns.label or app_id
+    out = ROOT / "evidence" / "stages"
+    out.mkdir(parents=True, exist_ok=True)
+    total_s = attempt.get("duration", 0) / 1000
+    doc = {"app_id": app_id, "name": app["name"], "duration_s": total_s,
+           "phases": phases, "stages": rows}
+    (out / f"{label}.json").write_text(json.dumps(doc, indent=2, default=str))
+
+    lines = [f"### {app['name']} `{app_id}` ({label}): {total_s:,.0f} s wall clock", "",
+             "Per phase (stage seconds overlap when stages run in parallel):", "",
+             "| phase | stages | tasks | stage s | input MB | shuffle write MB | shuffle read MB | spill mem MB | spill disk MB |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for name, p in phases.items():
+        lines.append(f"| {name} | {p['stages']:.0f} | {p['tasks']:.0f} | {p['seconds']:,.0f} | "
+                     f"{mb(p['input_bytes'])} | {mb(p['shuffle_write_bytes'])} | "
+                     f"{mb(p['shuffle_read_bytes'])} | {mb(p['spill_memory_bytes'])} | "
+                     f"{mb(p['spill_disk_bytes'])} |")
+    lines += ["", f"Slowest {ns.top} stages:", "",
+              "| stage | phase | what | tasks | s | input MB | shuffle w MB | shuffle r MB | spill disk MB | task p50 / max ms | skew |",
+              "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|"]
+    for r in sorted(rows, key=lambda r: -(r["seconds"] or 0))[:ns.top]:
+        sk = f"{r['skew_max_over_median']:.1f}" if r["skew_max_over_median"] else "-"
+        lines.append(f"| {r['stage']} | {r['phase']} | {r['name']} | {r['tasks']} | "
+                     f"{(r['seconds'] or 0):,.0f} | {mb(r['input_bytes'])} | "
+                     f"{mb(r['shuffle_write_bytes'])} | {mb(r['shuffle_read_bytes'])} | "
+                     f"{mb(r['spill_disk_bytes'])} | {r['task_p50_ms']} / {r['task_max_ms']} | {sk} |")
+    (out / f"{label}.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

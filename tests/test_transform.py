@@ -53,6 +53,7 @@ def test_legacy_and_platform_map_to_one_vocabulary(spark, tmp_path):
     # naive legacy timestamp is Ghana local = UTC: unchanged wall clock
     assert got["E1"].event_ts == ts
     assert got["E1"].arrival_partition == "2025-03"
+    assert got["E1"].source_file == "clickstream/year=2025/month=03/part-00000.parquet"
     assert got["ev3"].arrival_partition == "2025-08-01"
 
 
@@ -157,3 +158,74 @@ def test_arrival_window_covers_lateness():
     first, last, legacy = X.arrival_window("2026-01")
     assert first == "2026-01-01" and last == "2026-02-11"
     assert legacy == {"2026-01", "2026-02"}
+
+
+def test_skew_boundary_hour_is_settled_by_purchase_events(spark, tmp_path):
+    files = _write(tmp_path, "orders/export_date=2026-06-02", schemas.ORDERS_PLATFORM, [
+        # last affected day, 23:40 real time, recorded 00:40 next day
+        _order(order_id="KK-late", customer_id="C0000001",
+               order_ts=dt.datetime(2026, 5, 1, 0, 40)),
+        # first fixed day, 00:40 real time, recorded correctly
+        _order(order_id="KK-early", customer_id="C0000002",
+               order_ts=dt.datetime(2026, 5, 1, 0, 40))])
+    purchases = spark.createDataFrame([
+        ("KK-late", dt.datetime(2026, 4, 30, 23, 39, 30)),
+        ("KK-early", dt.datetime(2026, 5, 1, 0, 39, 30))], "order_id string, event_ts timestamp")
+    raw = X.read_orders(spark, schemas.ORDERS_PLATFORM, files)
+    got = {r.order_id: r for r in X.resolve_skew_boundary(raw, purchases).collect()}
+    assert got["KK-late"].order_ts == dt.datetime(2026, 4, 30, 23, 40)
+    assert got["KK-late"].ts_correction_seconds == -3600
+    assert got["KK-early"].order_ts == dt.datetime(2026, 5, 1, 0, 40)
+    assert got["KK-early"].ts_correction_seconds == 0
+
+
+def test_keyed_dedupe_matches_window_dedupe(spark):
+    ts = dt.datetime(2026, 2, 10, 10)
+    row = ("ev1", ts, "view", "s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None)
+    df = _dedupe_input(spark, [
+        row + ("2026-02-16", "clickstream/ingest_date=2026-02-16/part-00001-resend.parquet"),
+        row + ("2026-02-10", "clickstream/ingest_date=2026-02-10/part-00000.parquet"),
+        ("ev2", ts, "view", "s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None,
+         "2026-02-10", "clickstream/ingest_date=2026-02-10/part-00000.parquet")])
+    attrs = X.file_attributes(spark, [
+        ("/data/clickstream/ingest_date=2026-02-16/part-00001-resend.parquet", "2026-02-16"),
+        ("/data/clickstream/ingest_date=2026-02-10/part-00000.parquet", "2026-02-10")])
+    df = df.join(attrs.select("source_file", "file_seq"), "source_file")
+    keyed = X.dedupe_events_keyed(df, X.find_duplicates(df)).drop("file_seq")
+    window = X.dedupe_events(df).drop("file_seq")
+    assert sorted(map(tuple, keyed.select(*window.columns).collect())) == \
+        sorted(map(tuple, window.collect()))
+    assert {r.event_id: r.copies_received for r in keyed.collect()} == {"ev1": 2, "ev2": 1}
+
+
+def test_keyed_dedupe_refuses_conflicting_copies(spark):
+    ts = dt.datetime(2026, 2, 10, 10)
+    a = ("ev1", ts, "view", "s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None,
+         "2026-02-10", "f1", 0)
+    b = ("ev1", ts, "view", "s-1", None, 1, Decimal("9.99"), "ios", "Accra", "direct", None,
+         "2026-02-16", "f2", 1)
+    cols = ("event_id string, event_ts timestamp, event_type string, session_id string, "
+            "customer_id bigint, product_id int, price_ghs decimal(12,2), device string, "
+            "city string, referrer string, order_id string, arrival_partition string, "
+            "source_file string, file_seq int")
+    with pytest.raises(Exception, match="conflicting duplicate"):
+        X.find_duplicates(spark.createDataFrame([a, b], cols)).collect()
+
+
+def test_relative_source_paths():
+    assert X.relative_path("file:/home/jovyan/data/history/clickstream/year=2025/month=03/"
+                           "part-00000.parquet") == "clickstream/year=2025/month=03/part-00000.parquet"
+    assert X.relative_path("/x/orders/export_date=2026-01-05/part-00000.parquet") == \
+        "orders/export_date=2026-01-05/part-00000.parquet"
+
+
+def test_file_attributes_join_matches_path_derivation(spark, tmp_path):
+    files = _write(tmp_path, "clickstream/ingest_date=2025-08-01", schemas.CLICKSTREAM_PLATFORM, [
+        _ev(event_id="ev1", event_type="view", customer_id=1,
+            event_ts=dt.datetime(2025, 8, 1, 9, tzinfo=dt.timezone.utc),
+            price_pesewas=100, app_version=None)])
+    attrs = X.file_attributes(spark, [(files[0], "2025-08-01")])
+    a = X.read_clickstream(spark, schemas.CLICKSTREAM_PLATFORM, files, attrs).first()
+    b = X.read_clickstream(spark, schemas.CLICKSTREAM_PLATFORM, files).first()
+    assert (a.source_file, a.arrival_partition) == (b.source_file, b.arrival_partition)
+    assert a.file_seq == 0

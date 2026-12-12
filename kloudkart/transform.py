@@ -32,6 +32,21 @@ def _map(d: dict[str, str]) -> Column:
     return F.create_map(*[F.lit(x) for kv in d.items() for x in kv])
 
 
+def relative_source(path: Column) -> Column:
+    """'clickstream/ingest_date=2025-11-03/part-00000.parquet': the raw file
+    relative to the export root. Half the bytes of the absolute URI on every
+    one of ~100 M rows (which all travel through the write shuffle), and the
+    same value whichever machine or folder the history is mounted on."""
+    return F.regexp_extract(path, r"((?:clickstream|orders)/[^/]+(?:/month=\d{2})?/[^/]+)$", 1)
+
+
+def relative_path(path: str) -> str:
+    """Python twin of relative_source, for the driver-side file list."""
+    import re
+    m = re.search(r"((?:clickstream|orders)/[^/]+(?:/month=\d{2})?/[^/]+)$", path)
+    return m.group(1) if m else path
+
+
 def _arrival_partition(path: Column) -> Column:
     """'2025-11-03' for ingest_date=2025-11-03, '2025-03' for year=2025/month=03."""
     day = F.regexp_extract(path, r"ingest_date=(\d{4}-\d{2}-\d{2})", 1)
@@ -49,12 +64,39 @@ def _arrival_upper_bound(partition: Column) -> Column:
 
 
 # ================================================================== events
-def read_clickstream(spark: SparkSession, contract: Contract, files: list[str]) -> DataFrame:
+def file_attributes(spark: SparkSession, paths: list[tuple[str, str]]) -> DataFrame:
+    """One row per raw file: its URI as Spark reports it, its path relative to
+    the export root, its arrival folder and its arrival-order number.
+
+    Joined (broadcast) to every row on `_metadata.file_path`, so each of ~100 M
+    rows gets its lineage columns from a hash lookup instead of four regular
+    expressions over a 70-character path (measured: runtime_report.md, T-3).
+    file_seq numbers files in arrival order (arrival folder, then file name),
+    the order de-duplication uses to pick the copy to keep.
+    """
+    rows = sorted((part, relative_path(p), p) for p, part in paths)
+    return spark.createDataFrame(
+        [("file:" + p if not p.startswith("file:") else p, rel, part, i)
+         for i, (part, rel, p) in enumerate(rows)],
+        "_file_uri string, source_file string, arrival_partition string, file_seq int")
+
+
+def read_clickstream(spark: SparkSession, contract: Contract, files: list[str],
+                     attrs: DataFrame | None = None) -> DataFrame:
     """Read one contract version with its explicit schema and map it to the
     unified (pre-validation) shape. Legacy and platform differ in timestamp
-    type, price unit, anonymous-customer marker and event names (F-01, F-02)."""
-    raw = (spark.read.schema(contract.spark).parquet(*files)
-           .withColumn("source_file", F.col("_metadata.file_path")))
+    type, price unit, anonymous-customer marker and event names (F-01, F-02).
+
+    `attrs` (file_attributes) supplies lineage per file; without it (unit
+    tests, ad-hoc use) the same values are derived from the path per row."""
+    raw = spark.read.schema(contract.spark).parquet(*files)
+    if attrs is not None:
+        raw = raw.join(F.broadcast(attrs), F.col("_metadata.file_path") == F.col("_file_uri"),
+                       "left").drop("_file_uri")
+    else:
+        raw = (raw.withColumn("source_file", relative_source(F.col("_metadata.file_path")))
+                  .withColumn("arrival_partition", _arrival_partition(F.col("source_file")))
+                  .withColumn("file_seq", F.lit(None).cast("int")))
     if contract.version == "legacy":
         price = F.round(F.col("price_ghs"), 2).cast("decimal(12,2)")
         customer = F.col("customer_id")                       # NULL = anonymous
@@ -77,8 +119,9 @@ def read_clickstream(spark: SparkSession, contract: Contract, files: list[str]) 
         app_version.alias("app_version"),
         F.lit(contract.version).alias("source_system"),
         F.col("event_type").alias("source_event_type"),
-        _arrival_partition(F.col("source_file")).alias("arrival_partition"),
+        F.col("arrival_partition"),
         F.col("source_file"),
+        F.col("file_seq"),
     )
 
 
@@ -92,7 +135,8 @@ def event_reject_reason(df: DataFrame, products: DataFrame) -> DataFrame:
                                       F.lit(True).alias("_known")))
     j = df.join(cat, "product_id", "left")
     reason = (
-        F.when(F.col("event_id").isNull(), "missing_event_id")
+        F.when(F.col("arrival_partition").isNull(), "unknown_source_file")
+        .when(F.col("event_id").isNull(), "missing_event_id")
         .when(F.col("event_ts").isNull(), "missing_event_ts")
         .when(F.col("event_type").isNull(), "unknown_event_type")
         # Sessions that began just before midnight on 30 Sep 2024 have views
@@ -142,6 +186,38 @@ def dedupe_events(df: DataFrame) -> DataFrame:
             .drop("_h", "_rn", "_conflict"))
 
 
+def find_duplicates(valid: DataFrame) -> DataFrame:
+    """Event ids that arrived more than once, the copy to keep, and how many came.
+
+    A narrow aggregate: only event_id, a payload hash and a file number cross
+    the shuffle (~30 bytes per row instead of the ~100 of a full event), and
+    every aggregate is fixed-width, so Spark uses an in-memory hash aggregate
+    with map-side combining instead of sorting 100 M full rows. The result
+    holds only the duplicated ids (~430 k), small enough to broadcast.
+    Conflicting copies stop the job exactly as in dedupe_events.
+    """
+    h = F.xxhash64(*_EVENT_PAYLOAD)
+    agg = (valid.select("event_id", h.alias("_h"), "file_seq")
+           .groupBy("event_id")
+           .agg(F.count(F.lit(1)).cast("int").alias("copies_received"),
+                F.min("_h").alias("_h1"), F.max("_h").alias("_h2"),
+                F.min("file_seq").alias("keep_seq"))
+           .filter("copies_received > 1"))
+    return (agg.filter(F.when(F.col("_h1") != F.col("_h2"), F.raise_error(F.concat(
+                F.lit("conflicting duplicate: event_id "), F.col("event_id"),
+                F.lit(" arrived more than once with different content"))))
+                .otherwise(F.lit(True)))
+            .select("event_id", "keep_seq", "copies_received"))
+
+
+def dedupe_events_keyed(valid: DataFrame, dups: DataFrame) -> DataFrame:
+    """Keep every event that arrived once, and the first-arriving copy of the rest."""
+    j = valid.join(F.broadcast(dups), "event_id", "left")
+    return (j.filter(F.col("keep_seq").isNull() | (F.col("file_seq") == F.col("keep_seq")))
+             .withColumn("copies_received", F.coalesce("copies_received", F.lit(1)))
+             .drop("keep_seq"))
+
+
 def finalise_events(df: DataFrame, run_id: str) -> DataFrame:
     """Select the curated column order (must match tables.py)."""
     return df.select(
@@ -156,7 +232,7 @@ def finalise_events(df: DataFrame, run_id: str) -> DataFrame:
 # ================================================================== orders
 def read_orders(spark: SparkSession, contract: Contract, files: list[str]) -> DataFrame:
     raw = (spark.read.schema(contract.spark).parquet(*files)
-           .withColumn("source_file", F.col("_metadata.file_path")))
+           .withColumn("source_file", relative_source(F.col("_metadata.file_path"))))
     if contract.version == "legacy":
         customer = F.col("customer_id").cast("bigint")
         customer_ok = F.col("customer_id").isNotNull()
@@ -185,6 +261,35 @@ def read_orders(spark: SparkSession, contract: Contract, files: list[str]) -> Da
         F.lit(contract.version).alias("source_system"),
         "source_file",
     )
+
+
+def resolve_skew_boundary(orders: DataFrame, purchases: DataFrame) -> DataFrame:
+    """Settle the one hour the clock rule cannot (F-03).
+
+    An app order recorded between 00:00 and 01:00 on the day after the defect
+    ended is either a late-evening order from the last affected day (recorded
+    an hour ahead) or a just-after-midnight order from the first fixed day
+    (recorded correctly). The order export alone cannot tell them apart; the
+    order's own purchase events can: they precede the real order time by
+    5-60 seconds. Only these few orders (35 in the full history) are looked
+    up; everything else keeps the rule-based correction.
+    """
+    lo = dt.datetime.combine(C.GATEWAY_SKEW_UNTIL + dt.timedelta(days=1), dt.time())
+    hi = lo + dt.timedelta(seconds=C.GATEWAY_SKEW_SECONDS)
+    amb = ((F.col("channel") == C.GATEWAY_SKEW_CHANNEL)
+           & (F.col("order_ts_recorded") >= F.lit(lo)) & (F.col("order_ts_recorded") < F.lit(hi)))
+    last_buy = (purchases
+                .filter((F.col("event_ts") >= F.lit(lo - dt.timedelta(hours=2)))
+                        & (F.col("event_ts") < F.lit(hi)))
+                .groupBy("order_id").agg(F.max("event_ts").alias("_last_buy")))
+    j = orders.join(F.broadcast(last_buy), "order_id", "left")
+    recorded_ok = amb & (F.unix_timestamp("order_ts_recorded")
+                         - F.unix_timestamp("_last_buy")).between(0, 120)
+    return (j.withColumn("order_ts", F.when(recorded_ok, F.col("order_ts_recorded"))
+                         .otherwise(F.col("order_ts")))
+             .withColumn("ts_correction_seconds", F.when(recorded_ok, F.lit(0))
+                         .otherwise(F.col("ts_correction_seconds")))
+             .drop("_last_buy"))
 
 
 def order_reject_reason(df: DataFrame, products: DataFrame) -> DataFrame:

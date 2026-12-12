@@ -89,26 +89,36 @@ def load_reference(spark: SparkSession, ctx: RunContext) -> tuple[DataFrame, Dat
 # ================================================================== events
 def build_events(spark: SparkSession, ctx: RunContext, files: list[contracts.SourceFile],
                  products: DataFrame, scope: str | None) -> None:
+    """Raw clickstream -> curated events for the scope.
+
+    Three passes over the raw files, each reading only the columns it needs:
+      (a) row accounting per month and reject reason (tiny aggregate);
+      (b) duplicate detection on keys only (narrow shuffle, small result);
+      (c) the curated write: one full-width shuffle, the one Iceberg needs to
+          cluster rows by month for the file layout.
+    The earlier design (window over full rows, `--conf spark.kk.dedupe=window`) is
+    kept for the before/after measurement in runtime_report.md.
+    """
     s = ctx.s
     files = _files_in_arrival_window(files, scope)
     ctx.facts["event_files_read"] = len(files)
-    raw = _union([X.read_clickstream(spark, CONTRACT_BY_KEY[k], contracts.files_for(files, k))
+    attrs = X.file_attributes(spark, [(f.path, f.partition) for f in files])
+    raw = _union([X.read_clickstream(spark, CONTRACT_BY_KEY[k], contracts.files_for(files, k), attrs)
                   for k in ("clickstream/legacy", "clickstream/platform")
                   if contracts.files_for(files, k)])
     checked = X.event_reject_reason(raw, products).withColumn(
         "period_month",
         F.coalesce(F.date_format("event_ts", "yyyy-MM"), F.substring("arrival_partition", 1, 7)))
     in_scope = checked.filter(F.lit(True) if scope is None else F.col("period_month") == scope)
+    valid = in_scope.filter("reject_reason IS NULL")
 
-    # (a) curated rows -> staging, replacing exactly the scope
-    good = X.finalise_events(X.dedupe_events(in_scope.filter("reject_reason IS NULL")),
-                             ctx.run_id)
-    target = ctx.staging(s.table("events"))
-    writer = good.writeTo(target).option("snapshot-property.kk.run_id", ctx.run_id)
-    writer.overwrite(_scope_filter("event_ts", scope))
-
-    # (b) raw row accounting, one cheap scan (no shuffle beyond a tiny aggregate)
-    acct = (checked.groupBy("period_month", "reject_reason").count().collect())
+    # (a) raw row accounting, checked against the Parquet footers
+    acct = checked.groupBy("period_month", "reject_reason").count().collect()
+    unmatched = [r for r in acct if r["reject_reason"] == "unknown_source_file"]
+    if unmatched:
+        raise dq.DataQualityFailure(
+            f"clickstream: {sum(r['count'] for r in unmatched):,} rows could not be matched to "
+            "the validated file list (file URI format changed?). Nothing was written.")
     footer_rows = sum(f.num_rows for f in files)
     read_rows = sum(r["count"] for r in acct)
     if read_rows != footer_rows:
@@ -117,9 +127,25 @@ def build_events(spark: SparkSession, ctx: RunContext, files: list[contracts.Sou
             f"{footer_rows:,}. A reader is dropping or inventing rows.")
     ctx.facts["events_raw_rows_read"] = read_rows
 
-    # (c) rejected rows -> quarantine (only scanned again if there are any)
+    # (b) + (c) de-duplicate and write, replacing exactly the scope
+    strategy = spark.conf.get("spark.kk.dedupe", "keyed")
+    ctx.facts["dedupe_strategy"] = strategy
+    if strategy == "window":
+        deduped = X.dedupe_events(valid)
+    else:
+        dups = X.find_duplicates(valid).cache()
+        ctx.facts["duplicated_event_ids"] = dups.count()
+        deduped = X.dedupe_events_keyed(valid, dups)
+    good = X.finalise_events(deduped, ctx.run_id)
+    good.writeTo(ctx.staging(s.table("events"))) \
+        .option("snapshot-property.kk.run_id", ctx.run_id) \
+        .overwrite(_scope_filter("event_ts", scope))
+    if strategy != "window":
+        dups.unpersist()
+
+    # rejected rows -> quarantine (scanned again only if there are any)
     rejected = [r for r in acct if r["reject_reason"] and (scope is None or r["period_month"] == scope)]
-    _write_quarantine(ctx, "clickstream", in_scope.filter("reject_reason IS NOT NULL"),
+    _write_quarantine(ctx, "clickstream", in_scope.filter("reject_reason IS NOT NULL").drop("file_seq"),
                       scope, has_rows=bool(rejected))
     dq.record_reconciliation_counts(ctx, "clickstream", acct, scope)
 
@@ -133,6 +159,11 @@ def build_order_lines(spark: SparkSession, ctx: RunContext, files: list[contract
     s = ctx.s
     raw = _union([X.read_orders(spark, CONTRACT_BY_KEY[k], contracts.files_for(files, k))
                   for k in ("orders/legacy", "orders/platform") if contracts.files_for(files, k)])
+    # Events are already on staging, so the boundary hour of the clock fix can
+    # be settled from each order's own purchase events.
+    purchases = spark.table(ctx.staging(s.table("events"))).filter("event_type = 'purchase'") \
+                     .select("order_id", "event_ts")
+    raw = X.resolve_skew_boundary(raw, purchases)
     checked = X.order_reject_reason(raw, products).withColumn(
         "period_month",
         F.coalesce(F.date_format("order_ts", "yyyy-MM"),
