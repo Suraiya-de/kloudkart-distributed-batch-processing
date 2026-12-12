@@ -435,11 +435,3 @@ def arrival_window(month: str) -> tuple[str, str, set[str]]:
     legacy = {start.strftime("%Y-%m"), (end - dt.timedelta(days=1)).strftime("%Y-%m"),
               last.strftime("%Y-%m")}
     return start.date().isoformat(), last.isoformat(), legacy
-
-
-def all_months() -> list[str]:
-    out, d = [], C.HISTORY_START.replace(day=1)
-    while d <= C.HISTORY_END:
-        out.append(d.strftime("%Y-%m"))
-        d = dt.date(d.year + (d.month == 12), d.month % 12 + 1, 1)
-    return out

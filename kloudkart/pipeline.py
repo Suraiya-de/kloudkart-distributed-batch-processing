@@ -313,9 +313,5 @@ def run(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
         ctx.publish(tables)
 
 
-def scope_months(scope: str | None) -> list[str]:
-    return X.all_months() if scope is None else [scope]
-
-
 def today() -> dt.date:
     return dt.datetime.now(dt.timezone.utc).date()

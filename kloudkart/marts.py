@@ -127,11 +127,23 @@ def hourly_activity(events: DataFrame, order_lines: DataFrame, bulk: DataFrame,
                       F.lit(run_id).alias("ingest_run_id"))
 
 
-def _scope_date(col: str, scope: str | None):
+def _replace_scope(ctx: RunContext, df: DataFrame, table: str, col: str,
+                   scope: str | None) -> None:
+    """Replace the scope's rows of a small, year-partitioned mart on staging.
+
+    overwrite(filter) only drops whole files, and a mart's yearly files hold
+    twelve months, so a one-month replace is a DELETE (copy-on-write: the
+    affected year file, ~1 MB, is rewritten without the month) followed by an
+    append. Both commits land on staging and are published together.
+    """
     if scope is None:
-        return F.lit(True)
+        ctx.stage(df, table).overwrite(F.lit(True))
+        return
     start, end = X.month_bounds(scope)
-    return (F.col(col) >= F.lit(start.date())) & (F.col(col) < F.lit(end.date()))
+    lit = (lambda v: f"DATE'{v.date()}'") if col.endswith("_date") else (lambda v: f"TIMESTAMP'{v}'")
+    df.sparkSession.sql(f"DELETE FROM {ctx.staging(table)} "
+                        f"WHERE {col} >= {lit(start)} AND {col} < {lit(end)}")
+    ctx.stage(df, table).append()
 
 
 def daily_category_activity(hourly: DataFrame, promos: DataFrame, scope: str | None,
@@ -282,13 +294,13 @@ def build(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     bulk = bulk_buyers(lines).cache()
     ctx.facts["bulk_buyers"] = [r["customer_id"] for r in bulk.collect()]
     hourly = hourly_activity(events, lines, bulk, scope, ctx.run_id)
-    ctx.stage(hourly, s.table("hourly_activity")).overwrite(_scope("hour_start", scope))
+    _replace_scope(ctx, hourly, s.table("hourly_activity"), "hour_start", scope)
 
     promos = spark.table(ctx.staging(s.table("promotions")))
     perf, days = promo_performance(spark, promos, spark.table(ctx.staging(s.table("hourly_activity"))), ctx.run_id)
     daily = daily_category_activity(spark.table(ctx.staging(s.table("hourly_activity"))), promos,
                                     scope, ctx.run_id)
-    ctx.stage(daily, s.table("daily_category_activity")).overwrite(_scope_date("activity_date", scope))
+    _replace_scope(ctx, daily, s.table("daily_category_activity"), "activity_date", scope)
     ctx.stage(perf, s.table("promo_performance")).overwrite(F.lit(True))
     ctx.stage(days, s.table("promo_baseline_days")).overwrite(F.lit(True))
     bulk.unpersist()

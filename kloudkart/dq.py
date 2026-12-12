@@ -55,22 +55,33 @@ def record_reconciliation_counts(ctx: RunContext, source: str, acct: list, scope
     ctx.facts.setdefault("rows_read_for_other_months", {})[source] = out_of_scope
 
 
+def _in_month(col: str, scope: str | None):
+    """Scope predicate Iceberg can push down (prunes partitions and files);
+    date_format(col) = 'YYYY-MM' could not, and scanned whole tables."""
+    if scope is None:
+        return F.lit(True)
+    y, m = map(int, scope.split("-"))
+    start = dt.datetime(y, m, 1)
+    end = dt.datetime(y + (m == 12), m % 12 + 1, 1)
+    return (F.col(col) >= F.lit(start)) & (F.col(col) < F.lit(end))
+
+
 def reconcile_curated(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     s = ctx.s
+    ev = spark.table(ctx.staging(s.table("events"))).filter(_in_month("event_ts", scope))
+    ol = spark.table(ctx.staging(s.table("order_lines"))).filter(_in_month("order_ts", scope))
     curated = {
-        "clickstream": spark.table(ctx.staging(s.table("events"))).groupBy(
+        "clickstream": ev.groupBy(
             F.date_format("event_ts", "yyyy-MM").alias("m")).agg(
             F.count("*").alias("curated_rows"),
             F.sum(F.col("copies_received") - 1).alias("duplicates_removed")),
-        "orders": spark.table(ctx.staging(s.table("order_lines"))).groupBy(
+        "orders": ol.groupBy(
             F.date_format("order_ts", "yyyy-MM").alias("m")).agg(
             F.count("*").alias("curated_rows"),
             F.sum(F.col("export_copies") - 1).alias("duplicates_removed")),
     }
     out, problems = [], []
     for source, df in curated.items():
-        if scope is not None:
-            df = df.filter(F.col("m") == scope)
         cur = {r["m"]: r.asDict() for r in df.collect()}
         raw = ctx.facts["reconciliation_raw"][source]
         for m in sorted(set(raw) | set(cur)):
@@ -155,10 +166,8 @@ def _ratio(num, den) -> float:
 
 def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     s = ctx.s
-    in_scope = lambda col: (F.lit(True) if scope is None  # noqa: E731
-                            else F.date_format(col, "yyyy-MM") == scope)
-    ev = spark.table(ctx.staging(s.table("events"))).filter(in_scope("event_ts"))
-    ol = spark.table(ctx.staging(s.table("order_lines"))).filter(in_scope("order_ts"))
+    ev = spark.table(ctx.staging(s.table("events"))).filter(_in_month("event_ts", scope))
+    ol = spark.table(ctx.staging(s.table("order_lines"))).filter(_in_month("order_ts", scope))
     products = spark.table(ctx.staging(s.table("products")))
     results: list[tuple] = []
 

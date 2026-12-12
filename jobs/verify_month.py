@@ -7,7 +7,7 @@ nothing else.
    normally the output of a full rebuild).
 2. Runs the normal single-month reprocess for M (timed like any run).
 3. Compares, column by column, M's rows before and after (everything except
-   the run id), and the whole promotion table.
+   the run-lineage columns ingest_run_id and corrected_in_run), and the whole promotion table.
 4. Checks that every data file of every other month is the very same file
    as before: the other months were not rewritten, not merely equal.
 
@@ -29,13 +29,18 @@ CHECKS = {   # table -> timestamp column that scopes a month (None = whole table
     "events": "event_ts",
     "order_lines": "order_ts",
     "hourly_activity": "hour_start",
+    "daily_category_activity": "activity_date",
     "promo_performance": None,
+    "promo_baseline_days": None,
     "finance_corrections": None,
 }
 
 
 def _rows(spark, table: str, snapshot: int, col: str | None, month: str) -> DataFrame:
-    df = spark.read.option("snapshot-id", snapshot).table(table).drop("ingest_run_id")
+    # Run lineage (which run wrote / corrected a row) differs by design; the
+    # data must not.
+    df = spark.read.option("versionAsOf", snapshot).table(table) \
+              .drop("ingest_run_id", "corrected_in_run")
     if col:
         start, end = X.month_bounds(month)
         df = df.filter((F.col(col) >= F.lit(start)) & (F.col(col) < F.lit(end)))
@@ -44,7 +49,7 @@ def _rows(spark, table: str, snapshot: int, col: str | None, month: str) -> Data
 
 def _other_month_files(spark, table: str, snapshot: int, col: str, month: str) -> set[str]:
     start, end = X.month_bounds(month)
-    files = spark.read.option("snapshot-id", snapshot).table(f"{table}.files")
+    files = spark.sql(f"SELECT * FROM {table}.files VERSION AS OF {snapshot}")
     # lower/upper bounds of the time column tell which month a file holds
     bounds = files.select("file_path", F.col("readable_metrics")[col]["lower_bound"].alias("lo"))
     return {r[0] for r in bounds.filter((F.col("lo") < F.lit(start)) | (F.col("lo") >= F.lit(end)))
