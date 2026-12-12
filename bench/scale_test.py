@@ -3,6 +3,7 @@
     make scale-test ARGS="--replicas 3 --scope 2025-11"   # one month at 3x
     make scale-test ARGS="--replicas 1 --scope 2025-11"   # same month at 1x
     make scale-test ARGS="--replicas 3"                   # whole history at 3x (needs ~25 GB free)
+    make scale-test ARGS="--replicas 3 --scan-only"       # whole history at 3x, key scan only (~6 GB)
 
 The raw exports are read once and every row is emitted `replicas` times, the
 copies made distinct by suffixing event_id, session_id and order_id with
@@ -79,6 +80,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--replicas", type=int, default=3)
     ap.add_argument("--scope", help="one month YYYY-MM (default: the whole history)")
+    ap.add_argument("--scan-only", action="store_true",
+                    help="stop after the key scan (the full-history write at 3x needs ~24 GB "
+                         "of shuffle and output; the scan alone needs ~6 GB)")
     ns = ap.parse_args()
     if free_gb() < MIN_FREE_GB:
         print(f"only {free_gb():.1f} GB free; need {MIN_FREE_GB} GB to start", file=sys.stderr)
@@ -112,6 +116,11 @@ def main() -> int:
     if read_rows != footer_rows:
         raise RuntimeError(f"read {read_rows:,} rows, footers x replicas say {footer_rows:,}")
 
+    if ns.scan_only:
+        stop_watch.set()
+        return record(spark, ns, files, read_rows, n_dups, None, time.time() - t0, scan_s,
+                      None, seen)
+
     props = {k: v for k, v in COMMON_PROPS.items() if k != "write.wap.enabled"}
     spark.sql("CREATE NAMESPACE IF NOT EXISTS lake.bench")
     spark.sql(f"DROP TABLE IF EXISTS {TABLE} PURGE")
@@ -125,19 +134,22 @@ def main() -> int:
     written = spark.table(TABLE).count()
     total_s = time.time() - t0
     stop_watch.set()
+    spark.sql(f"DROP TABLE IF EXISTS {TABLE} PURGE")
+    return record(spark, ns, files, read_rows, n_dups, written, total_s, scan_s, write_s, seen)
 
-    row = {"replicas": ns.replicas, "scope": ns.scope or "full",
+
+def record(spark, ns, files, read_rows, n_dups, written, total_s, scan_s, write_s, seen) -> int:
+    row = {"replicas": ns.replicas, "scope": ns.scope or "full", "scan_only": ns.scan_only,
            "app_id": spark.sparkContext.applicationId,
            "files": len(files), "raw_rows_read": read_rows, "duplicate_ids": n_dups,
            "rows_written": written, "seconds_total": round(total_s, 1),
-           "seconds_key_scan": round(scan_s, 1), "seconds_write": round(write_s, 1),
+           "seconds_key_scan": round(scan_s, 1), "seconds_write": round(write_s, 1) if write_s is not None else None,
            "min_free_disk_gb": seen.get("min_free_gb"),
-           "taken_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"}
+           "taken_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}
     print(json.dumps(row))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "a") as f:
         f.write(json.dumps(row) + "\n")
-    spark.sql(f"DROP TABLE IF EXISTS {TABLE} PURGE")
     spark.stop()
     return 0
 

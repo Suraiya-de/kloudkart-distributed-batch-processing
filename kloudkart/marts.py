@@ -41,6 +41,13 @@ CATEGORIES_ALL = "ALL"
 BASELINE_WEEKS = 5
 BULK_MEDIAN_QTY = 10
 
+# How far a promotion's figures can be trusted (grade_promotions, ADR-005).
+MIN_FIRM_BASELINE_DAYS = 4      # fewer comparable days: the "normal" is a guess
+MAX_FIRM_PENDING_SHARE = 0.25   # more revenue still pending: the figure will move
+# Two-sided 95 % Student t for n-1 degrees of freedom (n = baseline days, 2..10).
+T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365,
+       8: 2.306, 9: 2.262}
+
 
 def _scope(col: str, scope: str | None):
     if scope is None:
@@ -283,8 +290,72 @@ def promo_performance(spark: SparkSession, promos: DataFrame, hourly: DataFrame,
                F.when(F.col("net_ghs") != 0, F.col("pending_net_ghs") / F.col("net_ghs"))
                .cast("double").alias("pending_share"),
                F.col("corrected_lines").alias("corrections_applied"),
+               "base_retail_net_sd", "bulk_net_ghs",
                F.lit(run_id).alias("ingest_run_id")))
-    return out, baseline_days
+    return grade_promotions(out).drop("base_retail_net_sd", "bulk_net_ghs"), baseline_days
+
+
+def grade_promotions(perf: DataFrame) -> DataFrame:
+    """How far each promotion's headline figure can be trusted, and why.
+
+    retail_net_lift_low / _high
+        95 % range of the retail lift, from how much the comparable ordinary
+        days disagree with each other: the baseline mean +- t * sd / sqrt(n).
+        A wide range means "normal" for that window is itself uncertain.
+        _high is NULL when the lower end of the baseline could be zero or less.
+    confidence
+        firm            enough comparable days, figures settled, range above zero
+        provisional     the lift is clear, but over a quarter of the window's
+                        revenue is still pending: the figure will move
+        weak            fewer than 4 comparable days, or the range includes
+                        "no effect"
+        not_measurable  no comparable ordinary day at all
+    confidence_reasons
+        Every reason that applies, in plain words, including ones that do not
+        lower the grade (Finance corrections, bulk-buyer share).
+    """
+    n = F.col("baseline_days")
+    t = F.coalesce(F.create_map(*[F.lit(x) for kv in T95.items() for x in kv])[n - 1],
+                   F.lit(1.96))
+    margin = t * F.col("base_retail_net_sd") / F.sqrt(n.cast("double"))
+    base = F.col("base_retail_net_ghs")
+    retail = F.col("retail_net_ghs").cast("double")
+    low = F.when((n >= 2) & (base + margin > 0), retail / (base + margin) - 1)
+    high = F.when((n >= 2) & (base - margin > 0), retail / (base - margin) - 1)
+
+    pending = F.coalesce(F.col("pending_share"), F.lit(0.0))
+    bulk_share = F.when(F.col("net_ghs") > 0,
+                        F.col("bulk_net_ghs").cast("double") / F.col("net_ghs").cast("double"))
+
+    def pct(c):
+        return F.format_number(c * 100, 0)
+
+    reasons = F.array_compact(F.array(
+        F.when(n == 0, F.lit("no comparable ordinary day (same weekday, same season, no "
+                             "other promotion) within 5 weeks")),
+        F.when((n > 0) & (n < MIN_FIRM_BASELINE_DAYS),
+               F.concat(F.lit("only "), n.cast("string"), F.lit(" comparable ordinary day(s)"))),
+        F.when(n == 1, F.lit("one comparable day: no range can be given")),
+        F.when((n >= 2) & low.isNotNull() & (low <= 0),
+               F.lit("the range includes no effect at all")),
+        F.when(pending > MAX_FIRM_PENDING_SHARE,
+               F.concat(pct(pending), F.lit(" % of the window's revenue is still pending "
+                                            "(not yet delivered, cancelled or returned)"))),
+        F.when(F.col("corrections_applied") > 0,
+               F.concat(F.col("corrections_applied").cast("string"),
+                        F.lit(" line(s) carry Finance's corrected discount"))),
+        F.when(bulk_share > 0.05,
+               F.concat(pct(bulk_share), F.lit(" % of the window's revenue came from the bulk "
+                                               "buyer (excluded from the retail lift)"))),
+    ))
+    confidence = (F.when(n == 0, "not_measurable")
+                  .when((n < MIN_FIRM_BASELINE_DAYS) | (low <= 0), "weak")
+                  .when(pending > MAX_FIRM_PENDING_SHARE, "provisional")
+                  .otherwise("firm"))
+    return (perf.withColumn("retail_net_lift_low", low)
+                .withColumn("retail_net_lift_high", high)
+                .withColumn("confidence", confidence)
+                .withColumn("confidence_reasons", reasons))
 
 
 def build(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:

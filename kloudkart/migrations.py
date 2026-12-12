@@ -42,6 +42,13 @@ M004  Fill marts.daily_category_activity (M001) for all of history from the
       hourly mart that already exists: a day is the sum of its 24 hours, so
       two years are back-filled in seconds without touching the events.
       Published through staging like any other write.
+
+M005  The improvement beyond the brief (improvement.md): every promotion gets
+      a 95 % range for its retail lift and a trust grade (firm, provisional,
+      weak, not_measurable) with the reasons in plain words, so a figure that
+      will still move, or that rests on two comparable days, is never read as
+      settled. Four columns added; the 74-row table recomputed from
+      hourly_activity and published.
 """
 
 from __future__ import annotations
@@ -165,6 +172,32 @@ def m004_fill_daily_from_hourly(spark: SparkSession, s: Settings, run_id: str) -
     return {"rows": spark.table(t).count(), "snapshot": snap}
 
 
+# --------------------------------------------------------------------- M005
+def m005_promotion_confidence(spark: SparkSession, s: Settings, run_id: str) -> dict:
+    """Add the lift range and trust grade to promo_performance and fill them.
+
+    The table is recomputed whole from hourly_activity on every build (it is
+    74 rows), so the fill is the same computation the marts phase runs, written
+    to staging and published; the curated tables are not touched."""
+    from .marts import promo_performance   # marts imports runtime; keep this lazy
+    t = s.table("promo_performance")
+    cols = {f.name for f in spark.table(t).schema.fields}
+    if "confidence" not in cols:
+        spark.sql(f"""ALTER TABLE {t} ADD COLUMNS (
+            retail_net_lift_low  DOUBLE COMMENT 'Low end of the 95 % range of retail_net_lift (baseline-day spread)',
+            retail_net_lift_high DOUBLE COMMENT 'High end of that range; NULL when the baseline could be zero',
+            confidence           STRING COMMENT 'firm | provisional | weak | not_measurable',
+            confidence_reasons   ARRAY<STRING> COMMENT 'Every caveat that applies, in plain words')""")
+    perf, _ = promo_performance(spark, spark.table(s.table("promotions")),
+                                spark.table(s.table("hourly_activity")), run_id)
+    spark.sql(f"ALTER TABLE {t} CREATE OR REPLACE BRANCH {STAGING_BRANCH}")
+    perf.writeTo(f"{t}.branch_{STAGING_BRANCH}") \
+        .option("snapshot-property.kk.run_id", run_id).overwrite(F.lit(True))
+    snap = _publish(spark, t)
+    grades = {r[0]: r[1] for r in spark.table(t).groupBy("confidence").count().collect()}
+    return {"snapshot": snap, "grades": grades}
+
+
 MIGRATIONS = [
     Migration("M001", "Adwoa: daily_category_activity mart (last 90 days by day and category)",
               m001_daily_category_activity),
@@ -173,6 +206,8 @@ MIGRATIONS = [
               m003_hash_distribution),
     Migration("M004", "Fill daily_category_activity for all history from hourly_activity",
               m004_fill_daily_from_hourly),
+    Migration("M005", "promo_performance: 95 % lift range and a trust grade with reasons",
+              m005_promotion_confidence),
 ]
 
 

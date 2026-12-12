@@ -56,3 +56,46 @@ def test_bulk_buyer_is_median_quantity_ten_or_more(spark):
         [(1, 110), (1, 2), (1, 150), (2, 1), (2, 30), (2, 1)],
         "customer_id long, quantity int")
     assert [r["customer_id"] for r in marts.bulk_buyers(lines).collect()] == [1]
+
+
+def _perf(spark, rows):
+    """promo_performance rows with only what grade_promotions reads."""
+    schema = ("promo_code string, baseline_days int, retail_net_ghs decimal(38,2), "
+              "net_ghs decimal(38,2), bulk_net_ghs decimal(38,2), "
+              "base_retail_net_ghs double, base_retail_net_sd double, "
+              "pending_share double, corrections_applied long")
+    return spark.createDataFrame(
+        [(c, n, Decimal(r), Decimal(r), D0, b, sd, p, k) for c, n, r, b, sd, p, k in rows], schema)
+
+
+def test_grade_separates_firm_provisional_weak_and_unmeasurable(spark):
+    perf = _perf(spark, [
+        # code       days  in-window  base   sd    pending corrected
+        ("FIRM",     8,    "1000.00", 100.0, 10.0, 0.05,   0),
+        ("PENDING",  8,    "1000.00", 100.0, 10.0, 0.60,   0),
+        ("THIN",     2,    "1000.00", 100.0, 10.0, 0.05,   0),
+        ("NOISY",    8,    "130.00",  100.0, 60.0, 0.05,   0),
+        ("NONE",     0,    "1000.00", None,  None, 0.05,   0),
+        ("CORR",     8,    "1000.00", 100.0, 10.0, 0.05,   3),
+    ])
+    out = {r["promo_code"]: r for r in marts.grade_promotions(perf).collect()}
+
+    assert out["FIRM"]["confidence"] == "firm"
+    assert out["FIRM"]["confidence_reasons"] == []
+    # 95 % range around lift 9.0: baseline 100 +- 2.365 * 10 / sqrt(8)
+    m = 2.365 * 10 / 8 ** 0.5
+    assert abs(out["FIRM"]["retail_net_lift_low"] - (1000 / (100 + m) - 1)) < 1e-9
+    assert abs(out["FIRM"]["retail_net_lift_high"] - (1000 / (100 - m) - 1)) < 1e-9
+
+    assert out["PENDING"]["confidence"] == "provisional"
+    assert "60 % of the window's revenue is still pending" in out["PENDING"]["confidence_reasons"][0]
+    assert out["THIN"]["confidence"] == "weak"
+    assert out["THIN"]["confidence_reasons"][0] == "only 2 comparable ordinary day(s)"
+    # in-window 130 against a baseline that swings by +-60: the range includes no effect
+    assert out["NOISY"]["confidence"] == "weak"
+    assert out["NOISY"]["retail_net_lift_low"] < 0
+    assert out["NONE"]["confidence"] == "not_measurable"
+    assert out["NONE"]["retail_net_lift_low"] is None
+    # a caveat that does not lower the grade is still stated
+    assert out["CORR"]["confidence"] == "firm"
+    assert out["CORR"]["confidence_reasons"] == ["3 line(s) carry Finance's corrected discount"]
