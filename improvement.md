@@ -61,6 +61,8 @@ FROM lake.marts.promo_performance
 ORDER BY confidence = 'firm' DESC, retail_net_lift DESC;
 ```
 
+In a notebook, wrap it as `q(""" ... """)` without the final `;` (docs/querying.md).
+
 ## Why it is worth it
 
 * **For Nana:** the memo can say "these N promotions are firm; these are

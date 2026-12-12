@@ -2,7 +2,8 @@
 
 For whoever is on call when a Kloud Kart history job fails. You do not need to
 know how the pipeline works inside. Every command runs from the repository root
-on the host; `make` runs the job inside the Spark container.
+on the host; `make` runs the job inside the Spark container. On Windows,
+type `kk` wherever this runbook says `make` (see WINDOWS.md).
 
 **The one fact that makes this easy:** jobs never write to what readers see.
 Every write goes to a `staging` branch of each table; readers (Adwoa, the
@@ -55,7 +56,8 @@ Spark settings, what was published) and, in the lake, `audit.runs`,
    Prove it from the table's own history (this is what the drill asks):
 
    ```sql
-   -- docker exec -it kloudkart-spark-1 spark-sql   (or a notebook)
+   -- in the SQL shell: docker exec -it kloudkart-spark-1 spark-sql
+   -- (in a notebook: one statement per q(""" ... """) call, see docs/querying.md)
    SELECT made_current_at, snapshot_id, is_current_ancestor
      FROM lake.curated.events.history ORDER BY made_current_at DESC LIMIT 5;
    SELECT committed_at, snapshot_id, operation, summary['kk.run_id'] AS run

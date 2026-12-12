@@ -8,6 +8,11 @@ spark = SparkSession.builder.config("spark.sql.session.timeZone", "UTC").getOrCr
 q = lambda sql: spark.sql(sql).toPandas()
 ```
 
+A notebook cell runs **Python**, not SQL: typing SQL straight into a cell gives
+`SyntaxError: invalid syntax`. Every example below is therefore wrapped in
+`q(""" ... """)`, which runs the SQL and shows the result as a table; paste
+it into a cell as it is.
+
 All times are Ghana time (= UTC, no daylight saving). Revenue is in cedis.
 
 ## The tables you will use
@@ -38,22 +43,26 @@ Definitions that matter:
 
 Last 90 days by day and category:
 
-```sql
+```python
+q("""
 SELECT activity_date, category, views, orders, net_ghs
 FROM lake.marts.daily_category_activity
 WHERE activity_date >= date_sub(DATE'2026-09-30', 89) AND category <> 'ALL'
 ORDER BY activity_date, category
+""")
 ```
 
 Conversion by device in the last 90 days, straight from the events:
 
-```sql
+```python
+q("""
 SELECT device,
        count_if(event_type = 'view')     AS views,
        count_if(event_type = 'purchase') AS purchases
 FROM lake.curated.events
 WHERE event_ts >= TIMESTAMP'2026-07-03 00:00:00'      -- prunes to the last 4 monthly partitions
 GROUP BY device
+""")
 ```
 
 Filter on `event_ts` / `order_ts` (or `event_date` / `order_date`): the tables
@@ -61,31 +70,54 @@ are partitioned on them, so a date filter reads only the days asked for.
 
 Promotions, best retail lift first:
 
-```sql
+```python
+q("""
 SELECT promo_code, category, starts_at, discount_pct, baseline_days,
        round(retail_net_lift * 100, 1) AS retail_lift_pct,
        round(incremental_retail_net_ghs) AS extra_revenue_ghs,
        round(discount_ghs) AS discount_given_ghs
 FROM lake.marts.promo_performance
 ORDER BY retail_net_lift DESC
+""")
 ```
 
 ## Finance corrections: before and after (time travel)
 
 The table is tagged on both sides of every application of Finance's list:
 
-```sql
--- what the figures said before the corrections
+What the figures said before the corrections:
+
+```python
+q("""
 SELECT sum(net_ghs) FROM lake.curated.order_lines VERSION AS OF 'finance-2026-09-18-before'
-WHERE order_ts BETWEEN '2026-03-01' AND '2026-04-01';
--- and after
+WHERE order_ts >= '2026-03-01' AND order_ts < '2026-04-01'
+""")
+```
+
+And after:
+
+```python
+q("""
 SELECT sum(net_ghs) FROM lake.curated.order_lines VERSION AS OF 'finance-2026-09-18-after'
-WHERE order_ts BETWEEN '2026-03-01' AND '2026-04-01';
--- which lines, and why
+WHERE order_ts >= '2026-03-01' AND order_ts < '2026-04-01'
+""")
+```
+
+Which lines were corrected, and why:
+
+```python
+q("""
 SELECT order_id, line_no, discount_ghs_exported, discount_ghs, correction_reason
-FROM lake.curated.order_lines WHERE correction_reason IS NOT NULL;
--- every row of Finance's list and what became of it
-SELECT outcome, count(*) FROM lake.curated.finance_corrections GROUP BY outcome;
+FROM lake.curated.order_lines WHERE correction_reason IS NOT NULL
+""")
+```
+
+Every row of Finance's list and what became of it:
+
+```python
+q("""
+SELECT outcome, count(*) AS rows FROM lake.curated.finance_corrections GROUP BY outcome
+""")
 ```
 
 Any earlier published state is also reachable by time:
@@ -94,10 +126,27 @@ Finance tags for 10 years).
 
 ## Is what I see complete?
 
-```sql
-SELECT * FROM lake.audit.runs ORDER BY started_at DESC LIMIT 5;  -- last runs, status
-SELECT source, stage, sum(rows) FROM lake.audit.reconciliation
-WHERE ingest_run_id = '<run id>' GROUP BY 1, 2;                -- unexplained must be 0
+The last runs and whether they finished (`succeeded`; a run with only a
+`running` row was killed):
+
+```python
+q("""
+SELECT ingest_run_id, job, status, started_at, seconds
+FROM lake.audit.runs ORDER BY started_at DESC LIMIT 10
+""")
+```
+
+Row accounting of the last successful build (`unexplained` must be 0):
+
+```python
+q("""
+SELECT source, stage, sum(rows) AS rows
+FROM lake.audit.reconciliation
+WHERE ingest_run_id = (SELECT ingest_run_id FROM lake.audit.runs
+                       WHERE status = 'succeeded' AND job IN ('rebuild', 'reprocess_month')
+                       ORDER BY started_at DESC LIMIT 1)
+GROUP BY source, stage ORDER BY source, stage
+""")
 ```
 
 ## Keeping your own queries fast
