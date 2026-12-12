@@ -38,6 +38,9 @@ def mb(b) -> str:
     return f"{(b or 0) / 1e6:,.0f}"
 
 
+CORES = 4   # local[4]: the Spark container's pinned CPU limit
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("app_id")
@@ -85,6 +88,12 @@ def main() -> int:
             "spill_memory_bytes": st.get("memoryBytesSpilled", 0),
             "spill_disk_bytes": st.get("diskBytesSpilled", 0),
             "task_p50_ms": p50, "task_max_ms": pmax, "skew_max_over_median": skew,
+            # Did the stage wait on stragglers? Sum of task run time over
+            # (stage wall time x cores). ~1.0 = every core busy to the end, so the
+            # skew ratio cost nothing; well below 1 = cores idled behind slow tasks.
+            "task_seconds": st.get("executorRunTime", 0) / 1000,
+            "cores_busy": (st.get("executorRunTime", 0) / 1000 / (dur * CORES))
+                          if dur and dur >= 1 else None,
         })
 
     phases = defaultdict(lambda: defaultdict(float))
@@ -114,14 +123,15 @@ def main() -> int:
                      f"{mb(p['shuffle_read_bytes'])} | {mb(p['spill_memory_bytes'])} | "
                      f"{mb(p['spill_disk_bytes'])} |")
     lines += ["", f"Slowest {ns.top} stages:", "",
-              "| stage | phase | what | tasks | s | input MB | shuffle w MB | shuffle r MB | spill disk MB | task p50 / max ms | skew |",
-              "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|"]
+              "| stage | phase | what | tasks | s | input MB | shuffle w MB | shuffle r MB | spill disk MB | task p50 / max ms | skew | cores busy |",
+              "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|"]
     for r in sorted(rows, key=lambda r: -(r["seconds"] or 0))[:ns.top]:
         sk = f"{r['skew_max_over_median']:.1f}" if r["skew_max_over_median"] else "-"
+        busy = f"{r['cores_busy']:.2f}" if r["cores_busy"] else "-"
         lines.append(f"| {r['stage']} | {r['phase']} | {r['name']} | {r['tasks']} | "
                      f"{(r['seconds'] or 0):,.0f} | {mb(r['input_bytes'])} | "
                      f"{mb(r['shuffle_write_bytes'])} | {mb(r['shuffle_read_bytes'])} | "
-                     f"{mb(r['spill_disk_bytes'])} | {r['task_p50_ms']} / {r['task_max_ms']} | {sk} |")
+                     f"{mb(r['spill_disk_bytes'])} | {r['task_p50_ms']} / {r['task_max_ms']} | {sk} | {busy} |")
     (out / f"{label}.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0

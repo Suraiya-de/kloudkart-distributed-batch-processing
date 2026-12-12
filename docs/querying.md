@@ -99,3 +99,15 @@ SELECT * FROM lake.audit.runs ORDER BY started_at DESC LIMIT 5;  -- last runs, s
 SELECT source, stage, sum(rows) FROM lake.audit.reconciliation
 WHERE ingest_run_id = '<run id>' GROUP BY 1, 2;                -- unexplained must be 0
 ```
+
+## Keeping your own queries fast
+
+* Filter on time with a range (`event_ts >= '2026-07-01' AND event_ts < '2026-10-01'`),
+  not with a function of the column (`date_format(event_ts, ...) = ...`): the range
+  lets the table skip every month you did not ask for.
+* One product carries ~13 % of all events. Joining events to anything keyed on
+  `product_id` (or order lines on `customer_id`, where one bulk buyer dominates)
+  through a shuffle sends all of that product's rows to one task. Join lookups
+  with a broadcast hint instead: `SELECT /*+ BROADCAST(p) */ ... JOIN
+  lake.curated.products p USING (product_id)`. Measured: 2x faster and no
+  straggler (decisions/ADR-004).
