@@ -11,12 +11,12 @@ reproduces it, the result, and the evidence file**.
 |---|---|---|
 | 1 | Pandas script on the 2 GB laptop | fails at 3 % of the history; survives 2 % at 1.57 GiB |
 | 2 | The full rebuild in Spark, with stage evidence | 18 min 28 s (job), all rows reconciled |
-| 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | before/after rows |
+| 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | 330 -> 220 s on a 10 % sample; 29.4 -> 18.5 min full |
 | 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
 | 5 | The targets: 20 min full, 3 min one month | **both met at 1x** |
 | 6 | Single-machine alternative (DuckDB) | does not finish on either box |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
-| 8 | Table maintenance: compaction, expiry, orphans | before/after |
+| 8 | Table maintenance: compaction, expiry, orphans | events 3.26 -> 1.66 GB on disk; 64 -> 1 files for corrections |
 
 
 ## 1. The analyst's Pandas script on the laptop
@@ -96,6 +96,64 @@ raw files are decoded twice (key scan, then write); merging both passes would
 need the whole curated history in memory or on disk once more, so two cheap
 scans were kept.
 
+## 3. Tuning: before and after
+
+Two kinds of evidence. **The ladder:** the same full rebuild of a 10 % sample
+(10.8 M events, but the full 9,198 + 25 files, so per-file costs are at full
+scale) under one profile at a time, each step its own Spark application with a
+stage report from the history server. **The full-scale fixes:** the two
+changes found in the stage evidence of the first full rebuild, measured on the
+whole history.
+
+| | |
+|---|---|
+| Command | `bash bench/tuning_ladder.sh` (profiles in `kloudkart/spark.py`; `KK_ENV=bench`, so production tables are never touched) |
+| Where | Spark box, 4 CPU / 6 GB, one step at a time, nothing else running |
+| Evidence | `evidence/tuning/ladder.jsonl` (wall time, app id per step), `evidence/stages/tuning-<step>.{md,json}` (stages, tasks, shuffle, spill, skew) |
+
+### 3a. Partitions, shuffle and adaptive execution (10 % sample)
+
+| step | change from the step above | wall s | tasks | shuffle written MB | spill to disk MB | events phase s | marts phase s (tasks) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | Spark 4.1 defaults (adaptive execution already on) | 330 | 12,171 | 1,337 | 0 | 194 | 56 (704) |
+| 2 | adaptive execution **off** | 394 | 18,477 | 1,368 | 0 | 199 | 108 (3,672) |
+| 3 | still off, shuffle partitions 200 -> 48 | 316 | 12,072 | 1,336 | 0 | 180 | 76 (936) |
+| 4 | **production profile `tuned`**: adaptive on, 64 partitions coalesced to 128 MB, small files packed into one read task (1 MB open cost), driver-side file listing, zstd shuffle files, 75 % of heap for execution | **230** | **692** | **611** | 0 | **121** | 61 (284) |
+| 7 | step 4 repeated at the end (noise check) | 220 | 692 | 611 | 0 | 112 | 62 (284) |
+
+What moved the time:
+
+* **Adaptive execution matters most on the small stages.** Turning it off
+  (step 2) adds 64 s, almost all in the marts (56 s -> 108 s): without it every
+  small aggregation runs 200 tasks of a few kilobytes each. Fixing the
+  partition count by hand (step 3) recovers part of that; adaptive coalescing
+  does it per stage without a guess.
+* **Tasks, not data, were the cost at this scale.** Defaults ran 12,171 tasks
+  for 10.8 M events: 9,811 in the events phase, because Spark listed the
+  9,198 files with a distributed job (one task per file) and packed only a few
+  micro-batch files into each read task (4 MB default open cost). With
+  driver-side listing and a 1 MB open cost the events phase runs 189 tasks and
+  takes 121 s instead of 194 s.
+* **zstd for shuffle files** halves the bytes the shuffle writes to the
+  laptop disk (1,337 -> 611 MB here; 6.1 GB instead of ~12 GB in a full
+  rebuild), which is what the disk guard watches.
+* Run-to-run noise: steps 4 and 7 are the same profile, 230 s and 220 s:
+  differences under ~5 % are not evidence.
+
+### 3b. The two full-scale fixes (whole history)
+
+| change | before | after | evidence |
+|---|---|---|---|
+| **Duplicate removal on narrow keys** instead of a window over full rows (ADR-003): one aggregate over (event id, hash of the payload, file order) finds the 429,929 duplicated ids and accounts for every row in the same pass; the write keeps the first copy with a broadcast join | window: 10.7 GB shuffled, 69 GB spilled (live snapshot of the first build) | key scan: 1.6 GB shuffled, 1.1 GB spilled to disk | `evidence/stages/v1-window-dedupe-full-live-*.json`, `tuned-full-v2.md` stage 40 |
+| same, on the 10 % ladder sample | step 5: 270 s, 1,011 MB shuffled, 670 MB to disk | step 4/7: 220–230 s, 611 MB, 0 MB | `tuning-5-tuned-window-dedupe.md` |
+| **Hash write distribution** instead of range (migration M003; ADR-004): range sampling re-read all raw files twice and its write spilled | v1: sampling stages 163 s + 126 s, write stage 460 s with 3.3 GB spill | v2: no sampling stages, write stage 217 s, no spill | `tuned-full-under-swap.md` vs `tuned-full-v2.md` |
+| same, on the 10 % ladder sample | step 6: 258 s, 200 MB to disk | step 7: 220 s, 0 MB | `tuning-6-tuned-range-write.md` |
+| **Both together, full rebuild** | 1,763 s (29 min 23 s; host swapping, so partly inflated) | **1,108 s (18 min 28 s)** | `evidence/runs/prod/rebuild-*` |
+
+Settings tried and not kept: daily partitions and sorted files (§4, ADR-002);
+a smaller `maxPartitionBytes` to even out input splits (ADR-004: the big
+stages already keep all four cores busy, so it would add tasks and gain nothing).
+
 ## 4. File layout experiments
 
 Full write-up and decision: `decisions/ADR-002-curated-table-layout.md`.
@@ -171,3 +229,47 @@ free disk and the lab machine has 15–17 GB. Evidence: `evidence/scale/scale_te
 
 Neither 3x run came near the memory limit; they are slower, not failing.
 ADR-001 sets out what that means for buying hardware.
+
+## 8. Table maintenance: compaction, snapshot expiry, orphan clean-up
+
+| | |
+|---|---|
+| Command | `make maintain` (`jobs/maintenance.py`): per published table, drop the staging branch if its snapshot is already published, compact small files (`rewrite_data_files`, target 128 MB), expire snapshots (older than `--retain-days 7`, keeping the last `--retain-last 10` and every tagged snapshot), remove orphan files |
+| Evidence | `evidence/maintenance/prod/*.json` (before/after per table), `evidence/logs/maintenance_final.log` |
+
+**Run 1, the morning after the first rebuild** (`maintenance-20261212T072601Z-43217f`,
+the policy at its first real test): the events table's staging branch still
+pinned the pre-rebuild files, so expiry could not remove them. With the branch
+dropped (it was already published) expiry removed 54 data files:
+
+| events | before | after |
+|---|---:|---:|
+| snapshots | 2 | 1 |
+| files on disk (data + metadata) | 101 | 47 |
+| bytes on disk | 3.26 GB | **1.66 GB** |
+
+**Run 2, end of day** (`maintenance-20261212T113133Z-3496dc`, 110 s), after a
+full rebuild, six month reprocesses and five migrations had each committed new
+snapshots:
+
+| table | data files before -> after | files < 16 MB | what compaction did |
+|---|---|---|---|
+| finance_corrections | 64 -> **1** | 64 -> 1 | the MERGE left one tiny file per shuffle partition |
+| events | 30 -> 26 | 3 -> 2 | 7 small files left by month reprocesses rewritten into 3 (avg 59 -> 68 MB) |
+| hourly_activity | 6 -> 3 | 6 -> 3 | the month reprocesses' delete-then-append pieces merged |
+| daily_category_activity | 6 -> 3 | 6 -> 3 | same |
+| promo_baseline_days | 4 -> 1 | 4 -> 1 | |
+| order_lines | 24 -> 24 | 24 -> 24 | nothing to do: one ~4.7 MB file per month, and compaction never merges across partitions; small by nature (ADR-002) |
+
+Expiry removed nothing in run 2, and that is the policy working, not
+failing: every snapshot was younger than 7 days, and those are what the
+runbook's rollback and Adwoa's time travel rely on. The cost is visible: the
+events table held 5.6–5.9 GB on disk for 1.7 GB of live data, because a full
+rebuild and six month reprocesses each kept their replaced files reachable.
+Seven days later the same command frees them, as run 1 showed. Finance's
+before/after tags are retained for 10 years whatever expiry does. One commit
+(daily_category_activity) hit "stale table metadata" and was retried
+automatically by Iceberg and succeeded.
+
+Bench tables (the tuning ladder's `bench_*` namespaces, 1.4 GB) were dropped
+with their files after the measurements; production tables were not touched.

@@ -46,14 +46,15 @@ PROFILES: dict[str, dict[str, str]] = {
         "spark.sql.adaptive.enabled": "false",
         "spark.sql.shuffle.partitions": "48",
     },
-    # The production profile. Rationale per setting in decisions/ADR-004.
+    # The production profile. Each setting measured in runtime_report.md §3;
+    # skew handling in decisions/ADR-004.
     "tuned": {
         "spark.sql.adaptive.enabled": "true",
         # No Python UDFs and no caching of large data: give execution (sorts,
-        # aggregates) more of the 4 GB heap than the 0.6 default (ADR-004).
+        # aggregates) more of the 4 GB heap than the 0.6 default (runtime_report.md §3).
         "spark.memory.fraction": "0.75",
         # Shuffle and spill files: zstd instead of lz4 roughly halves the
-        # ~10 GB of temporary disk a full rebuild writes (laptop disk, ADR-004).
+        # ~10 GB of temporary disk a full rebuild writes (laptop disk, runtime_report.md §3).
         "spark.io.compression.codec": "zstd",
         # Start wide enough that no shuffle partition spills, let AQE merge.
         "spark.sql.shuffle.partitions": "64",
