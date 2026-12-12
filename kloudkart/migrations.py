@@ -37,6 +37,11 @@ M003  Performance fixes found in the stage evidence of a full rebuild and in
       * events: no sort within files. Measured: +43 % write time for no
         row-group pruning (row groups span ~10 days either way) and 7 % on the
         90-day query. order_lines keeps its local sort (small, cheap).
+
+M004  Fill marts.daily_category_activity (M001) for all of history from the
+      hourly mart that already exists: a day is the sum of its 24 hours, so
+      two years are back-filled in seconds without touching the events.
+      Published through staging like any other write.
 """
 
 from __future__ import annotations
@@ -147,12 +152,27 @@ def m003_hash_distribution(spark: SparkSession, s: Settings, run_id: str) -> dic
     return out
 
 
+# --------------------------------------------------------------------- M004
+def m004_fill_daily_from_hourly(spark: SparkSession, s: Settings, run_id: str) -> dict:
+    from .marts import daily_category_activity   # marts imports runtime; keep this lazy
+    t = s.table("daily_category_activity")
+    daily = daily_category_activity(spark.table(s.table("hourly_activity")),
+                                    spark.table(s.table("promotions")), None, run_id)
+    spark.sql(f"ALTER TABLE {t} CREATE OR REPLACE BRANCH {STAGING_BRANCH}")
+    daily.writeTo(f"{t}.branch_{STAGING_BRANCH}") \
+         .option("snapshot-property.kk.run_id", run_id).overwrite(F.lit(True))
+    snap = _publish(spark, t)
+    return {"rows": spark.table(t).count(), "snapshot": snap}
+
+
 MIGRATIONS = [
     Migration("M001", "Adwoa: daily_category_activity mart (last 90 days by day and category)",
               m001_daily_category_activity),
     Migration("M002", "Finance: every corrected line records why", m002_correction_reason),
     Migration("M003", "Write distribution hash-by-partition (was range); no sort for events",
               m003_hash_distribution),
+    Migration("M004", "Fill daily_category_activity for all history from hourly_activity",
+              m004_fill_daily_from_hourly),
 ]
 
 
