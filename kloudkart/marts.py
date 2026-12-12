@@ -127,6 +127,51 @@ def hourly_activity(events: DataFrame, order_lines: DataFrame, bulk: DataFrame,
                       F.lit(run_id).alias("ingest_run_id"))
 
 
+def _scope_date(col: str, scope: str | None):
+    if scope is None:
+        return F.lit(True)
+    start, end = X.month_bounds(scope)
+    return (F.col(col) >= F.lit(start.date())) & (F.col(col) < F.lit(end.date()))
+
+
+def daily_category_activity(hourly: DataFrame, promos: DataFrame, scope: str | None,
+                            run_id: str) -> DataFrame:
+    """Day x category roll-up of hourly_activity (migration M001, for Adwoa).
+
+    Built from the hourly mart, not from the 100 M events again: one day is
+    the sum of its 24 hours (an order never spans two hours, so order counts
+    add up exactly).
+    """
+    day = F.to_date("hour_start")
+    sums = ["views", "searches", "cart_adds", "wishlists", "purchase_events", "orders",
+            "bulk_orders", "units", "gross_ghs", "discount_ghs", "net_ghs", "bulk_net_ghs",
+            "returned_net_ghs", "pending_net_ghs"]
+    d = (hourly.filter(_scope("hour_start", scope))
+         .groupBy(day.alias("activity_date"), "category")
+         .agg(*[F.sum(c).alias(c) for c in sums]))
+    # A day "had a promotion" for a category if a promotion on that category,
+    # or a site-wide one, touched it; the ALL row if any promotion did.
+    promo_days = promos.select(
+        "category", F.explode(F.sequence(F.to_date("starts_at"),
+                                         F.to_date(F.col("ends_at") - F.expr("INTERVAL 1 SECOND"))))
+        .alias("activity_date"))
+    any_day = promo_days.select("activity_date").distinct()
+    site_wide = promo_days.filter(F.col("category") == CATEGORIES_ALL).select("activity_date")
+    by_cat = promo_days.filter(F.col("category") != CATEGORIES_ALL).distinct()
+    flagged = (d.join(F.broadcast(by_cat.withColumn("_c", F.lit(True))),
+                      ["activity_date", "category"], "left")
+                .join(F.broadcast(site_wide.distinct().withColumn("_s", F.lit(True))),
+                      "activity_date", "left")
+                .join(F.broadcast(any_day.withColumn("_a", F.lit(True))), "activity_date", "left"))
+    had = F.when(F.col("category") == CATEGORIES_ALL, F.coalesce("_a", F.lit(False))) \
+           .otherwise(F.coalesce("_c", "_s", F.lit(False)))
+    return flagged.select(
+        "activity_date", "category", *sums[:8], "gross_ghs", "discount_ghs", "net_ghs",
+        (F.col("net_ghs") - F.col("bulk_net_ghs")).alias("retail_net_ghs"),
+        "returned_net_ghs", "pending_net_ghs", had.alias("had_promotion"),
+        F.lit(run_id).alias("ingest_run_id"))
+
+
 def season(d: F.Column) -> F.Column:
     """Retail season of a date, as seen in the daily series (data_findings.md F-14)."""
     m, day = F.month(d), F.dayofmonth(d)
@@ -241,6 +286,9 @@ def build(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
 
     promos = spark.table(ctx.staging(s.table("promotions")))
     perf, days = promo_performance(spark, promos, spark.table(ctx.staging(s.table("hourly_activity"))), ctx.run_id)
+    daily = daily_category_activity(spark.table(ctx.staging(s.table("hourly_activity"))), promos,
+                                    scope, ctx.run_id)
+    ctx.stage(daily, s.table("daily_category_activity")).overwrite(_scope_date("activity_date", scope))
     ctx.stage(perf, s.table("promo_performance")).overwrite(F.lit(True))
     ctx.stage(days, s.table("promo_baseline_days")).overwrite(F.lit(True))
     bulk.unpersist()

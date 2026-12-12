@@ -127,6 +127,8 @@ def main() -> int:
     with ctx:
         for name in ns.tables:
             t = s.table(name)
+            if not spark.catalog.tableExists(t):
+                continue    # not created yet: pending migration
             steps = {"before": table_stats(spark, t)}
             with ctx.phase(f"{name}"):
                 # Before compaction, while main's history still links back to it.

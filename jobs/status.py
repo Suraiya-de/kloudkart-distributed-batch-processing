@@ -47,6 +47,8 @@ def main() -> int:
     rows = []
     for name in PUBLISHED_TABLES:
         t = s.table(name)
+        if not spark.catalog.tableExists(t):
+            continue        # not created yet: pending migration (`make migrate`)
         refs = {r["name"]: r["snapshot_id"] for r in spark.table(f"{t}.refs").collect()}
         main, staging = refs.get("main"), refs.get(C.STAGING_BRANCH)
         snap = spark.table(f"{t}.snapshots").filter(F.col("snapshot_id") == main) \

@@ -8,14 +8,16 @@ exactly the state of the long-lived one.
 
 M001  Adwoa: "most questions now look at the last 90 days, by day and by
       category" (2026-12, after the first build).
-      * events, order_lines: partition spec evolves months(ts) -> days(ts).
-        Metadata only: existing files keep the monthly spec, new writes use
-        the daily one, and queries prune on both.
-      * the last 90 days (only) are rewritten into the daily spec, so her
-        typical query reads day-sized files; the other ~640 days are not
-        touched. Measured in runtime_report.md.
-      * new mart marts.daily_category_activity: one row per day and category,
-        the table her questions actually need.
+      * new mart marts.daily_category_activity: one row per day and category
+        (~16 k rows for two years), the table her questions actually need,
+        rebuilt by every run for the months in scope.
+      * considered and rejected: evolving events/order_lines from monthly to
+        daily partitions. Measured on six months of events
+        (evidence/layout/, runtime_report.md): the 90-day query reads the
+        same ~16 M rows either way and was 1.83 s daily vs 1.53 s monthly,
+        with 17x the files and a 75 % slower full scan. Iceberg also writes
+        every later rebuild with the current spec, so "daily for recent data
+        only" would not have stayed true.
 
 M002  Finance: "every corrected line must say why it was corrected".
       * order_lines gains correction_reason, correction_raised_on,
@@ -25,6 +27,16 @@ M002  Finance: "every corrected line must say why it was corrected".
         curated.finance_corrections by a MERGE that rewrites only the data
         files holding those lines (one month), published through staging.
       * from now on the corrections merge fills the three columns itself.
+
+M003  Performance fixes found in the stage evidence of a full rebuild and in
+      the layout experiments (ADR-002, ADR-004). Metadata only.
+      * write distribution hash-by-partition instead of range. `WRITE ORDERED
+        BY` (v1 DDL) had silently set write.distribution-mode=range,
+        overriding the table's 'hash'; a range shuffle samples its whole input
+        first: two extra scans of 108 M raw rows (~290 s).
+      * events: no sort within files. Measured: +43 % write time for no
+        row-group pruning (row groups span ~10 days either way) and 7 % on the
+        90-day query. order_lines keeps its local sort (small, cheap).
 """
 
 from __future__ import annotations
@@ -38,7 +50,6 @@ from pyspark.sql import functions as F
 
 from .config import STAGING_BRANCH, Settings
 
-RECENT_DAYS = 90
 
 
 @dataclass(frozen=True)
@@ -57,39 +68,13 @@ def _ensure_log(spark: SparkSession, s: Settings) -> str:
     return t
 
 
-def _spec_has(spark: SparkSession, table: str, transform: str) -> bool:
-    return any(transform in r["data_type"] or transform in r["col_name"]
-               for r in spark.sql(f"DESCRIBE TABLE {table}").collect())
-
-
 def _publish(spark: SparkSession, table: str) -> int:
     spark.sql(f"CALL lake.system.fast_forward('{table}', 'main', '{STAGING_BRANCH}')")
     return spark.sql(f"SELECT snapshot_id FROM {table}.refs WHERE name = 'main'").first()[0]
 
 
 # --------------------------------------------------------------------- M001
-def m001_recent_daily_layout(spark: SparkSession, s: Settings, run_id: str) -> dict:
-    out = {}
-    for name, col in (("events", "event_ts"), ("order_lines", "order_ts")):
-        t = s.table(name)
-        spark.sql(f"ALTER TABLE {t} REPLACE PARTITION FIELD months({col}) WITH days({col})")
-        latest = spark.table(t).agg(F.max(col)).first()[0]
-        if latest is None:
-            out[name] = {"rewritten": "empty table"}
-            continue
-        since = (latest - dt.timedelta(days=RECENT_DAYS)).date()
-        # Re-lay only the recent window into the new (daily) spec; the rest of
-        # the history stays exactly where it is.
-        r = spark.sql(f"""CALL lake.system.rewrite_data_files(
-              table => '{t}', strategy => 'sort',
-              sort_order => 'event_date ASC NULLS LAST, category ASC NULLS LAST, event_type ASC NULLS LAST',
-              where => "{col} >= TIMESTAMP '{since} 00:00:00'",
-              options => map('rewrite-all', 'true',
-                             'target-file-size-bytes', '{128 * 1024 * 1024}'))""") \
-            if name == "events" else spark.sql(f"""CALL lake.system.rewrite_data_files(
-              table => '{t}', where => "{col} >= TIMESTAMP '{since} 00:00:00'",
-              options => map('rewrite-all', 'true'))""")
-        out[name] = {"since": str(since), **r.first().asDict()}
+def m001_daily_category_activity(spark: SparkSession, s: Settings, run_id: str) -> dict:
     spark.sql(f"""CREATE TABLE IF NOT EXISTS {s.table('daily_category_activity')} (
           activity_date     DATE   NOT NULL,
           category          STRING NOT NULL COMMENT 'A catalogue category, or ALL (whole site)',
@@ -109,7 +94,7 @@ def m001_recent_daily_layout(spark: SparkSession, s: Settings, run_id: str) -> d
     t = s.table("daily_category_activity")
     if spark.sql(f"SELECT count(*) FROM {t}.snapshots").first()[0] == 0:
         spark.table(t).limit(0).writeTo(t).append()
-    return out
+    return {"created": t, "filled_by": "the next build (marts phase)"}
 
 
 # --------------------------------------------------------------------- M002
@@ -127,8 +112,11 @@ def m002_correction_reason(spark: SparkSession, s: Settings, run_id: str) -> dic
     if n == 0:
         return {"backfilled_lines": 0}
     spark.sql(f"ALTER TABLE {t} CREATE OR REPLACE BRANCH {STAGING_BRANCH}")
-    applied.select("order_id", "line_no", "reason", "raised_on",
-                   "correct_discount_ghs", "ingest_run_id").createOrReplaceTempView("kk_m002")
+    # MERGE needs a plain source: a view over another Iceberg table has no
+    # physical plan inside MERGE in Spark 4, so materialise the (small) list.
+    src = applied.select("order_id", "line_no", "reason", "raised_on",
+                         "correct_discount_ghs", "ingest_run_id")
+    spark.createDataFrame(src.collect(), src.schema).createOrReplaceTempView("kk_m002")
     spark.sql(f"""
         MERGE INTO {t}.branch_{STAGING_BRANCH} l
         USING kk_m002 c ON l.order_id = c.order_id AND l.line_no = c.line_no
@@ -145,10 +133,26 @@ def m002_correction_reason(spark: SparkSession, s: Settings, run_id: str) -> dic
             "total_data_files": summary.get("total-data-files")}
 
 
+# --------------------------------------------------------------------- M003
+def m003_hash_distribution(spark: SparkSession, s: Settings, run_id: str) -> dict:
+    ev, ol = s.table("events"), s.table("order_lines")
+    spark.sql(f"ALTER TABLE {ev} WRITE UNORDERED")
+    spark.sql(f"ALTER TABLE {ev} SET TBLPROPERTIES ('write.distribution-mode' = 'hash')")
+    spark.sql(f"ALTER TABLE {ol} WRITE DISTRIBUTED BY PARTITION LOCALLY ORDERED BY order_date, category")
+    out = {}
+    for t in (ev, ol):
+        props = {r["key"]: r["value"] for r in spark.sql(f"SHOW TBLPROPERTIES {t}").collect()}
+        out[t] = {"distribution": props.get("write.distribution-mode"),
+                  "sort_order": props.get("sort-order", "none")}
+    return out
+
+
 MIGRATIONS = [
-    Migration("M001", "Adwoa: last-90-days layout (daily partitions for new data) "
-                      "and daily_category_activity mart", m001_recent_daily_layout),
+    Migration("M001", "Adwoa: daily_category_activity mart (last 90 days by day and category)",
+              m001_daily_category_activity),
     Migration("M002", "Finance: every corrected line records why", m002_correction_reason),
+    Migration("M003", "Write distribution hash-by-partition (was range); no sort for events",
+              m003_hash_distribution),
 ]
 
 

@@ -31,7 +31,7 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from . import config as C
-from . import contracts, dq, marts, schemas
+from . import contracts, dq, marts, migrations, schemas
 from . import transform as X
 from .runtime import RunContext
 from .tables import PUBLISHED_TABLES
@@ -89,11 +89,12 @@ def build_events(spark: SparkSession, ctx: RunContext, files: list[contracts.Sou
                  products: DataFrame, scope: str | None) -> None:
     """Raw clickstream -> curated events for the scope.
 
-    Three passes over the raw files, each reading only the columns it needs:
-      (a) row accounting per month and reject reason (tiny aggregate);
-      (b) duplicate detection on keys only (narrow shuffle, small result);
+    Two passes over the raw files, each reading only the columns it needs:
+      (a)+(b) one narrow aggregate with two grouping sets: row accounting per
+          month and reject reason, and duplicate detection on keys only;
       (c) the curated write: one full-width shuffle, the one Iceberg needs to
-          cluster rows by month for the file layout.
+          cluster rows by partition for the file layout (hash, not range: a
+          range shuffle samples its input first, i.e. two more scans).
     The earlier design (window over full rows, `--conf spark.kk.dedupe=window`) is
     kept for the before/after measurement in runtime_report.md.
     """
@@ -107,11 +108,28 @@ def build_events(spark: SparkSession, ctx: RunContext, files: list[contracts.Sou
     checked = X.event_reject_reason(raw, products).withColumn(
         "period_month",
         F.coalesce(F.date_format("event_ts", "yyyy-MM"), F.substring("arrival_partition", 1, 7)))
-    in_scope = checked.filter(F.lit(True) if scope is None else F.col("period_month") == scope)
+    scope_cond = F.lit(True) if scope is None else F.col("period_month") == scope
+    in_scope = checked.filter(scope_cond)
     valid = in_scope.filter("reject_reason IS NULL")
 
-    # (a) raw row accounting, checked against the Parquet footers
-    acct = checked.groupBy("period_month", "reject_reason").count().collect()
+    strategy = spark.conf.get("spark.kk.dedupe", "keyed")
+    ctx.facts["dedupe_strategy"] = strategy
+    if strategy == "window":
+        # Earlier design, kept for the before/after rows in runtime_report.md:
+        # a separate accounting scan, then a window over full rows.
+        acct = [r.asDict() for r in
+                checked.groupBy("period_month", "reject_reason").count().collect()]
+        deduped = X.dedupe_events(valid)
+    else:
+        # (a)+(b) one scan: row accounting and duplicate keys together.
+        # localCheckpoint materialises the small result once, so neither the
+        # collect below nor the write's broadcast join re-reads the raw files.
+        scanned = X.scan_event_keys(checked, scope_cond).localCheckpoint(eager=True)
+        acct, dups = X.split_event_keys(scanned)
+        ctx.facts["duplicated_event_ids"] = dups.count()
+        deduped = X.dedupe_events_keyed(valid, dups)
+
+    # Every row read is accounted for, before anything is written.
     unmatched = [r for r in acct if r["reject_reason"] == "unknown_source_file"]
     if unmatched:
         raise dq.DataQualityFailure(
@@ -125,17 +143,7 @@ def build_events(spark: SparkSession, ctx: RunContext, files: list[contracts.Sou
             f"{footer_rows:,}. A reader is dropping or inventing rows.")
     ctx.facts["events_raw_rows_read"] = read_rows
 
-    # (b) + (c) de-duplicate and write, replacing exactly the scope
-    strategy = spark.conf.get("spark.kk.dedupe", "keyed")
-    ctx.facts["dedupe_strategy"] = strategy
-    if strategy == "window":
-        deduped = X.dedupe_events(valid)
-    else:
-        # Materialised once (localCheckpoint cuts the lineage), so the write
-        # does not recompute the duplicate scan; ~430 k narrow rows.
-        dups = X.find_duplicates(valid).localCheckpoint(eager=True)
-        ctx.facts["duplicated_event_ids"] = dups.count()
-        deduped = X.dedupe_events_keyed(valid, dups)
+    # (c) the curated write, replacing exactly the scope
     good = X.finalise_events(deduped, ctx.run_id)
     ctx.stage(good, s.table("events")) \
         .overwrite(_scope_filter("event_ts", scope))
@@ -246,7 +254,10 @@ def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -
         ON t.order_id = c.order_id AND t.line_no = c.line_no
         WHEN MATCHED THEN UPDATE SET
           t.discount_ghs = c.correct_discount_ghs,
-          t.net_ghs = CAST(t.gross_ghs - c.correct_discount_ghs AS DECIMAL(14,2))
+          t.net_ghs = CAST(t.gross_ghs - c.correct_discount_ghs AS DECIMAL(14,2)),
+          t.correction_reason = c.reason,
+          t.correction_raised_on = c.raised_on,
+          t.corrected_in_run = '{ctx.run_id}'
     """)
     after = ctx.staged_snapshot(s.table("order_lines"))
     raised = sorted({str(r["raised_on"]) for r in to_apply.select("raised_on").distinct().collect()})
@@ -262,7 +273,11 @@ def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -
 # ================================================================ the run
 def run(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     s = ctx.s
-    tables = [s.table(t) for t in PUBLISHED_TABLES]
+
+    with ctx.phase("schema_migrations"):
+        # Tables and code move together: a build always runs against the
+        # schema this code writes (no-op once every migration is applied).
+        ctx.facts["migrations_applied"] = migrations.apply_pending(spark, s, ctx.run_id)
 
     with ctx.phase("discover_and_validate_sources"):
         ev_files = contracts.discover(s.clickstream_dir, "clickstream")
@@ -270,6 +285,7 @@ def run(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
         dq.record_source_files(spark, ctx, ev_files + or_files)
         ctx.facts["raw_files"] = {"clickstream": len(ev_files), "orders": len(or_files)}
 
+    tables = [s.table(t) for t in PUBLISHED_TABLES]
     with ctx.phase("open_staging_branches"):
         ctx.open_staging(tables)
 

@@ -229,3 +229,48 @@ def test_file_attributes_join_matches_path_derivation(spark, tmp_path):
     b = X.read_clickstream(spark, schemas.CLICKSTREAM_PLATFORM, files).first()
     assert (a.source_file, a.arrival_partition) == (b.source_file, b.arrival_partition)
     assert a.file_seq == 0
+
+
+def test_single_scan_gives_same_duplicates_and_counts_every_row(spark):
+    """scan_event_keys = find_duplicates + per-month/reason accounting, in one pass."""
+    ts = dt.datetime(2026, 2, 10, 10)
+    cols = ("event_id string, event_ts timestamp, event_type string, session_id string, "
+            "customer_id bigint, product_id int, price_ghs decimal(12,2), device string, "
+            "city string, referrer string, order_id string, arrival_partition string, "
+            "source_file string, file_seq int, reject_reason string, period_month string")
+    base = ("s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None)
+    rows = [
+        ("ev1", ts, "view") + base + ("2026-02-16", "f2", 1, None, "2026-02"),
+        ("ev1", ts, "view") + base + ("2026-02-10", "f1", 0, None, "2026-02"),
+        ("ev2", ts, "view") + base + ("2026-02-10", "f1", 0, None, "2026-02"),
+        # rejected rows are counted but never treated as duplicates, even if repeated
+        ("ev3", ts, "view") + base + ("2026-02-10", "f1", 0, "missing_product", "2026-02"),
+        ("ev3", ts, "view") + base + ("2026-02-16", "f2", 1, "missing_product", "2026-02"),
+        # another month, out of scope for a 2026-02 run: counted, not de-duplicated
+        ("ev4", ts, "view") + base + ("2026-03-01", "f3", 2, None, "2026-03"),
+        ("ev4", ts, "view") + base + ("2026-03-02", "f4", 3, None, "2026-03"),
+    ]
+    df = spark.createDataFrame(rows, cols)
+    acct, dups = X.split_event_keys(
+        X.scan_event_keys(df, F.col("period_month") == "2026-02").localCheckpoint())
+    counts = {(r["period_month"], r["reject_reason"]): r["count"] for r in acct}
+    assert counts == {("2026-02", None): 3, ("2026-02", "missing_product"): 2,
+                      ("2026-03", None): 2}
+    assert sum(counts.values()) == len(rows)
+    in_scope_valid = df.filter("period_month = '2026-02' AND reject_reason IS NULL")
+    expected = X.find_duplicates(in_scope_valid.drop("reject_reason", "period_month"))
+    assert sorted(map(tuple, dups.collect())) == sorted(map(tuple, expected.collect())) \
+        == [("ev1", 0, 2)]
+
+
+def test_single_scan_refuses_conflicting_copies(spark):
+    ts = dt.datetime(2026, 2, 10, 10)
+    cols = ("event_id string, event_ts timestamp, event_type string, session_id string, "
+            "customer_id bigint, product_id int, price_ghs decimal(12,2), device string, "
+            "city string, referrer string, order_id string, arrival_partition string, "
+            "source_file string, file_seq int, reject_reason string, period_month string")
+    a = ("ev1", ts, "view", "s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None,
+         "2026-02-10", "f1", 0, None, "2026-02")
+    b = a[:6] + (Decimal("9.99"),) + a[7:]
+    with pytest.raises(Exception, match="conflicting duplicate"):
+        X.scan_event_keys(spark.createDataFrame([a, b], cols), F.lit(True)).collect()

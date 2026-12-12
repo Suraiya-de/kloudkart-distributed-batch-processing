@@ -210,6 +210,54 @@ def find_duplicates(valid: DataFrame) -> DataFrame:
             .select("event_id", "keep_seq", "copies_received"))
 
 
+def scan_event_keys(checked: DataFrame, in_scope: Column) -> DataFrame:
+    """One pass over the raw events for both row accounting and duplicates.
+
+    One row per accounting group (_acct = 1) and per duplicated id (_acct = 0):
+      accounting  rows per (period_month, reject_reason): every raw row, to be
+                  checked against the Parquet footers and reconciled;
+      duplicates  as find_duplicates: in-scope valid event ids seen more than
+                  once, the copy to keep, the number of copies.
+
+    Both come out of a single aggregate with two grouping sets, so the raw
+    files are decoded once instead of twice (the dominant cost of a rebuild;
+    runtime_report.md). Spark expands each narrow row into the two sets before
+    the map-side aggregate; the accounting set collapses to a few hundred rows
+    per task, so the shuffle stays the size of the duplicate scan alone.
+    The result is small (~430 k duplicate ids + accounting rows): callers
+    should checkpoint it once and split it.
+    """
+    h = F.xxhash64(*_EVENT_PAYLOAD)
+    key = F.when(F.col("reject_reason").isNull() & in_scope, F.col("event_id"))
+    narrow = checked.select(key.alias("k_id"), h.alias("_h"), "file_seq",
+                            "period_month", "reject_reason")
+    agg = (narrow.groupingSets([["k_id"], ["period_month", "reject_reason"]],
+                               "k_id", "period_month", "reject_reason")
+           .agg(F.grouping("k_id").alias("_acct"),
+                F.count(F.lit(1)).alias("n"),
+                F.min("_h").alias("_h1"), F.max("_h").alias("_h2"),
+                F.min("file_seq").alias("keep_seq"))
+           .filter((F.col("_acct") == 1) | (F.col("k_id").isNotNull() & (F.col("n") > 1))))
+    # A duplicate whose copies differ stops the job (see find_duplicates).
+    agg = agg.filter(F.when((F.col("_acct") == 0) & (F.col("_h1") != F.col("_h2")),
+                            F.raise_error(F.concat(
+                                F.lit("conflicting duplicate: event_id "), F.col("k_id"),
+                                F.lit(" arrived more than once with different content"))))
+                     .otherwise(F.lit(True)))
+    return agg
+
+
+def split_event_keys(scanned: DataFrame) -> tuple[list, DataFrame]:
+    """(accounting rows as dicts, duplicates frame) from scan_event_keys' output."""
+    acct = [{"period_month": r["period_month"], "reject_reason": r["reject_reason"],
+             "count": r["n"]}
+            for r in scanned.filter("_acct = 1").collect()]
+    dups = scanned.filter("_acct = 0").select(
+        F.col("k_id").alias("event_id"), "keep_seq",
+        F.col("n").cast("int").alias("copies_received"))
+    return acct, dups
+
+
 def dedupe_events_keyed(valid: DataFrame, dups: DataFrame) -> DataFrame:
     """Keep every event that arrived once, and the first-arriving copy of the rest."""
     j = valid.join(F.broadcast(dups), "event_id", "left")
@@ -345,6 +393,11 @@ def finalise_order_lines(df: DataFrame, run_id: str) -> DataFrame:
         (F.col("status") != "pending").alias("status_is_final"),
         "exported_at", "export_copies", "source_system", "source_file",
         F.lit(run_id).alias("ingest_run_id"),
+        # M002 (Finance: every corrected line says why). NULL here; the
+        # corrections MERGE fills them for the lines it corrects.
+        F.lit(None).cast("string").alias("correction_reason"),
+        F.lit(None).cast("date").alias("correction_raised_on"),
+        F.lit(None).cast("string").alias("corrected_in_run"),
     )
 
 

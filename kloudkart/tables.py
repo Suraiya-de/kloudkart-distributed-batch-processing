@@ -81,7 +81,8 @@ def ddl(s: Settings) -> list[str]:
         )
         COMMENT 'Every storefront event, both platforms, de-duplicated, one vocabulary. Grain: one row per event.'
         """,
-        f"ALTER TABLE {s.table('events')} WRITE ORDERED BY event_date, category, event_type",
+        # events: hash-clustered by partition, no sort within files (measured
+        # in ADR-002: the sort cost 43 % of write time and bought no pruning).
 
         f"""
         CREATE TABLE IF NOT EXISTS {s.table('order_lines')} (
@@ -118,7 +119,8 @@ def ddl(s: Settings) -> list[str]:
         )
         COMMENT 'Every order line, de-duplicated across re-exports, Finance corrections applied. Grain: (order_id, line_no).'
         """,
-        f"ALTER TABLE {s.table('order_lines')} WRITE ORDERED BY order_date, category",
+        f"ALTER TABLE {s.table('order_lines')} WRITE DISTRIBUTED BY PARTITION "
+        "LOCALLY ORDERED BY order_date, category",
 
         f"""
         CREATE TABLE IF NOT EXISTS {s.table('products')} (
@@ -290,7 +292,8 @@ def ddl(s: Settings) -> list[str]:
 
 CURATED_TABLES = ("events", "order_lines", "products", "promotions",
                   "finance_corrections", "quarantine")
-MART_TABLES = ("hourly_activity", "promo_performance", "promo_baseline_days")
+MART_TABLES = ("hourly_activity", "promo_performance", "promo_baseline_days",
+               "daily_category_activity")   # the last one is created by migration M001
 PUBLISHED_TABLES = CURATED_TABLES + MART_TABLES
 
 
@@ -301,5 +304,7 @@ def ensure_tables(spark: SparkSession, s: Settings) -> None:
     # every new, empty table one (an empty append is a valid Iceberg commit).
     for name in PUBLISHED_TABLES:
         t = s.table(name)
+        if not spark.catalog.tableExists(t):
+            continue        # created by a migration (kloudkart/migrations.py)
         if spark.sql(f"SELECT count(*) FROM {t}.snapshots").first()[0] == 0:
             spark.table(t).limit(0).writeTo(t).append()

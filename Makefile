@@ -25,8 +25,8 @@ SUBMIT := $(EXEC) spark-submit \
           --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" \
           --py-files /home/jovyan/work/dist/kloudkart.zip
 
-.PHONY: profile test-deps verify-month up down ps logs history-ui generate-dev generate package rebuild month \
-        marts corrections maintain migrate status reconcile test baseline bench shell
+.PHONY: layout-experiments rollback profile impact test-deps verify-month up down ps logs history-ui generate-dev generate package rebuild month \
+        corrections maintain migrate status reconcile test baseline bench shell
 
 up:
 	$(COMPOSE) up -d
@@ -63,9 +63,6 @@ month: package
 	@test -n "$(M)" || (echo "usage: make month M=YYYY-MM" && exit 2)
 	$(SUBMIT) /home/jovyan/work/jobs/reprocess_month.py --month $(M) --profile $(PROFILE) $(ARGS)
 
-marts: package
-	$(SUBMIT) /home/jovyan/work/jobs/build_marts.py --profile $(PROFILE) $(ARGS)
-
 verify-month: package
 	@test -n "$(M)" || (echo "usage: make verify-month M=YYYY-MM" && exit 2)
 	$(SUBMIT) /home/jovyan/work/jobs/verify_month.py --month $(M) --profile $(PROFILE) $(ARGS)
@@ -81,6 +78,15 @@ profile: package
 
 status: package
 	$(SUBMIT) /home/jovyan/work/jobs/status.py $(ARGS)
+
+rollback: package        ## make rollback TO=<run_id> | TAG=<tag> ARGS="--tables ..."
+	$(SUBMIT) /home/jovyan/work/jobs/rollback.py $(if $(TO),--to-run $(TO)) $(if $(TAG),--tag $(TAG)) $(ARGS)
+
+layout-experiments: package   ## file-layout experiments (bench/layout_experiments.py)
+	$(SUBMIT) /home/jovyan/work/bench/layout_experiments.py $(ARGS)
+
+impact: package          ## what each data problem does to the promotion lifts
+	$(SUBMIT) /home/jovyan/work/jobs/impact.py $(ARGS)
 
 reconcile: package
 	$(SUBMIT) /home/jovyan/work/jobs/status.py --reconciliation $(ARGS)
