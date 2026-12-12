@@ -72,6 +72,9 @@ leaves `main` exactly as it was; re-running the same command recovers.
 
 ## Running it
 
+**On Windows** (Docker Desktop only, no WSL distribution, no make): see
+[WINDOWS.md](WINDOWS.md); every `make <target>` below is `kk <target>` there.
+
 ```bash
 cp resources/.env.example .env       # set COHORT, JUPYTER_TOKEN; WORK_DIR=..
 make up                              # start the containers (compose files untouched)

@@ -1,0 +1,10 @@
+# Scripts that run inside the Linux containers must keep Linux line endings,
+# whatever the editor or Git settings on a Windows PC.
+* text=auto eol=lf
+# Windows launchers use Windows line endings.
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+# Binary evidence
+*.png binary
+*.parquet binary
+*.zip binary
