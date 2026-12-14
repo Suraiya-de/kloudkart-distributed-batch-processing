@@ -5,9 +5,9 @@
       "contract": "clickstream/legacy",
       "micro_batch": false,
       "files": 30,
-      "rows": 35303079,
-      "mb": 725.1,
-      "median_kb": 31622.1,
+      "rows": 35338244,
+      "mb": 726.2,
+      "median_kb": 31865.1,
       "files_under_1mb": 1
     },
     {
@@ -15,29 +15,29 @@
       "contract": "clickstream/platform",
       "micro_batch": false,
       "files": 356,
-      "rows": 59990957,
-      "mb": 1019.2,
-      "median_kb": 2730.8,
+      "rows": 60006544,
+      "mb": 1020.9,
+      "median_kb": 2722.9,
       "files_under_1mb": 3
     },
     {
       "source": "clickstream",
       "contract": "clickstream/platform",
       "micro_batch": true,
-      "files": 8840,
-      "rows": 12678626,
-      "mb": 312.8,
-      "median_kb": 33.8,
-      "files_under_1mb": 8840
+      "files": 8843,
+      "rows": 12578600,
+      "mb": 311.7,
+      "median_kb": 33.6,
+      "files_under_1mb": 8843
     },
     {
       "source": "orders",
       "contract": "orders/legacy",
       "micro_batch": false,
       "files": 9,
-      "rows": 1592611,
+      "rows": 1594772,
       "mb": 29.4,
-      "median_kb": 3259.1,
+      "median_kb": 3282.1,
       "files_under_1mb": 0
     },
     {
@@ -45,82 +45,82 @@
       "contract": "orders/platform",
       "micro_batch": false,
       "files": 16,
-      "rows": 3709305,
-      "mb": 68.4,
-      "median_kb": 4206.6,
+      "rows": 3715518,
+      "mb": 68.5,
+      "median_kb": 4218.2,
       "files_under_1mb": 0
     }
   ],
   "resend_files": [
     {
       "path": "/home/jovyan/data/history/clickstream/ingest_date=2026-02-16/part-00001-resend.parquet",
-      "num_rows": 429929
+      "num_rows": 429495
     }
   ],
   "event_types_by_platform": [
     {
       "source_system": "legacy",
       "source_event_type": "cart_add",
-      "count": 3601789
+      "count": 3610649
     },
     {
       "source_system": "legacy",
       "source_event_type": "page_view",
-      "count": 26442305
+      "count": 26462803
     },
     {
       "source_system": "legacy",
       "source_event_type": "purchase",
-      "count": 1665879
+      "count": 1672489
     },
     {
       "source_system": "legacy",
       "source_event_type": "search",
-      "count": 2209983
+      "count": 2210237
     },
     {
       "source_system": "legacy",
       "source_event_type": "wishlist",
-      "count": 1383123
+      "count": 1382066
     },
     {
       "source_system": "platform",
       "source_event_type": "add_to_cart",
-      "count": 7418640
+      "count": 7415279
     },
     {
       "source_system": "platform",
       "source_event_type": "purchase",
-      "count": 3436247
+      "count": 3437401
     },
     {
       "source_system": "platform",
       "source_event_type": "search",
-      "count": 4549881
+      "count": 4541088
     },
     {
       "source_system": "platform",
       "source_event_type": "view",
-      "count": 54422781
+      "count": 54353439
     },
     {
       "source_system": "platform",
       "source_event_type": "wishlist",
-      "count": 2842034
+      "count": 2837937
     }
   ],
   "platform_eras": [
     {
       "source_system": "legacy",
-      "first": "2024-09-30 23:16:31",
-      "last": "2025-07-12 00:22:58",
-      "rows": 35303079
+      "first": "2024-09-30 23:19:26",
+      "last": "2025-07-12 00:35:57",
+      "rows": 35338244
     },
     {
       "source_system": "platform",
-      "first": "2025-07-13 23:25:21",
-      "last": "2026-10-01 00:32:09",
-      "rows": 72669583
+      "first": "2025-07-13 23:16:45",
+      "last": "2026-10-01 00:25:20",
+      "rows": 72585144
     }
   ],
   "days_without_events": [],
@@ -135,170 +135,175 @@
   "platform_arrival_days_late": [
     {
       "days_late": 0,
-      "count": 62859280
+      "count": 62906408
     },
     {
       "days_late": 1,
-      "count": 8053622
+      "count": 7927800
     },
     {
       "days_late": 2,
-      "count": 1055846
+      "count": 1054617
     },
     {
       "days_late": 3,
-      "count": 271193
+      "count": 267077
     },
     {
       "days_late": 4,
-      "count": 146634
+      "count": 145217
     },
     {
       "days_late": 5,
-      "count": 142413
+      "count": 142290
     },
     {
       "days_late": 6,
-      "count": 140415
+      "count": 141611
     },
     {
       "days_late": 7,
-      "count": 180
+      "count": 124
     }
   ],
   "legacy_events_filed_in_later_month": [
     {
       "other_month": false,
-      "count": 35100041
+      "count": 35180183
     },
     {
       "other_month": true,
-      "count": 203038
+      "count": 158061
     }
   ],
   "events_in_a_different_month_than_their_arrival_folder": [
     {
       "crosses_month": false,
-      "count": 107435014
+      "count": 107419716
     },
     {
       "crosses_month": true,
-      "count": 537648
+      "count": 503672
     }
   ],
   "duplicate_event_ids": [
     {
       "n": 2,
       "variants": 1,
-      "event_ids": 429929,
-      "rows": 859858
+      "event_ids": 429495,
+      "rows": 858990
     }
   ],
   "duplicate_rows_by_event_day_and_arrival": [
     {
       "event_day": "2026-02-09",
       "arrival_partition": "2026-02-09",
-      "count": 16
+      "count": 10
     },
     {
       "event_day": "2026-02-09",
       "arrival_partition": "2026-02-10",
-      "count": 160
+      "count": 110
     },
     {
       "event_day": "2026-02-09",
       "arrival_partition": "2026-02-11",
-      "count": 4
+      "count": 3
+    },
+    {
+      "event_day": "2026-02-09",
+      "arrival_partition": "2026-02-12",
+      "count": 1
     },
     {
       "event_day": "2026-02-09",
       "arrival_partition": "2026-02-16",
-      "count": 180
+      "count": 124
     },
     {
       "event_day": "2026-02-10",
       "arrival_partition": "2026-02-10",
-      "count": 123055
+      "count": 123750
     },
     {
       "event_day": "2026-02-10",
       "arrival_partition": "2026-02-11",
-      "count": 14811
+      "count": 15282
     },
     {
       "event_day": "2026-02-10",
       "arrival_partition": "2026-02-12",
-      "count": 2082
+      "count": 2019
     },
     {
       "event_day": "2026-02-10",
       "arrival_partition": "2026-02-13",
-      "count": 467
+      "count": 560
     },
     {
       "event_day": "2026-02-10",
       "arrival_partition": "2026-02-16",
-      "count": 140415
+      "count": 141611
     },
     {
       "event_day": "2026-02-11",
       "arrival_partition": "2026-02-11",
-      "count": 124381
+      "count": 124356
     },
     {
       "event_day": "2026-02-11",
       "arrival_partition": "2026-02-12",
-      "count": 15366
+      "count": 15409
     },
     {
       "event_day": "2026-02-11",
       "arrival_partition": "2026-02-13",
-      "count": 2130
+      "count": 2032
     },
     {
       "event_day": "2026-02-11",
       "arrival_partition": "2026-02-14",
-      "count": 536
+      "count": 493
     },
     {
       "event_day": "2026-02-11",
       "arrival_partition": "2026-02-16",
-      "count": 142413
+      "count": 142290
     },
     {
       "event_day": "2026-02-12",
       "arrival_partition": "2026-02-12",
-      "count": 127997
+      "count": 126403
     },
     {
       "event_day": "2026-02-12",
       "arrival_partition": "2026-02-13",
-      "count": 15957
+      "count": 16122
     },
     {
       "event_day": "2026-02-12",
       "arrival_partition": "2026-02-14",
-      "count": 2100
+      "count": 2124
     },
     {
       "event_day": "2026-02-12",
       "arrival_partition": "2026-02-15",
-      "count": 555
+      "count": 531
     },
     {
       "event_day": "2026-02-12",
       "arrival_partition": "2026-02-16",
-      "count": 146609
+      "count": 145180
     },
     {
       "event_day": "2026-02-13",
       "arrival_partition": "2026-02-13",
-      "count": 308
+      "count": 282
     },
     {
       "event_day": "2026-02-13",
       "arrival_partition": "2026-02-14",
-      "count": 1
+      "count": 5
     },
     {
       "event_day": "2026-02-13",
@@ -308,26 +313,26 @@
     {
       "event_day": "2026-02-13",
       "arrival_partition": "2026-02-16",
-      "count": 312
+      "count": 290
     }
   ],
   "anonymous_marker": [
     {
       "source_system": "legacy",
-      "anonymous_after_mapping": 11050015,
-      "rows": 35303079
+      "anonymous_after_mapping": 11048623,
+      "rows": 35338244
     },
     {
       "source_system": "platform",
-      "anonymous_after_mapping": 22747204,
-      "rows": 72669583
+      "anonymous_after_mapping": 22725749,
+      "rows": 72585144
     }
   ],
   "event_price_vs_list_price": [
     {
       "source_system": "legacy",
       "p01_p50_p99": [
-        0.599997660805034,
+        0.599995232362722,
         1.0,
         1.0
       ],
@@ -337,7 +342,7 @@
     {
       "source_system": "platform",
       "p01_p50_p99": [
-        0.599987012565343,
+        0.699874947894956,
         1.0,
         1.0
       ],
@@ -345,32 +350,32 @@
       "max": "1.000000000000000"
     }
   ],
-  "events_total_raw": 107972662,
+  "events_total_raw": 107923388,
   "top_products_share_of_events": [
     {
-      "product_id": 10558,
-      "count": 13711147,
-      "share": 0.127
+      "product_id": 10846,
+      "count": 14550215,
+      "share": 0.1348
     },
     {
-      "product_id": 10319,
-      "count": 10889260,
-      "share": 0.1009
+      "product_id": 10043,
+      "count": 11689872,
+      "share": 0.1083
     },
     {
       "product_id": null,
-      "count": 6759864,
+      "count": 6751325,
       "share": 0.0626
     },
     {
-      "product_id": 11056,
-      "count": 6645502,
-      "share": 0.0615
+      "product_id": 10271,
+      "count": 4685050,
+      "share": 0.0434
     },
     {
-      "product_id": 10599,
-      "count": 4306372,
-      "share": 0.0399
+      "product_id": 10106,
+      "count": 3342739,
+      "share": 0.031
     }
   ],
   "searches_without_product": [
@@ -378,233 +383,233 @@
       "event_type": "cart_add",
       "no_product": false,
       "no_price": false,
-      "count": 11020429
+      "count": 11025928
     },
     {
       "event_type": "purchase",
       "no_product": false,
       "no_price": false,
-      "count": 5102126
+      "count": 5109890
     },
     {
       "event_type": "search",
       "no_product": true,
       "no_price": true,
-      "count": 6759864
+      "count": 6751325
     },
     {
       "event_type": "view",
       "no_product": false,
       "no_price": false,
-      "count": 80865086
+      "count": 80816242
     },
     {
       "event_type": "wishlist",
       "no_product": false,
       "no_price": false,
-      "count": 4225157
+      "count": 4220003
     }
   ],
   "order_lines_per_export": [
     {
       "export_date": "2024-11-02",
       "source_system": "legacy",
-      "lines": 153107,
-      "first_order": "2024-10-01 00:00:34",
-      "last_order": "2024-10-31 23:57:54",
-      "pending_share": 0.114
+      "lines": 152021,
+      "first_order": "2024-10-01 00:01:57",
+      "last_order": "2024-10-31 23:58:36",
+      "pending_share": 0.1023
     },
     {
       "export_date": "2024-12-02",
       "source_system": "legacy",
-      "lines": 163106,
-      "first_order": "2024-11-01 00:01:02",
-      "last_order": "2024-11-30 23:59:21",
-      "pending_share": 0.1411
+      "lines": 162997,
+      "first_order": "2024-11-01 00:00:09",
+      "last_order": "2024-11-30 23:58:51",
+      "pending_share": 0.1431
     },
     {
       "export_date": "2025-01-02",
       "source_system": "legacy",
-      "lines": 238078,
-      "first_order": "2024-12-01 00:01:09",
-      "last_order": "2024-12-31 23:59:54",
-      "pending_share": 0.0756
+      "lines": 237261,
+      "first_order": "2024-12-01 00:01:48",
+      "last_order": "2024-12-31 23:58:18",
+      "pending_share": 0.0738
     },
     {
       "export_date": "2025-02-02",
       "source_system": "legacy",
-      "lines": 156163,
-      "first_order": "2025-01-01 00:00:38",
-      "last_order": "2025-01-31 23:59:13",
-      "pending_share": 0.1155
+      "lines": 156542,
+      "first_order": "2025-01-01 00:00:04",
+      "last_order": "2025-01-31 23:59:00",
+      "pending_share": 0.1289
     },
     {
       "export_date": "2025-03-02",
       "source_system": "legacy",
-      "lines": 156871,
-      "first_order": "2025-02-01 00:00:25",
-      "last_order": "2025-02-28 23:59:30",
-      "pending_share": 0.1191
+      "lines": 156374,
+      "first_order": "2025-02-01 00:00:05",
+      "last_order": "2025-02-28 23:59:09",
+      "pending_share": 0.1187
     },
     {
       "export_date": "2025-04-02",
       "source_system": "legacy",
-      "lines": 177762,
-      "first_order": "2025-03-01 00:03:07",
-      "last_order": "2025-04-01 00:55:18",
-      "pending_share": 0.1232
+      "lines": 178108,
+      "first_order": "2025-03-01 00:01:08",
+      "last_order": "2025-04-01 00:58:03",
+      "pending_share": 0.1238
     },
     {
       "export_date": "2025-05-02",
       "source_system": "legacy",
-      "lines": 176075,
-      "first_order": "2025-04-01 00:11:32",
-      "last_order": "2025-05-01 00:59:45",
-      "pending_share": 0.1237
+      "lines": 177483,
+      "first_order": "2025-04-01 00:04:44",
+      "last_order": "2025-05-01 00:58:30",
+      "pending_share": 0.1102
     },
     {
       "export_date": "2025-06-02",
       "source_system": "legacy",
-      "lines": 188329,
-      "first_order": "2025-05-01 00:00:39",
-      "last_order": "2025-06-01 00:58:36",
-      "pending_share": 0.1103
+      "lines": 188637,
+      "first_order": "2025-05-01 00:01:35",
+      "last_order": "2025-06-01 00:55:17",
+      "pending_share": 0.1105
     },
     {
       "export_date": "2025-07-02",
       "source_system": "legacy",
-      "lines": 183120,
-      "first_order": "2025-06-01 00:01:49",
-      "last_order": "2025-07-01 00:59:44",
-      "pending_share": 0.1273
+      "lines": 185349,
+      "first_order": "2025-06-01 00:02:59",
+      "last_order": "2025-07-01 00:58:31",
+      "pending_share": 0.1252
     },
     {
       "export_date": "2025-08-02",
       "source_system": "platform",
-      "lines": 184467,
-      "first_order": "2025-07-01 00:00:39",
-      "last_order": "2025-08-01 00:57:26",
-      "pending_share": 0.1217
+      "lines": 184916,
+      "first_order": "2025-07-01 00:03:39",
+      "last_order": "2025-08-01 00:58:47",
+      "pending_share": 0.1099
     },
     {
       "export_date": "2025-09-02",
       "source_system": "platform",
-      "lines": 202952,
-      "first_order": "2025-08-01 00:00:03",
-      "last_order": "2025-09-01 00:59:10",
-      "pending_share": 0.1084
+      "lines": 203609,
+      "first_order": "2025-08-01 00:01:08",
+      "last_order": "2025-09-01 00:59:56",
+      "pending_share": 0.1098
     },
     {
       "export_date": "2025-10-02",
       "source_system": "platform",
-      "lines": 199364,
-      "first_order": "2025-09-01 00:01:01",
-      "last_order": "2025-10-01 00:58:57",
-      "pending_share": 0.1109
+      "lines": 198930,
+      "first_order": "2025-09-01 00:01:52",
+      "last_order": "2025-10-01 00:58:19",
+      "pending_share": 0.1238
     },
     {
       "export_date": "2025-11-02",
       "source_system": "platform",
-      "lines": 212939,
-      "first_order": "2025-10-01 00:01:20",
-      "last_order": "2025-11-01 00:55:44",
-      "pending_share": 0.1077
+      "lines": 211854,
+      "first_order": "2025-10-01 00:00:18",
+      "last_order": "2025-11-01 00:58:36",
+      "pending_share": 0.1226
     },
     {
       "export_date": "2025-12-02",
       "source_system": "platform",
-      "lines": 220313,
-      "first_order": "2025-11-01 00:01:19",
-      "last_order": "2025-12-01 00:57:06",
-      "pending_share": 0.1407
+      "lines": 220811,
+      "first_order": "2025-11-01 00:00:26",
+      "last_order": "2025-12-01 00:59:11",
+      "pending_share": 0.1404
     },
     {
       "export_date": "2026-01-02",
       "source_system": "platform",
-      "lines": 321410,
-      "first_order": "2025-12-01 00:00:56",
-      "last_order": "2026-01-01 00:59:35",
-      "pending_share": 0.073
+      "lines": 321352,
+      "first_order": "2025-12-01 00:02:41",
+      "last_order": "2026-01-01 00:58:52",
+      "pending_share": 0.0802
     },
     {
       "export_date": "2026-01-05",
       "source_system": "platform",
-      "lines": 220313,
-      "first_order": "2025-11-01 00:01:19",
-      "last_order": "2025-12-01 00:57:06",
+      "lines": 220811,
+      "first_order": "2025-11-01 00:00:26",
+      "last_order": "2025-12-01 00:59:11",
       "pending_share": 0.0
     },
     {
       "export_date": "2026-02-02",
       "source_system": "platform",
-      "lines": 212221,
-      "first_order": "2026-01-01 00:01:15",
-      "last_order": "2026-02-01 00:59:08",
-      "pending_share": 0.1184
+      "lines": 212315,
+      "first_order": "2026-01-01 00:02:23",
+      "last_order": "2026-02-01 00:59:34",
+      "pending_share": 0.1307
     },
     {
       "export_date": "2026-03-02",
       "source_system": "platform",
-      "lines": 210651,
-      "first_order": "2026-02-01 00:00:18",
-      "last_order": "2026-03-01 00:59:30",
-      "pending_share": 0.1351
+      "lines": 209168,
+      "first_order": "2026-02-01 00:00:13",
+      "last_order": "2026-03-01 00:58:19",
+      "pending_share": 0.1381
     },
     {
       "export_date": "2026-04-02",
       "source_system": "platform",
-      "lines": 233301,
-      "first_order": "2026-03-01 00:01:16",
-      "last_order": "2026-04-01 00:58:17",
-      "pending_share": 0.1218
+      "lines": 233853,
+      "first_order": "2026-03-01 00:00:02",
+      "last_order": "2026-04-01 00:59:20",
+      "pending_share": 0.1368
     },
     {
       "export_date": "2026-05-02",
       "source_system": "platform",
-      "lines": 233700,
-      "first_order": "2026-04-01 00:01:30",
-      "last_order": "2026-05-01 00:57:22",
-      "pending_share": 0.1192
+      "lines": 234760,
+      "first_order": "2026-04-01 00:01:34",
+      "last_order": "2026-05-01 00:58:50",
+      "pending_share": 0.1049
     },
     {
       "export_date": "2026-06-02",
       "source_system": "platform",
-      "lines": 244637,
-      "first_order": "2026-05-01 00:00:43",
-      "last_order": "2026-05-31 23:59:39",
-      "pending_share": 0.1098
+      "lines": 247538,
+      "first_order": "2026-05-01 00:00:19",
+      "last_order": "2026-05-31 23:59:50",
+      "pending_share": 0.1082
     },
     {
       "export_date": "2026-07-02",
       "source_system": "platform",
-      "lines": 241428,
-      "first_order": "2026-06-01 00:01:51",
-      "last_order": "2026-06-30 23:59:44",
-      "pending_share": 0.1253
+      "lines": 240917,
+      "first_order": "2026-06-01 00:01:38",
+      "last_order": "2026-06-30 23:59:47",
+      "pending_share": 0.1136
     },
     {
       "export_date": "2026-08-02",
       "source_system": "platform",
-      "lines": 255283,
-      "first_order": "2026-07-01 00:00:29",
-      "last_order": "2026-07-31 23:59:19",
-      "pending_share": 0.1326
+      "lines": 256796,
+      "first_order": "2026-07-01 00:00:23",
+      "last_order": "2026-07-31 23:59:18",
+      "pending_share": 0.1059
     },
     {
       "export_date": "2026-09-02",
       "source_system": "platform",
-      "lines": 261488,
-      "first_order": "2026-08-01 00:00:26",
-      "last_order": "2026-08-31 23:59:55",
-      "pending_share": 0.109
+      "lines": 261216,
+      "first_order": "2026-08-01 00:01:08",
+      "last_order": "2026-08-31 23:59:56",
+      "pending_share": 0.1215
     },
     {
       "export_date": "2026-10-02",
       "source_system": "platform",
-      "lines": 254838,
-      "first_order": "2026-09-01 00:00:00",
-      "last_order": "2026-09-30 23:59:57",
-      "pending_share": 0.109
+      "lines": 256672,
+      "first_order": "2026-09-01 00:00:59",
+      "last_order": "2026-09-30 23:59:42",
+      "pending_share": 0.1086
     }
   ],
   "order_line_copies": [
@@ -612,83 +617,83 @@
       "copies": 2,
       "fin_variants": 1,
       "status_variants": 1,
-      "rows": 378612
+      "rows": 379598
     },
     {
       "copies": 1,
       "fin_variants": 1,
       "status_variants": 1,
-      "rows": 4861290
+      "rows": 4868668
     },
     {
       "copies": 2,
       "fin_variants": 1,
       "status_variants": 2,
-      "rows": 62014
+      "rows": 62024
     }
   ],
   "reexport_status_transitions": [
     {
       "first": "cancelled",
       "latest": "cancelled",
-      "count": 11555
+      "count": 11461
     },
     {
       "first": "delivered",
       "latest": "delivered",
-      "count": 171202
+      "count": 171811
     },
     {
       "first": "pending",
       "latest": "cancelled",
-      "count": 1820
+      "count": 1751
     },
     {
       "first": "pending",
       "latest": "delivered",
-      "count": 28135
+      "count": 28123
     },
     {
       "first": "pending",
       "latest": "returned",
-      "count": 1052
+      "count": 1138
     },
     {
       "first": "returned",
       "latest": "returned",
-      "count": 6549
+      "count": 6527
     }
   ],
   "pending_share_by_day_of_month": [
     {
       "month_len": 28,
       "dom": 1,
-      "pending": 0.006
+      "pending": 0.007
     },
     {
       "month_len": 28,
       "dom": 24,
-      "pending": 0.692
+      "pending": 0.696
     },
     {
       "month_len": 28,
       "dom": 25,
-      "pending": 0.713
+      "pending": 0.696
     },
     {
       "month_len": 28,
       "dom": 26,
-      "pending": 0.704
+      "pending": 0.701
     },
     {
       "month_len": 28,
       "dom": 27,
-      "pending": 0.703
+      "pending": 0.704
     },
     {
       "month_len": 28,
       "dom": 28,
-      "pending": 0.705
+      "pending": 0.704
     },
     {
       "month_len": 30,
@@ -698,7 +703,7 @@
     {
       "month_len": 30,
       "dom": 26,
-      "pending": 0.696
+      "pending": 0.697
     },
     {
       "month_len": 30,
@@ -708,27 +713,27 @@
     {
       "month_len": 30,
       "dom": 28,
-      "pending": 0.697
+      "pending": 0.701
     },
     {
       "month_len": 30,
       "dom": 29,
-      "pending": 0.7
+      "pending": 0.698
     },
     {
       "month_len": 30,
       "dom": 30,
-      "pending": 0.699
+      "pending": 0.696
     },
     {
       "month_len": 31,
       "dom": 1,
-      "pending": 0.005
+      "pending": 0.004
     },
     {
       "month_len": 31,
       "dom": 27,
-      "pending": 0.692
+      "pending": 0.695
     },
     {
       "month_len": 31,
@@ -738,7 +743,7 @@
     {
       "month_len": 31,
       "dom": 29,
-      "pending": 0.701
+      "pending": 0.699
     },
     {
       "month_len": 31,
@@ -748,7 +753,7 @@
     {
       "month_len": 31,
       "dom": 31,
-      "pending": 0.701
+      "pending": 0.699
     }
   ],
   "orders_without_purchase_events": 0,
@@ -761,7 +766,7 @@
         24.0,
         59.0
       ],
-      "orders": 37446
+      "orders": 37046
     },
     {
       "month": "2024-10",
@@ -771,7 +776,7 @@
         24.0,
         59.0
       ],
-      "orders": 41158
+      "orders": 40843
     },
     {
       "month": "2024-10",
@@ -781,17 +786,17 @@
         24.0,
         59.0
       ],
-      "orders": 8684
+      "orders": 8631
     },
     {
       "month": "2024-11",
       "channel": "app",
       "min_median_max": [
         5.0,
-        24.0,
+        23.0,
         59.0
       ],
-      "orders": 39842
+      "orders": 39796
     },
     {
       "month": "2024-11",
@@ -801,7 +806,7 @@
         24.0,
         59.0
       ],
-      "orders": 43414
+      "orders": 43220
     },
     {
       "month": "2024-11",
@@ -811,7 +816,7 @@
         24.0,
         59.0
       ],
-      "orders": 9270
+      "orders": 9340
     },
     {
       "month": "2024-12",
@@ -821,7 +826,7 @@
         24.0,
         59.0
       ],
-      "orders": 58270
+      "orders": 57751
     },
     {
       "month": "2024-12",
@@ -831,7 +836,7 @@
         24.0,
         59.0
       ],
-      "orders": 63401
+      "orders": 63386
     },
     {
       "month": "2024-12",
@@ -841,7 +846,7 @@
         24.0,
         59.0
       ],
-      "orders": 13588
+      "orders": 13649
     },
     {
       "month": "2025-01",
@@ -851,17 +856,17 @@
         24.0,
         59.0
       ],
-      "orders": 38046
+      "orders": 38505
     },
     {
       "month": "2025-01",
       "channel": "web",
       "min_median_max": [
         5.0,
-        23.0,
+        24.0,
         59.0
       ],
-      "orders": 41892
+      "orders": 41739
     },
     {
       "month": "2025-01",
@@ -871,7 +876,7 @@
         24.0,
         59.0
       ],
-      "orders": 8963
+      "orders": 8966
     },
     {
       "month": "2025-02",
@@ -881,7 +886,7 @@
         24.0,
         59.0
       ],
-      "orders": 38286
+      "orders": 38291
     },
     {
       "month": "2025-02",
@@ -891,7 +896,7 @@
         24.0,
         59.0
       ],
-      "orders": 41924
+      "orders": 41998
     },
     {
       "month": "2025-02",
@@ -901,7 +906,7 @@
         24.0,
         59.0
       ],
-      "orders": 9005
+      "orders": 8836
     },
     {
       "month": "2025-03",
@@ -911,7 +916,7 @@
         3624.0,
         3659.0
       ],
-      "orders": 43713
+      "orders": 43656
     },
     {
       "month": "2025-03",
@@ -921,17 +926,17 @@
         24.0,
         59.0
       ],
-      "orders": 47422
+      "orders": 47253
     },
     {
       "month": "2025-03",
       "channel": "whatsapp",
       "min_median_max": [
         5.0,
-        23.0,
+        24.0,
         59.0
       ],
-      "orders": 10128
+      "orders": 10246
     },
     {
       "month": "2025-04",
@@ -941,7 +946,7 @@
         3624.0,
         3659.0
       ],
-      "orders": 43074
+      "orders": 43785
     },
     {
       "month": "2025-04",
@@ -951,17 +956,17 @@
         24.0,
         59.0
       ],
-      "orders": 46994
+      "orders": 47193
     },
     {
       "month": "2025-04",
       "channel": "whatsapp",
       "min_median_max": [
         5.0,
-        23.0,
+        24.0,
         59.0
       ],
-      "orders": 10187
+      "orders": 10055
     },
     {
       "month": "2025-05",
@@ -971,7 +976,7 @@
         3624.0,
         3659.0
       ],
-      "orders": 46165
+      "orders": 46015
     },
     {
       "month": "2025-05",
@@ -981,7 +986,7 @@
         24.0,
         59.0
       ],
-      "orders": 50098
+      "orders": 50468
     },
     {
       "month": "2025-05",
@@ -991,17 +996,17 @@
         24.0,
         59.0
       ],
-      "orders": 10658
+      "orders": 10720
     },
     {
       "month": "2025-06",
       "channel": "app",
       "min_median_max": [
         3605.0,
-        3623.0,
+        3624.0,
         3659.0
       ],
-      "orders": 44800
+      "orders": 45408
     },
     {
       "month": "2025-06",
@@ -1011,7 +1016,7 @@
         24.0,
         59.0
       ],
-      "orders": 49079
+      "orders": 49310
     },
     {
       "month": "2025-06",
@@ -1021,7 +1026,7 @@
         24.0,
         59.0
       ],
-      "orders": 10453
+      "orders": 10593
     },
     {
       "month": "2025-07",
@@ -1031,7 +1036,7 @@
         3624.0,
         3659.0
       ],
-      "orders": 44972
+      "orders": 45305
     },
     {
       "month": "2025-07",
@@ -1041,7 +1046,7 @@
         24.0,
         59.0
       ],
-      "orders": 49528
+      "orders": 49440
     },
     {
       "month": "2025-07",
@@ -1051,7 +1056,7 @@
         24.0,
         59.0
       ],
-      "orders": 10561
+      "orders": 10649
     },
     {
       "month": "2025-08",
@@ -1061,7 +1066,7 @@
         3624.0,
         3659.0
       ],
-      "orders": 49361
+      "orders": 49569
     },
     {
       "month": "2025-08",
@@ -1071,27 +1076,27 @@
         24.0,
         59.0
       ],
-      "orders": 54017
+      "orders": 54546
     },
     {
       "month": "2025-08",
       "channel": "whatsapp",
       "min_median_max": [
         5.0,
-        23.0,
+        24.0,
         59.0
       ],
-      "orders": 11661
+      "orders": 11548
     },
     {
       "month": "2025-09",
       "channel": "app",
       "min_median_max": [
         3605.0,
-        3623.0,
+        3624.0,
         3659.0
       ],
-      "orders": 49021
+      "orders": 48792
     },
     {
       "month": "2025-09",
@@ -1101,7 +1106,7 @@
         24.0,
         59.0
       ],
-      "orders": 52949
+      "orders": 52849
     },
     {
       "month": "2025-09",
@@ -1111,7 +1116,7 @@
         24.0,
         59.0
       ],
-      "orders": 11179
+      "orders": 11476
     },
     {
       "month": "2025-10",
@@ -1121,7 +1126,7 @@
         3624.0,
         3659.0
       ],
-      "orders": 52072
+      "orders": 51733
     },
     {
       "month": "2025-10",
@@ -1131,17 +1136,17 @@
         24.0,
         59.0
       ],
-      "orders": 57058
+      "orders": 56785
     },
     {
       "month": "2025-10",
       "channel": "whatsapp",
       "min_median_max": [
         5.0,
-        24.0,
+        23.0,
         59.0
       ],
-      "orders": 11937
+      "orders": 11887
     },
     {
       "month": "2025-11",
@@ -1151,7 +1156,7 @@
         3624.0,
         3659.0
       ],
-      "orders": 53931
+      "orders": 53821
     },
     {
       "month": "2025-11",
@@ -1161,7 +1166,7 @@
         24.0,
         59.0
       ],
-      "orders": 58976
+      "orders": 58862
     },
     {
       "month": "2025-11",
@@ -1171,7 +1176,7 @@
         24.0,
         59.0
       ],
-      "orders": 12593
+      "orders": 12524
     },
     {
       "month": "2025-12",
@@ -1181,7 +1186,7 @@
         3624.0,
         3659.0
       ],
-      "orders": 78573
+      "orders": 78514
     },
     {
       "month": "2025-12",
@@ -1191,167 +1196,167 @@
         24.0,
         59.0
       ],
-      "orders": 86321
+      "orders": 85694
     },
     {
       "month": "2025-12",
-      "channel": "whatsapp",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 18295
-    },
-    {
-      "month": "2026-01",
-      "channel": "app",
-      "min_median_max": [
-        3605.0,
-        3624.0,
-        3659.0
-      ],
-      "orders": 51964
-    },
-    {
-      "month": "2026-01",
-      "channel": "web",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 56434
-    },
-    {
-      "month": "2026-01",
-      "channel": "whatsapp",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 12103
-    },
-    {
-      "month": "2026-02",
-      "channel": "app",
-      "min_median_max": [
-        3605.0,
-        3624.0,
-        3659.0
-      ],
-      "orders": 51628
-    },
-    {
-      "month": "2026-02",
-      "channel": "web",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 55834
-    },
-    {
-      "month": "2026-02",
-      "channel": "whatsapp",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 12062
-    },
-    {
-      "month": "2026-03",
-      "channel": "app",
-      "min_median_max": [
-        3605.0,
-        3623.0,
-        3659.0
-      ],
-      "orders": 57153
-    },
-    {
-      "month": "2026-03",
-      "channel": "web",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 62479
-    },
-    {
-      "month": "2026-03",
-      "channel": "whatsapp",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 13235
-    },
-    {
-      "month": "2026-04",
-      "channel": "app",
-      "min_median_max": [
-        3605.0,
-        3624.0,
-        3659.0
-      ],
-      "orders": 56577
-    },
-    {
-      "month": "2026-04",
-      "channel": "web",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 62655
-    },
-    {
-      "month": "2026-04",
-      "channel": "whatsapp",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 13434
-    },
-    {
-      "month": "2026-05",
-      "channel": "app",
-      "min_median_max": [
-        5.0,
-        24.0,
-        3659.0
-      ],
-      "orders": 59827
-    },
-    {
-      "month": "2026-05",
-      "channel": "web",
-      "min_median_max": [
-        5.0,
-        24.0,
-        59.0
-      ],
-      "orders": 65333
-    },
-    {
-      "month": "2026-05",
       "channel": "whatsapp",
       "min_median_max": [
         5.0,
         23.0,
         59.0
       ],
-      "orders": 14007
+      "orders": 18349
+    },
+    {
+      "month": "2026-01",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 51781
+    },
+    {
+      "month": "2026-01",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 56763
+    },
+    {
+      "month": "2026-01",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 12051
+    },
+    {
+      "month": "2026-02",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 51118
+    },
+    {
+      "month": "2026-02",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 56299
+    },
+    {
+      "month": "2026-02",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 11757
+    },
+    {
+      "month": "2026-03",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 57391
+    },
+    {
+      "month": "2026-03",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 62437
+    },
+    {
+      "month": "2026-03",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        23.0,
+        59.0
+      ],
+      "orders": 13245
+    },
+    {
+      "month": "2026-04",
+      "channel": "app",
+      "min_median_max": [
+        3605.0,
+        3624.0,
+        3659.0
+      ],
+      "orders": 57691
+    },
+    {
+      "month": "2026-04",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 62577
+    },
+    {
+      "month": "2026-04",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 13324
+    },
+    {
+      "month": "2026-05",
+      "channel": "app",
+      "min_median_max": [
+        5.0,
+        24.0,
+        3658.0
+      ],
+      "orders": 60382
+    },
+    {
+      "month": "2026-05",
+      "channel": "web",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 66183
+    },
+    {
+      "month": "2026-05",
+      "channel": "whatsapp",
+      "min_median_max": [
+        5.0,
+        24.0,
+        59.0
+      ],
+      "orders": 14094
     },
     {
       "month": "2026-06",
@@ -1361,7 +1366,7 @@
         24.0,
         59.0
       ],
-      "orders": 59230
+      "orders": 58979
     },
     {
       "month": "2026-06",
@@ -1371,7 +1376,7 @@
         24.0,
         59.0
       ],
-      "orders": 64747
+      "orders": 64299
     },
     {
       "month": "2026-06",
@@ -1381,7 +1386,7 @@
         23.0,
         59.0
       ],
-      "orders": 13805
+      "orders": 14067
     },
     {
       "month": "2026-07",
@@ -1391,7 +1396,7 @@
         24.0,
         59.0
       ],
-      "orders": 62441
+      "orders": 62923
     },
     {
       "month": "2026-07",
@@ -1401,17 +1406,17 @@
         24.0,
         59.0
       ],
-      "orders": 68364
+      "orders": 68429
     },
     {
       "month": "2026-07",
       "channel": "whatsapp",
       "min_median_max": [
         5.0,
-        24.0,
+        23.0,
         59.0
       ],
-      "orders": 14586
+      "orders": 14483
     },
     {
       "month": "2026-08",
@@ -1421,7 +1426,7 @@
         24.0,
         59.0
       ],
-      "orders": 63790
+      "orders": 64020
     },
     {
       "month": "2026-08",
@@ -1431,7 +1436,7 @@
         24.0,
         59.0
       ],
-      "orders": 70196
+      "orders": 69710
     },
     {
       "month": "2026-08",
@@ -1441,7 +1446,7 @@
         24.0,
         59.0
       ],
-      "orders": 14769
+      "orders": 15046
     },
     {
       "month": "2026-09",
@@ -1451,7 +1456,7 @@
         24.0,
         59.0
       ],
-      "orders": 62137
+      "orders": 62601
     },
     {
       "month": "2026-09",
@@ -1461,7 +1466,7 @@
         24.0,
         59.0
       ],
-      "orders": 68019
+      "orders": 68828
     },
     {
       "month": "2026-09",
@@ -1471,185 +1476,185 @@
         24.0,
         59.0
       ],
-      "orders": 14435
+      "orders": 14690
     }
   ],
   "offset_after_correction_outside_5_to_60s": [
     {
       "channel": "app",
       "ts_correction_seconds": -3600,
-      "count": 35
+      "count": 27
     }
   ],
   "purchase_events_vs_order_lines": {
-    "purchase_events_dedup": 5081603,
-    "order_lines_dedup": 5081603
+    "purchase_events_dedup": 5089479,
+    "order_lines_dedup": 5089479
   },
   "customer_id_format_by_export_system": [
     {
       "source_system": "legacy",
       "min(customer_id)": 1,
       "max(customer_id)": 300000,
-      "count(1)": 1592611
+      "count(1)": 1594772
     },
     {
       "source_system": "platform",
       "min(customer_id)": 1,
       "max(customer_id)": 300000,
-      "count(1)": 3709305
+      "count(1)": 3715518
     }
   ],
   "free_gift_lines": [
     {
       "gift": null,
       "zero_price": false,
-      "count": 4764496
+      "count": 4764182
     },
     {
       "gift": true,
       "zero_price": true,
-      "count": 10655
+      "count": 10773
     },
     {
       "gift": false,
       "zero_price": false,
-      "count": 306452
+      "count": 314524
     }
   ],
   "top_customers_by_net_revenue": [
     {
       "customer_id": 100001,
-      "lines": 34745,
-      "units": 3804009,
+      "lines": 35637,
+      "units": 3917399,
       "median_qty": 110.0,
-      "share_of_net": "0.3573"
+      "share_of_net": "0.3541"
     },
     {
-      "customer_id": 197607,
-      "lines": 7651,
-      "units": 10533,
+      "customer_id": 91123,
+      "lines": 7929,
+      "units": 11101,
       "median_qty": 1.0,
       "share_of_net": "0.0010"
     },
     {
-      "customer_id": 21258,
-      "lines": 5432,
-      "units": 7567,
+      "customer_id": 278848,
+      "lines": 5406,
+      "units": 7697,
       "median_qty": 1.0,
       "share_of_net": "0.0007"
     },
     {
-      "customer_id": 194210,
-      "lines": 4174,
-      "units": 5727,
+      "customer_id": 31215,
+      "lines": 3658,
+      "units": 5101,
       "median_qty": 1.0,
       "share_of_net": "0.0005"
     },
     {
-      "customer_id": 25969,
-      "lines": 3595,
-      "units": 5006,
+      "customer_id": 273984,
+      "lines": 4217,
+      "units": 5884,
       "median_qty": 1.0,
-      "share_of_net": "0.0004"
+      "share_of_net": "0.0005"
     }
   ],
   "unit_price_matches_catalogue": [
     {
       "matches": true,
       "gift": null,
-      "count": 4764496
+      "count": 4764182
     },
     {
       "matches": true,
       "gift": false,
-      "count": 306452
+      "count": 314524
     },
     {
       "matches": false,
       "gift": true,
-      "count": 10655
+      "count": 10773
     }
   ],
   "cities": [
     {
       "city": "Accra",
-      "count": 1951169
+      "count": 1948919
     },
     {
       "city": "Kumasi",
-      "count": 856125
+      "count": 848323
     },
     {
       "city": "Tema",
-      "count": 502435
+      "count": 508004
     },
     {
       "city": "Takoradi",
-      "count": 346982
+      "count": 352317
     },
     {
       "city": "Tamale",
-      "count": 306398
+      "count": 295097
     },
     {
       "city": "Lagos",
-      "count": 254080
+      "count": 254935
     },
     {
       "city": "Cape Coast",
-      "count": 247853
-    },
-    {
-      "city": "Sunyani",
-      "count": 213144
+      "count": 246922
     },
     {
       "city": "Ho",
-      "count": 204685
+      "count": 234530
+    },
+    {
+      "city": "Sunyani",
+      "count": 201492
     },
     {
       "city": "Koforidua",
-      "count": 198732
+      "count": 198940
     }
   ],
   "status_mix": [
     {
       "status": "delivered",
-      "count": 4071106
+      "count": 4076485
     },
     {
       "status": "pending",
-      "count": 584039
+      "count": 585104
     },
     {
       "status": "cancelled",
-      "count": 269546
+      "count": 270591
     },
     {
       "status": "returned",
-      "count": 156912
+      "count": 157299
     }
   ],
   "promotions": [
     {
       "kind": "flash",
       "category": "Phones and Accessories",
-      "count": 15
+      "count": 13
     },
     {
       "kind": "flash",
       "category": "Fashion",
-      "count": 11
-    },
-    {
-      "kind": "flash",
-      "category": "Appliances",
-      "count": 27
+      "count": 18
     },
     {
       "kind": "flash",
       "category": "Groceries",
-      "count": 19
+      "count": 23
+    },
+    {
+      "kind": "flash",
+      "category": "Appliances",
+      "count": 18
     },
     {
       "kind": "day",
@@ -1661,48 +1666,48 @@
   "promo_window_discounted_share_by_channel": [
     {
       "promo_code": "FS2603A",
-      "web": 0.84,
+      "web": 0.854,
       "app": 0.0,
-      "whatsapp": 0.867,
-      "gap": 0.84
+      "whatsapp": 0.822,
+      "gap": 0.854
     },
     {
-      "promo_code": "FS2507C",
-      "web": 0.866,
-      "app": 0.842,
-      "whatsapp": 0.831,
+      "promo_code": "FS2506C",
+      "web": 0.863,
+      "app": 0.839,
+      "whatsapp": 0.838,
       "gap": 0.02400000000000002
     },
     {
-      "promo_code": "FS2607C",
+      "promo_code": "FS2504A",
+      "web": 0.866,
+      "app": 0.847,
+      "whatsapp": 0.843,
+      "gap": 0.019000000000000017
+    },
+    {
+      "promo_code": "FS2601A",
       "web": 0.859,
-      "app": 0.836,
-      "whatsapp": 0.874,
-      "gap": 0.02300000000000002
+      "app": 0.842,
+      "whatsapp": 0.861,
+      "gap": 0.017000000000000015
     },
     {
-      "promo_code": "FS2504C",
-      "web": 0.868,
-      "app": 0.848,
-      "whatsapp": 0.848,
-      "gap": 0.020000000000000018
-    },
-    {
-      "promo_code": "FS2603B",
-      "web": 0.857,
-      "app": 0.837,
-      "whatsapp": 0.842,
-      "gap": 0.020000000000000018
+      "promo_code": "FS2509B",
+      "web": 0.854,
+      "app": 0.838,
+      "whatsapp": 0.844,
+      "gap": 0.016000000000000014
     }
   ],
   "corrections_summary": [
     {
       "reason": "promo discount not recorded on app orders",
       "line_exists": true,
-      "rows": 1950,
-      "distinct_lines": 1948,
+      "rows": 1886,
+      "distinct_lines": 1884,
       "current_discount_sum": 0.0,
-      "corrected_sum": 582676.539999999
+      "corrected_sum": 347812.5099999992
     },
     {
       "reason": "customer complaint refund",
@@ -1710,22 +1715,22 @@
       "rows": 5,
       "distinct_lines": 5,
       "current_discount_sum": null,
-      "corrected_sum": 968.0
+      "corrected_sum": 1136.0
     }
   ],
   "corrections_exact_duplicate_rows": [
     {
-      "order_id": "KK-2982797",
-      "line_no": "3",
-      "correct_discount_ghs": "2294.75",
+      "order_id": "KK-2978815",
+      "line_no": "1",
+      "correct_discount_ghs": "115.00",
       "reason": "promo discount not recorded on app orders",
       "raised_on": "2026-09-18",
       "count": 2
     },
     {
-      "order_id": "KK-2987109",
+      "order_id": "KK-2978437",
       "line_no": "1",
-      "correct_discount_ghs": "77.75",
+      "correct_discount_ghs": "115.00",
       "reason": "promo discount not recorded on app orders",
       "raised_on": "2026-09-18",
       "count": 2
@@ -1734,7 +1739,7 @@
   "corrections_same_line_different_amount": [],
   "_meta": {
     "data_root": "/home/jovyan/data/history",
-    "seconds": 1326.9,
-    "spark_app_id": "local-1797028886138"
+    "seconds": 1500.0,
+    "spark_app_id": "local-1797249188176"
   }
 }

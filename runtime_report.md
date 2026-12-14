@@ -25,7 +25,7 @@ reproduces it, the result, and the evidence file**.
 |---|---|
 | What ran | `resources/analyst_promo_report.py`, unmodified |
 | Where | compose service `pandas` (profile `baseline`): 2 CPU, 2 GB, no swap inside the limit |
-| Data | the same cohort (`Suraiya-26`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (`bench/generate_scales.sh`) |
+| Data | the same cohort (`cohort_1`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (`bench/generate_scales.sh`) |
 | Probe | `bench/mem_probe.py`: kernel cgroup peak (`memory.peak`), sampled cgroup memory every 0.75 s, peak RSS of the child, OOM-kill flag |
 | Command | `bash bench/pandas_baseline.sh` |
 | Evidence | `evidence/baseline/pandas.jsonl`, `evidence/logs/pandas_baseline.log`, `evidence/baseline/report_*.csv` |

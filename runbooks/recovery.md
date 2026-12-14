@@ -167,6 +167,28 @@ column differences. Nothing is published.
 4. If it is not, the export system must re-send; until then the run keeps
    stopping loudly, which is the intended behaviour.
 
+A common cause is not a data change at all but a stray file: JupyterLab saves
+`Untitled.ipynb` (and a hidden `.ipynb_checkpoints/` folder) into whichever
+folder is open in its file browser. A notebook is not an export, so it is safe
+to delete, with its `.ipynb_checkpoints/` folder, then re-run:
+
+```
+docker exec kloudkart-spark-1 rm -rf "<folder>/Untitled.ipynb" "<folder>/.ipynb_checkpoints"
+```
+
+Keep scratch notebooks under `work/`, never under `data/`.
+
 ## Lessons from drills
 
-Updated after each post-mortem in `postmortems/`.
+No post-mortems have been written yet. Record each one in `postmortems/`
+(copy `TEMPLATE.md`), then add its lesson here.
+
+* **A notebook's Spark session and a `kk.cmd` job do not fit in the 6 GB
+  container together.** Exit 137 or a silent stop (no traceback, no run record)
+  means the kernel killed the job for memory. Shut notebook kernels down (not
+  just restart) before a job; `SparkUI could not bind on port 4040` in the job's
+  output means another session is still running.
+* **The cohort name is the generator's seed.** `cohort_1`, `Cohort-1` and
+  `Cohort_1` produce three different datasets. Copy the name exactly; after
+  changing it, empty the data and lake volumes, then run `generate`, `migrate`
+  and `rebuild` again.

@@ -114,11 +114,30 @@ kloudkart/        the pipeline package (pure DataFrame transforms + I/O orchestr
   runtime.py      run id, lock, phases, run log, staging/publish
   migrations.py   requirement changes applied to existing tables
   tables.py       Iceberg DDL (v1)
-jobs/             spark-submit entry points
+jobs/             spark-submit entry points (rebuild, reprocess_month, verify_month, migrate, ...)
 bench/            Pandas baseline, single-machine alternative, stage reports
 tests/            unit tests on synthetic rows
+  conftest.py                  shared local Spark session
+  test_transform.py            cleaning rules
+  test_contracts_and_dq.py     schema contracts and quality gate
+  test_marts.py                hourly/daily marts and promotion lift
+decisions/        architecture decision records (ADR-001 to ADR-006)
+runbooks/         recovery.md: what to do when a run fails
+postmortems/      blameless post-mortems (TEMPLATE.md; none written yet)
+docs/             querying.md: how to query the published tables
+conf/             log4j2.properties for the Spark driver
+resources/        provided starter kit: docker-compose.yml, generator, .env.example
 evidence/         run logs, stage metrics, profiles: the numbers quoted in the reports
+kk.cmd, kk.ps1    Windows launcher (see WINDOWS.md); Makefile is the Linux/macOS equivalent
 ```
+
+## Versions
+
+Nothing is installed on the host except Docker. Python 3.13, Spark 4.1.2, Scala 2.13
+and Java 21 all come from the pinned image `quay.io/jupyter/pyspark-notebook:2026-07-13`
+(see `resources/docker-compose.yml`); `pytest` is pinned to 8.4.2 in the Makefile.
+Settings that differ between machines (`COHORT`, `JUPYTER_TOKEN`, `KK_ENV`,
+`KK_DATA`, `KK_PROFILE`) are environment variables, never edited in code.
 
 ## Constraints honoured
 

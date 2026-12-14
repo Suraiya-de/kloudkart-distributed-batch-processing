@@ -1,6 +1,6 @@
 # Data findings: two years of Kloud Kart exports
 
-Cohort `Suraiya-26`, history 2024-10-01 to 2026-09-30, generated into
+Cohort `cohort_1`, history 2024-10-01 to 2026-09-30, generated into
 `/home/jovyan/data/history` (9,226 clickstream files, 25 order exports, the
 product catalogue, 74 promotions, Finance's list of 1,955 corrections).
 
