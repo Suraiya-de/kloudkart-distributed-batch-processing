@@ -3,264 +3,264 @@
   "bulk_median_qty_threshold": 10,
   "revenue_variants": {
     "reseller": {
-      "promos_with_baseline": 71,
-      "promos_lift_moves_5pp_or_more": 70,
+      "promos_with_baseline": 74,
+      "promos_lift_moves_5pp_or_more": 71,
       "promos_whose_lift_changes_sign": [],
-      "mean_abs_lift_change_pp": 464.07,
+      "mean_abs_lift_change_pp": 647.91,
       "largest_changes": [
         {
-          "promo_code": "FS2603C",
-          "correct_lift": 71.1791,
-          "variant_lift": 50.5787
+          "promo_code": "FS2601C",
+          "correct_lift": 121.6936,
+          "variant_lift": 157.2129
         },
         {
-          "promo_code": "FS2511A",
-          "correct_lift": 62.9946,
-          "variant_lift": 83.2432
+          "promo_code": "FS2601B",
+          "correct_lift": 73.3506,
+          "variant_lift": 108.8552
         },
         {
-          "promo_code": "FS2507A",
-          "correct_lift": 38.7832,
-          "variant_lift": 56.8757
+          "promo_code": "FS2510A",
+          "correct_lift": 149.0462,
+          "variant_lift": 181.5288
         },
         {
-          "promo_code": "FS2509C",
-          "correct_lift": 35.0141,
-          "variant_lift": 17.4662
+          "promo_code": "FS2601A",
+          "correct_lift": 26.6367,
+          "variant_lift": 5.2598
         },
         {
-          "promo_code": "FS2506B",
-          "correct_lift": 61.096,
-          "variant_lift": 45.7666
+          "promo_code": "FS2503A",
+          "correct_lift": 44.8528,
+          "variant_lift": 23.6276
         }
       ],
       "in_window_revenue_ghs": {
-        "correct": 320680744.18,
-        "variant": 492503621.92,
-        "change": 171822877.74
+        "correct": 290744140.62,
+        "variant": 447717219.07,
+        "change": 156973078.45
       }
     },
     "reexport": {
-      "promos_with_baseline": 71,
-      "promos_lift_moves_5pp_or_more": 8,
+      "promos_with_baseline": 74,
+      "promos_lift_moves_5pp_or_more": 9,
       "promos_whose_lift_changes_sign": [],
-      "mean_abs_lift_change_pp": 100.32,
+      "mean_abs_lift_change_pp": 71.01,
       "largest_changes": [
         {
           "promo_code": "FS2511C",
-          "correct_lift": 76.7402,
-          "variant_lift": 100.9281
+          "correct_lift": 33.952,
+          "variant_lift": 48.6406
+        },
+        {
+          "promo_code": "FS2510A",
+          "correct_lift": 149.0462,
+          "variant_lift": 134.5122
         },
         {
           "promo_code": "FS2511A",
-          "correct_lift": 62.9946,
-          "variant_lift": 85.7874
-        },
-        {
-          "promo_code": "FS2511B",
-          "correct_lift": 26.9401,
-          "variant_lift": 36.7791
-        },
-        {
-          "promo_code": "FS2510B",
-          "correct_lift": 25.1287,
-          "variant_lift": 17.9221
+          "correct_lift": 19.2557,
+          "variant_lift": 24.2933
         },
         {
           "promo_code": "FS2512C",
-          "correct_lift": 13.533,
-          "variant_lift": 10.9619
+          "correct_lift": 27.8715,
+          "variant_lift": 23.7899
+        },
+        {
+          "promo_code": "FS2510C",
+          "correct_lift": 14.5479,
+          "variant_lift": 10.6014
         }
       ],
       "in_window_revenue_ghs": {
-        "correct": 320680744.18,
-        "variant": 344547513.19,
-        "change": 23866769.01
+        "correct": 290744140.62,
+        "variant": 318757658.15,
+        "change": 28013517.53
       }
     },
     "clock_skew": {
-      "promos_with_baseline": 71,
-      "promos_lift_moves_5pp_or_more": 46,
+      "promos_with_baseline": 74,
+      "promos_lift_moves_5pp_or_more": 47,
       "promos_whose_lift_changes_sign": [],
-      "mean_abs_lift_change_pp": 281.56,
+      "mean_abs_lift_change_pp": 292.92,
       "largest_changes": [
         {
-          "promo_code": "FS2511C",
-          "correct_lift": 76.7402,
-          "variant_lift": 64.1057
+          "promo_code": "FS2510A",
+          "correct_lift": 149.0462,
+          "variant_lift": 112.4414
         },
         {
-          "promo_code": "FS2603C",
-          "correct_lift": 71.1791,
-          "variant_lift": 59.0161
+          "promo_code": "FS2601C",
+          "correct_lift": 121.6936,
+          "variant_lift": 97.8224
         },
         {
-          "promo_code": "FS2504B",
-          "correct_lift": 60.5757,
-          "variant_lift": 48.4612
+          "promo_code": "FS2601B",
+          "correct_lift": 73.3506,
+          "variant_lift": 53.277
         },
         {
-          "promo_code": "FS2504C",
-          "correct_lift": 34.6026,
-          "variant_lift": 24.3052
+          "promo_code": "FS2507C",
+          "correct_lift": 69.6578,
+          "variant_lift": 58.8586
         },
         {
-          "promo_code": "FS2511A",
-          "correct_lift": 62.9946,
-          "variant_lift": 52.7839
+          "promo_code": "FS2503A",
+          "correct_lift": 44.8528,
+          "variant_lift": 35.0948
         }
       ],
       "in_window_revenue_ghs": {
-        "correct": 320680744.18,
-        "variant": 287351558.6,
-        "change": -33329185.58
+        "correct": 290744140.62,
+        "variant": 256213626.98,
+        "change": -34530513.64
       }
     },
     "finance": {
-      "promos_with_baseline": 71,
+      "promos_with_baseline": 74,
       "promos_lift_moves_5pp_or_more": 1,
       "promos_whose_lift_changes_sign": [],
-      "mean_abs_lift_change_pp": 1.11,
+      "mean_abs_lift_change_pp": 3.32,
       "largest_changes": [
         {
           "promo_code": "FS2603A",
-          "correct_lift": 6.7092,
-          "variant_lift": 7.4967
+          "correct_lift": 20.5222,
+          "variant_lift": 22.9805
         },
         {
           "promo_code": "FS2609C",
-          "correct_lift": 33.5618,
-          "variant_lift": 33.5618
+          "correct_lift": 22.8084,
+          "variant_lift": 22.8084
         },
         {
           "promo_code": "FS2609B",
-          "correct_lift": 14.8748,
-          "variant_lift": 14.8748
+          "correct_lift": 9.1604,
+          "variant_lift": 9.1604
         },
         {
           "promo_code": "FS2609A",
-          "correct_lift": 8.7868,
-          "variant_lift": 8.7868
+          "correct_lift": 9.3097,
+          "variant_lift": 9.3097
         },
         {
           "promo_code": "FS2608C",
-          "correct_lift": 6.0549,
-          "variant_lift": 6.0549
+          "correct_lift": 23.8624,
+          "variant_lift": 23.8624
         }
       ],
       "in_window_revenue_ghs": {
-        "correct": 320680744.18,
-        "variant": 321116275.51,
-        "change": 435531.33
+        "correct": 290744140.62,
+        "variant": 290917446.29,
+        "change": 173305.67
       }
     },
     "returned": {
-      "promos_with_baseline": 71,
-      "promos_lift_moves_5pp_or_more": 57,
+      "promos_with_baseline": 74,
+      "promos_lift_moves_5pp_or_more": 60,
       "promos_whose_lift_changes_sign": [],
-      "mean_abs_lift_change_pp": 29.48,
+      "mean_abs_lift_change_pp": 36.16,
       "largest_changes": [
         {
-          "promo_code": "FS2511A",
-          "correct_lift": 62.9946,
-          "variant_lift": 64.7945
+          "promo_code": "FS2510A",
+          "correct_lift": 149.0462,
+          "variant_lift": 151.4566
         },
         {
-          "promo_code": "FS2604C",
-          "correct_lift": 34.3163,
-          "variant_lift": 33.087
+          "promo_code": "FS2601C",
+          "correct_lift": 121.6936,
+          "variant_lift": 119.6431
         },
         {
-          "promo_code": "FS2603C",
-          "correct_lift": 71.1791,
-          "variant_lift": 69.9786
+          "promo_code": "FS2602C",
+          "correct_lift": 32.2942,
+          "variant_lift": 30.6648
         },
         {
-          "promo_code": "FS2410B",
-          "correct_lift": 27.3154,
-          "variant_lift": 28.4002
+          "promo_code": "FS2608B",
+          "correct_lift": 133.0435,
+          "variant_lift": 134.4726
         },
         {
-          "promo_code": "FS2504C",
-          "correct_lift": 34.6026,
-          "variant_lift": 33.7497
+          "promo_code": "FS2601B",
+          "correct_lift": 73.3506,
+          "variant_lift": 74.7746
         }
       ],
       "in_window_revenue_ghs": {
-        "correct": 320680744.18,
-        "variant": 331707056.98,
-        "change": 11026312.8
+        "correct": 290744140.62,
+        "variant": 300452082.13,
+        "change": 9707941.51
       }
     },
     "analyst": {
-      "promos_with_baseline": 71,
-      "promos_lift_moves_5pp_or_more": 69,
+      "promos_with_baseline": 74,
+      "promos_lift_moves_5pp_or_more": 73,
       "promos_whose_lift_changes_sign": [],
-      "mean_abs_lift_change_pp": 519.63,
+      "mean_abs_lift_change_pp": 579.69,
       "largest_changes": [
         {
-          "promo_code": "FS2506B",
-          "correct_lift": 61.096,
-          "variant_lift": 36.5978
+          "promo_code": "FS2510A",
+          "correct_lift": 149.0462,
+          "variant_lift": 125.4799
         },
         {
-          "promo_code": "FS2511C",
-          "correct_lift": 76.7402,
-          "variant_lift": 98.7768
+          "promo_code": "FS2601A",
+          "correct_lift": 26.6367,
+          "variant_lift": 4.3173
         },
         {
-          "promo_code": "FS2508B",
-          "correct_lift": 44.2215,
-          "variant_lift": 23.5115
+          "promo_code": "FS2503A",
+          "correct_lift": 44.8528,
+          "variant_lift": 24.1943
         },
         {
-          "promo_code": "FS2603C",
-          "correct_lift": 71.1791,
-          "variant_lift": 52.5146
+          "promo_code": "FS2512C",
+          "correct_lift": 27.8715,
+          "variant_lift": 8.0449
         },
         {
-          "promo_code": "FS2509C",
-          "correct_lift": 35.0141,
-          "variant_lift": 17.7151
+          "promo_code": "FS2606A",
+          "correct_lift": 32.3787,
+          "variant_lift": 50.7339
         }
       ],
       "in_window_revenue_ghs": {
-        "correct": 320680744.18,
-        "variant": 495038940.88,
-        "change": 174358196.7
+        "correct": 290744140.62,
+        "variant": 450246052.34,
+        "change": 159501911.72
       }
     }
   },
   "events": {
-    "promos_with_views_but_zero_under_old_event_name": 44,
+    "promos_with_views_but_zero_under_old_event_name": 43,
     "of_promos": 74,
     "promos_with_resent_purchase_events": []
   },
   "analyst_ranking": {
     "top10_by_window_revenue": [
+      "FS2608B",
       "BLACKFRI25",
-      "FS2607A",
-      "FS2503A",
-      "BLACKFRI24",
-      "FS2502A",
-      "FS2508B",
-      "FS2506B",
-      "FS2504C",
-      "FS2411B",
-      "FS2508C"
+      "FS2511C",
+      "FS2601B",
+      "FS2510A",
+      "FS2601C",
+      "FS2507C",
+      "FS2606A",
+      "FS2605B",
+      "BLACKFRI24"
     ],
     "top10_by_retail_lift": [
-      "FS2511C",
-      "FS2603C",
-      "FS2511A",
-      "FS2506B",
-      "FS2504B",
+      "FS2510A",
+      "FS2608B",
+      "FS2601C",
+      "FS2601B",
+      "FS2507C",
       "FS2503A",
-      "FS2607A",
-      "FS2508B",
-      "FS2411B",
-      "FS2512A"
+      "FS2511C",
+      "FS2410C",
+      "FS2606A",
+      "FS2602C"
     ],
-    "overlap": 5
+    "overlap": 7
   }
 }

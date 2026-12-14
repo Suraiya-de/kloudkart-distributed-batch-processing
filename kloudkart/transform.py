@@ -319,7 +319,7 @@ def resolve_skew_boundary(orders: DataFrame, purchases: DataFrame) -> DataFrame:
     an hour ahead) or a just-after-midnight order from the first fixed day
     (recorded correctly). The order export alone cannot tell them apart; the
     order's own purchase events can: they precede the real order time by
-    5-60 seconds. Only these few orders (35 in the full history) are looked
+    5-60 seconds. Only these few orders (69 in the cohort_1 history) are looked
     up; everything else keeps the rule-based correction.
     """
     lo = dt.datetime.combine(C.GATEWAY_SKEW_UNTIL + dt.timedelta(days=1), dt.time())

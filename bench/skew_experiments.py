@@ -2,7 +2,7 @@
 
     make skew-experiments                 # ~5 min, reads lake.curated.events, writes nothing
 
-One product carries 12.7 % of all events (data_findings D-8: real popularity, not
+One product carries 13.5 % of all events (data_findings D-8: real popularity, not
 an error). Any shuffle keyed on product_id sends all of those rows to one task.
 The pipeline never shuffles on it (the catalogue join is a broadcast and every
 aggregation over it is partial), and this script shows why, on the last

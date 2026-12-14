@@ -134,6 +134,7 @@ switch ($Command) {
     "migrate" { Invoke-Submit "jobs/migrate.py" (Get-Extra 0) }
     "profile" { Invoke-Submit "jobs/profile_sources.py" (Get-Extra 0) }
     "impact" { Invoke-Submit "jobs/impact.py" (Get-Extra 0) }
+    "facts" { Invoke-Submit "jobs/facts_for_docs.py" (Get-Extra 0) }
     "status" { Invoke-Submit "jobs/status.py" (Get-Extra 0) }
     "reconcile" { Invoke-Submit "jobs/status.py" (@("--reconciliation") + (Get-Extra 0)) }
     "rollback" {

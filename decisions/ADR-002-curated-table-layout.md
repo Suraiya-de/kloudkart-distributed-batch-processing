@@ -18,8 +18,9 @@ Who reads the tables, and how:
 | Module 5B (live pipeline) | append recent days, read recent days | narrow, recent |
 
 Volume: 107.5 M curated events (~1.7 GB as zstd Parquet), 5.1 M order lines
-(~0.11 GB). Raw clickstream arrives as 9,226 files, 8,840 of them 34 KB
-micro-batches (F-15).
+(~0.11 GB). Raw clickstream arrives as 9,229 files, 8,843 of them 34 KB
+micro-batches (F-15); the layout experiments below ran on the earlier history
+(9,226 files, 8,840 micro-batches).
 
 ## Decision
 

@@ -25,7 +25,7 @@ SUBMIT := $(EXEC) spark-submit \
           --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" \
           --py-files /home/jovyan/work/dist/kloudkart.zip
 
-.PHONY: layout-experiments skew-experiments scale-test rollback profile impact test-deps verify-month up down ps logs history-ui generate-dev generate package rebuild month \
+.PHONY: layout-experiments skew-experiments scale-test rollback profile impact facts test-deps verify-month up down ps logs history-ui generate-dev generate package rebuild month \
         corrections maintain migrate status reconcile test baseline bench shell
 
 up:
@@ -93,6 +93,9 @@ scale-test: package   ## events phase at N x volume, rows replicated in flight (
 
 impact: package          ## what each data problem does to the promotion lifts
 	$(SUBMIT) /home/jovyan/work/jobs/impact.py $(ARGS)
+
+facts: package           ## the summary tables quoted in the reports
+	$(SUBMIT) /home/jovyan/work/jobs/facts_for_docs.py $(ARGS)
 
 reconcile: package
 	$(SUBMIT) /home/jovyan/work/jobs/status.py --reconciliation $(ARGS)

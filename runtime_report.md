@@ -7,10 +7,18 @@ The resources folder ships no measurement template, so every measurement uses
 the same fields: **what ran, on what data, under which limits, the command that
 reproduces it, the result, and the evidence file**.
 
+**Which data.** The published history is `cohort_1` (107,923,388 events in 9,229
+files, 5,310,290 order lines). Its full rebuild is measured in §2 and §5. Every
+other measurement in this report (§1, §3, §4, §6, §7, §8, and the stage-level
+detail in §2) was taken on the first generated history (107,972,662 events in
+9,226 files, 5,301,916 order lines): the same generator, within 0.1 % of the
+size and with the same defects, but a different cohort name, so not the same
+bytes. Those measurements have not been repeated on `cohort_1`.
+
 | § | Measurement | Verdict |
 |---|---|---|
 | 1 | Pandas script on the 2 GB laptop | fails at 3 % of the history; survives 2 % at 1.57 GiB |
-| 2 | The full rebuild in Spark, with stage evidence | 18 min 28 s (job), all rows reconciled |
+| 2 | The full rebuild in Spark, with stage evidence | 18 min 4 s (job, `cohort_1`), all rows reconciled |
 | 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | 330 -> 220 s on a 10 % sample; 29.4 -> 18.5 min full |
 | 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
 | 5 | The targets: 20 min full, 3 min one month | **both met at 1x** |
@@ -25,7 +33,7 @@ reproduces it, the result, and the evidence file**.
 |---|---|
 | What ran | `resources/analyst_promo_report.py`, unmodified |
 | Where | compose service `pandas` (profile `baseline`): 2 CPU, 2 GB, no swap inside the limit |
-| Data | the same cohort (`cohort_1`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (`bench/generate_scales.sh`) |
+| Data | the first generated history (earlier cohort name, same generator) at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (`bench/generate_scales.sh`) |
 | Probe | `bench/mem_probe.py`: kernel cgroup peak (`memory.peak`), sampled cgroup memory every 0.75 s, peak RSS of the child, OOM-kill flag |
 | Command | `bash bench/pandas_baseline.sh` |
 | Evidence | `evidence/baseline/pandas.jsonl`, `evidence/logs/pandas_baseline.log`, `evidence/baseline/report_*.csv` |
@@ -69,27 +77,27 @@ killed. Every fact below is visible in the probe's memory timeline:
 |---|---|
 | What ran | `make rebuild` (jobs/rebuild.py): every source read with its explicit schema, validated, de-duplicated, corrected, reconciled, marts built, published |
 | Where | `kloudkart-spark-1`: Spark 4.1.2 `local[4]`, 4 CPU / 6 GB, profile `tuned` (`kloudkart/spark.py`) |
-| Run | `rebuild-20261212T084220Z-e5ed28`, app `local-1797064932874`, 2026-12-12 |
-| Evidence | `evidence/runs/prod/rebuild-20261212T084220Z-e5ed28.json` (phases, facts), `evidence/stages/tuned-full-v2.{md,json}` (history-server REST API: every stage's tasks, shuffle, spill, task-time spread) |
+| Run | `rebuild-20261214T122726Z-731b6d`, app `local-1797251238426`, 2026-12-14, `cohort_1` |
+| Evidence | `evidence/runs/prod/rebuild-20261214T122726Z-731b6d.json` (phases, facts); `evidence/stages/tuned-full-v2.{md,json}` (history-server REST API: every stage's tasks, shuffle, spill, task-time spread; captured on the earlier history) |
 
 | phase | s | what dominates (stage evidence) |
 |---|---:|---|
-| events | 837 | 108 M rows decoded once by the key scan (stage 40: 262 s, 1.6 GB shuffle, 1.1 GB spill), then again for the write (stage 50: 257 s map side, 4.5 GB shuffle; stage 52: 217 s write, no spill) |
-| order_lines | 102 | 5.3 M lines, 2.1 GB spilled in memory, 139 MB to disk |
-| finance_corrections | 29 | MERGE of 1,948 corrections into staging |
-| reconcile_and_quality_gate | 51 | row accounting against Parquet footers + the error-severity quality checks (`kloudkart/dq.py`) |
-| marts | 78 | hourly mart (90 k rows) from events and lines; promotion figures from the hourly mart |
-| other (sources, reference, publish) | 9 | |
-| **total** | **1,108** | min free disk during the run 12.34 GB |
+| events | 801 | 108 M rows decoded once by the key scan (stage 40: 262 s, 1.6 GB shuffle, 1.1 GB spill), then again for the write (stage 50: 257 s map side, 4.5 GB shuffle; stage 52: 217 s write, no spill) |
+| order_lines | 97 | 5.3 M lines, 2.1 GB spilled in memory, 139 MB to disk |
+| finance_corrections | 25 | MERGE of 1,884 corrections into staging |
+| reconcile_and_quality_gate | 56 | row accounting against Parquet footers + the error-severity quality checks (`kloudkart/dq.py`) |
+| marts | 90 | hourly mart (90 k rows) from events and lines; promotion figures from the hourly mart |
+| other (sources, reference, publish) | 14 | |
+| **total** | **1,084** | min free disk during the run 985.93 GB (the earlier run had 12.34 GB; different host disk) |
 
 Why Spark finishes where Pandas cannot: no step holds the history in memory.
 The key scan's 12.8 GB of aggregation state was spilled in bounded pieces
 (1.1 GB reached disk); the largest single task used well under its share of
-the 6 GB. Every one of the 107,972,662 raw events is accounted for
-(107,542,733 curated + 429,929 duplicates + 0 unexplained;
+the 6 GB. Every one of the 107,923,388 raw events is accounted for
+(107,493,893 curated + 429,495 duplicates + 0 unexplained;
 `lake.audit.reconciliation`).
 
-Where the time goes, honestly: the events phase is 76 % of the run and is
+Where the time goes, honestly: the events phase is 74 % of the run and is
 bound by Parquet decode and hashing on 4 cores (the big stages keep all four
 cores busy: task time / (stage time x 4) = 1.00 for stage 40, ADR-004). The
 raw files are decoded twice (key scan, then write); merging both passes would
@@ -184,7 +192,7 @@ exports are 2–4x slower to query than any curated layout.
 
 | target | measured | runs | verdict |
 |---|---|---|---|
-| full rebuild < 20 min | **18 min 28 s** job time (18 min 41 s wall incl. container start) | `rebuild-20261212T084220Z-e5ed28` | met, 1 min 32 s to spare |
+| full rebuild < 20 min | **18 min 4 s** job time (`cohort_1`) | `rebuild-20261214T122726Z-731b6d` | met, 1 min 56 s to spare |
 | one month < 3 min, other months untouched | **152–169 s** (6 runs: 2025-11 x3, 2026-02, 2026-03 x2); 2 min 47 s wall for 2025-11 | `evidence/runs/prod/reprocess_month-*` | met |
 | month = full rebuild for that month | identical row-for-row for 2025-11, 2026-02, 2026-03; files of every other month unchanged | `make verify-month`, `evidence/verify/prod/` | met |
 

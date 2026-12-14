@@ -89,6 +89,7 @@ make reconcile                       # + row reconciliation of the last run
 make rollback TO=<run_id>            # every table back to what that run published
 make profile                         # data diagnosis queries -> evidence/findings
 make impact                          # what each data problem does to the promotion lifts
+make facts                           # seasons, weekdays, promotion statistics quoted in the reports
 make layout-experiments              # file-layout experiments -> evidence/layout
 make skew-experiments                # hot-key skew: shuffle join vs AQE vs broadcast -> evidence/skew
 make scale-test ARGS="--replicas 3 --scope 2025-11"   # N x volume without storing it -> evidence/scale

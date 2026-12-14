@@ -12,9 +12,9 @@ one list of facts that must override what the exports say:
 
 | What | Size (full history) | Evidence |
 |---|---|---|
-| Re-sent events: the platform re-sent 3 days of events into `ingest_date=2026-02-16/part-00001-resend.parquet` | 429,929 event ids twice, byte-identical payloads | profile `duplicate_event_ids`: n=2, variants=1 |
-| Re-exported order month: November 2025 exported on 2025-12-02 and again on 2026-01-05 | 220,313 order lines twice; 31,007 of them changed status (pending -> delivered/cancelled/returned); **no** quantity, price, discount or time differs | profile `order_line_copies`, `reexport_status_transitions` |
-| Finance's correction list | 1,955 rows: 1,948 apply, 2 exact duplicate rows, 5 refer to order lines that exist in no export ("customer complaint refund", ids KK-9xxxxxxx) | profile `corrections_summary`, `corrections_exact_duplicate_rows` |
+| Re-sent events: the platform re-sent 3 days of events into `ingest_date=2026-02-16/part-00001-resend.parquet` | 429,495 event ids twice, byte-identical payloads | profile `duplicate_event_ids`: n=2, variants=1 |
+| Re-exported order month: November 2025 exported on 2025-12-02 and again on 2026-01-05 | 220,811 order lines twice; 31,012 of them changed status (pending -> delivered/cancelled/returned); **no** quantity, price, discount or time differs | profile `order_line_copies`, `reexport_status_transitions` |
+| Finance's correction list | 1,891 rows: 1,884 apply, 2 exact duplicate rows, 5 refer to order lines that exist in no export ("customer complaint refund", ids KK-9xxxxxxx) | profile `corrections_summary`, `corrections_exact_duplicate_rows` |
 
 Nana must be able to show an auditor the figures before and after the
 corrections, and Finance later asked that every corrected line say why.
@@ -67,7 +67,7 @@ corrections, and Finance later asked that every corrected line say why.
 |---|---|---|
 | `dropDuplicates(["event_id"])` / window over full rows | Picks an arbitrary or sort-heavy copy; on the full history the window shuffled 10.7 GB and spilled 69 GB (runtime_report.md §3; evidence/stages/v1-window-dedupe-full-live-*.json) | 15+ min per rebuild, non-deterministic lineage |
 | Keep all copies, de-duplicate in queries | Every analyst query must remember; Black Friday 2025 doubled for anyone who forgets | Wrong numbers in exactly the promotion Nana asked about |
-| First export wins for orders | Keeps 31,007 lines as "pending" that are known to be delivered, cancelled or returned | Revenue of Nov 2025 over-stated by the 1,820 lines later cancelled |
+| First export wins for orders | Keeps 31,012 lines as "pending" that are known to be delivered, cancelled or returned | Revenue of Nov 2025 over-stated by the 1,751 lines later cancelled |
 | Apply corrections in a separate later job | A window in which `main` shows uncorrected numbers; a rebuild without the second job silently drops them | Two versions of the truth in circulation |
 | Write corrected values only, no tags | "Before" figures would need a replay of old code | Auditor question unanswerable from the table itself |
 | Apply orphans/duplicates "best effort" | Orphans have no line to attach to; a duplicate applied twice is harmless today but a conflicting pair would be a guess | Silent, unexplainable adjustments |

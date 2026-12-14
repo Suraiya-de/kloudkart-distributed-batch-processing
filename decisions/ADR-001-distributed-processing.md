@@ -8,8 +8,10 @@
 
 ## Context
 
-Two years of history: 107,972,662 raw events in 9,226 Parquet files (2.05 GB
-compressed) and 5,301,916 order lines. The targets: a full rebuild in under
+Two years of history: 107,923,388 raw events in 9,229 Parquet files (2.06 GB
+compressed) and 5,310,290 order lines (`cohort_1`; the Pandas, DuckDB and 3x
+measurements below ran on an earlier generated history of 107,972,662 events in
+9,226 files, within 0.1 % of this size). The targets: a full rebuild in under
 20 minutes and one month in under 3 minutes, on "the lab machine": one box,
 4 CPU and 6 GB for the job. Nana wants to know whether she must pay for a
 cluster, now or when volume triples.
@@ -30,7 +32,7 @@ for each separately.
 | A. The analyst's Pandas script (whole history in one process's memory) | laptop, 2 CPU / 2 GB | **fails at 3 % of the history**; survives 2 % (1.57 GiB peak); full history needs ~66 GiB | `evidence/baseline/pandas.jsonl` |
 | B. DuckDB 1.4.1, single-process columnar engine with spill, same algorithm as the pipeline | laptop, 2 CPU / 2 GB | OOM-killed in 8–9 s (1.0 and 1.5 GB limits); with the earlier window dedupe it filled its 8 GB spill cap at 86 s | `evidence/baseline/single_machine.md` |
 | B. same | Spark box, 4 CPU / 6 GB | **does not finish**: process grows to the 6 GB limit whatever its `memory_limit` (5 GB, 3 GB), then pages (58 M major faults, ~35 % memory pressure) without progress; stopped at 854 s and ~360 s | same |
-| C. Spark 4.1, `local[4]`, one machine | Spark box, 4 CPU / 6 GB | **full rebuild 1,108 s (18 min 28 s)**; month 152–169 s (6 runs) | `evidence/runs/prod/`, `evidence/stages/tuned-full-v2.md` |
+| C. Spark 4.1, `local[4]`, one machine | Spark box, 4 CPU / 6 GB | **full rebuild 1,084 s (18 min 4 s, `cohort_1`)**; month 152–169 s (6 runs, earlier history) | `evidence/runs/prod/`, `evidence/stages/tuned-full-v2.md` |
 
 Option B was given two chances and a fair configuration (keyed duplicate
 removal on narrow keys, `preserve_insertion_order=false`, a spill directory,
@@ -61,7 +63,7 @@ phase to the measured 1x runs):
 
 | at 3x, one machine | estimate | target | verdict |
 |---|---:|---:|---|
-| full rebuild | 42–55 min (1,108 s x 2.3–3.0) | 20 min | **missed** |
+| full rebuild | 42–54 min (1,084 s x 2.3–3.0) | 20 min | **missed** |
 | one month | 4.5–5.5 min (154 s: events 55 s x 2.2, order lines 44 s x 2.2, marts 28 s x 1.6, rest fixed) | 3 min | **missed** |
 
 These are estimates from measured scaling, not a measured 3x rebuild; the

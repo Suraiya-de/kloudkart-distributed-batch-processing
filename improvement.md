@@ -8,12 +8,12 @@ One number reads as settled, and several of them are not:
 * **Revenue still moving.** At least 12 of the 74 promotions have more than a quarter of
   their in-window revenue in orders that are still `pending` at export time.
   When those orders are delivered, cancelled or returned, the lift changes.
-  The re-export of November 2025 showed how much: 31,007 lines changed status
+  The re-export of November 2025 showed how much: 31,012 lines changed status
   between two exports of the same month (data_findings F-08).
 * **"Normal" is a guess.** A lift is "this window against the same clock window
-  on comparable ordinary days" (ADR-005). 5 promotions have fewer than
+  on comparable ordinary days" (ADR-005). 7 promotions have fewer than
   four such days (holiday seasons, back-to-back promotions), and
-  3 have none at all, so their lift is either fragile or undefined.
+  2 of them have only one, so their lift is fragile and its range undefined.
 * **Normal days disagree.** Even with ten comparable days, an ordinary Tuesday
   evening swings. A lift of 3x against a baseline that itself swings by half is
   not the same evidence as 3x against a steady one.
@@ -40,19 +40,21 @@ the events or order lines. Tested in `tests/test_marts.py`
 
 ## What it shows on the real history
 
-Migration M005 on the production tables (`make migrate`, 2026-12-12; result in
-`lake.audit.schema_migrations`):
+Migration M005 added the columns to the production tables (`make migrate`,
+2026-12-13; result in `lake.audit.schema_migrations`); the grades below were
+filled by the full rebuild of the same day's lake (`make rebuild`, run
+`rebuild-20261214T122726Z-731b6d`, the same grades as the first `cohort_1` rebuild):
 
 | grade | promotions | what it means for Nana |
 |---|---:|---|
-| firm | 54 | use the figure |
-| provisional | 12 | the lift is clearly positive, but 62–79 % of the window's revenue is still pending: e.g. FS2603C (Fashion) reads +7,118 % today, range +6,148 % to +8,444 %, and will move as orders settle. Black Friday 2024 is one of them (71 % pending). |
-| weak | 5 | FS2412A, FS2412B, FS2501A, FS2512A, FS2512B: the December peak and January lull leave only 1–3 comparable days. FS2512B's range is +615 % to +3,634 %: "large", but not a number to budget on. |
-| not_measurable | 3 | FS2501B, FS2501C, FS2601A: early-January promotions with no comparable ordinary day; any lift quoted for them is invented. |
+| firm | 55 | use the figure |
+| provisional | 12 | the lift is clearly positive, but 55–82 % of the window's revenue is still pending: e.g. FS2601C (Appliances) reads +12,169 % today, range +9,927 % to +15,703 %, and will move as orders settle. Black Friday 2024 is one of them (72 % pending). |
+| weak | 7 | FS2412A, FS2412B, FS2412C, FS2501A, FS2512A, FS2512B, FS2601A: the December peak and January lull leave only 1–3 comparable days. FS2512A's range is +286 % to +1,552 %: "large", but not a number to budget on. |
+| not_measurable | 0 | none in this history: every promotion has at least one comparable ordinary day (the grade exists for the exports still to come). |
 
-For the firm promotions the range is narrow (median high/low ratio 1.29), so
+For the firm promotions the range is narrow (median high/low ratio 1.28), so
 the headline figure can be used as it stands; the grade is what moves the
-other 20 out of the ranking Nana would otherwise read top to bottom.
+other 19 out of the ranking Nana would otherwise read top to bottom.
 
 ```sql
 SELECT promo_code, promo_name, retail_net_lift, retail_net_lift_low,
