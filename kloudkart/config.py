@@ -14,6 +14,8 @@ KK_ENV           "prod" (default) or any other label, e.g. "dev". Non-prod
                  development build can never overwrite what Adwoa queries.
 KK_EVIDENCE_DIR  where run logs and timing JSON are written (default
                  /home/jovyan/work/evidence)
+KK_LAKE_DIR      folder that holds the Iceberg warehouse; the writer lock and
+                 the disk guard live here (default /home/jovyan/lake)
 """
 
 from __future__ import annotations
@@ -24,6 +26,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CATALOG = "lake"
+
+# Where the warehouse lives; read from the environment here, nothing is created.
+LAKE_DIR = Path(os.environ.get("KK_LAKE_DIR", "/home/jovyan/lake"))
 
 # The history the platform team exported. Used to bound "plausible" timestamps
 # and to enumerate months for the single-month reprocess.
@@ -131,7 +136,7 @@ class Settings:
     def lock_file(self) -> Path:
         # One writer at a time: the file-system Iceberg catalog is not safe for
         # concurrent commits. Kept beside the warehouse, not in the raw data.
-        return Path("/home/jovyan/lake") / f"kk-pipeline-{self.env}.lock"
+        return LAKE_DIR / f"kk-pipeline-{self.env}.lock"
 
 
 def load_settings() -> Settings:

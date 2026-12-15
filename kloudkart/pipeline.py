@@ -62,7 +62,7 @@ def _files_in_arrival_window(files: list[contracts.SourceFile], scope: str | Non
 
 
 def _union(dfs: list[DataFrame]) -> DataFrame:
-    return reduce(lambda a, b: a.unionByName(b), dfs)
+    return reduce(lambda left, right: left.unionByName(right), dfs)
 
 
 # ================================================================ reference

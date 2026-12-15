@@ -180,8 +180,9 @@ Keep scratch notebooks under `work/`, never under `data/`.
 
 ## Lessons from drills
 
-No post-mortems have been written yet. Record each one in `postmortems/`
-(copy `TEMPLATE.md`), then add its lesson here.
+One post-mortem so far:
+[postmortems/2026-12-13-stray-notebook-oom-kills-wrong-cohort.md](../postmortems/2026-12-13-stray-notebook-oom-kills-wrong-cohort.md).
+Record each new one in `postmortems/` (copy `TEMPLATE.md`), then add its lesson here.
 
 * **A notebook's Spark session and a `kk.cmd` job do not fit in the 6 GB
   container together.** Exit 137 or a silent stop (no traceback, no run record)

@@ -192,9 +192,9 @@ def main() -> int:
               for r in rows if r["purchase_events_resent"] != r["purchase_events"]]
 
     # The analyst ranks promotions by revenue in the window; we rank by lift.
-    by_rev = sorted(rows, key=lambda r: -(r["analyst"] or 0))
+    by_rev = sorted(rows, key=lambda row: -(row["analyst"] or 0))
     by_lift = sorted([r for r in rows if r["retail_net_lift"] is not None],
-                     key=lambda r: -r["retail_net_lift"])
+                     key=lambda row: -row["retail_net_lift"])
     top_n = 10
     overlap = len({r["promo_code"] for r in by_rev[:top_n]}
                   & {r["promo_code"] for r in by_lift[:top_n]})

@@ -7,8 +7,9 @@ the same code, one event vocabulary, re-send de-duplication, latest export
 wins, gateway clock fix incl. the boundary hour, Finance corrections, same
 promotion-window and baseline definitions), same outputs: curated events and
 order lines written as zstd Parquet, plus the promotion table as CSV. The
-promotion figures are then compared with Spark's (bench/compare_promo.py),
-so the two implementations check each other.
+promotion figures are written so they can be compared with Spark's
+`marts.promo_performance`; that comparison was never run on the full history,
+because this engine does not finish it (runtime_report.md section 6).
 
     # inside the 2 GB / 2 CPU laptop container
     python bench/duckdb_pipeline.py --data /home/jovyan/data/history \

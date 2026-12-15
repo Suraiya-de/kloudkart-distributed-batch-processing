@@ -154,6 +154,10 @@ switch ($Command) {
         Invoke-Compose @("exec", "-T", "spark", "pip", "install", "-q",
                          "--target", "/home/jovyan/work/.pylibs", "pytest==8.4.2")
     }
+    "baseline-deps" {
+        Invoke-Compose @("exec", "-T", "spark", "pip", "install", "-q",
+                         "--target", "/home/jovyan/work/.pylibs", "duckdb==1.4.1")
+    }
     "test" {
         Invoke-Compose @("exec", "-T", "-w", "/home/jovyan/work", "spark", "bash", "-c",
             'PYTHONPATH=/home/jovyan/work/.pylibs:$SPARK_HOME/python:$(ls $SPARK_HOME/python/lib/py4j-*.zip) python -m pytest -q -p no:cacheprovider tests')

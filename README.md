@@ -97,6 +97,7 @@ bash bench/pandas_baseline.sh        # the analyst's script on the 2 GB laptop -
 bash bench/single_machine.sh spark 1 # DuckDB alternative -> evidence/baseline
 bash bench/tuning_ladder.sh          # tuning before/after rows -> evidence/tuning
 make test                            # unit tests (make test-deps once)
+make baseline-deps                   # DuckDB 1.4.1 for bench/single_machine.sh (once)
 ```
 
 Development copy: `make rebuild DATA=dev KK_ENV=dev` writes to `dev_*`
@@ -112,19 +113,26 @@ kloudkart/        the pipeline package (pure DataFrame transforms + I/O orchestr
   pipeline.py     one code path for full rebuild and single month
   dq.py           reconciliation, corrections classification, quality gate
   marts.py        hourly and daily activity, promotion performance
+  config.py       settings from environment variables, history dates, table names
+  spark.py        Spark session and the tuning profiles
+  cli.py          shared argument handling (checked month, profile, overrides)
   runtime.py      run id, lock, phases, run log, staging/publish
   migrations.py   requirement changes applied to existing tables
   tables.py       Iceberg DDL (v1)
-jobs/             spark-submit entry points (rebuild, reprocess_month, verify_month, migrate, ...)
-bench/            Pandas baseline, single-machine alternative, stage reports
+jobs/             spark-submit entry points: rebuild, reprocess_month, verify_month, migrate,
+                  maintenance, rollback, status, profile_sources, impact, facts_for_docs
+bench/            Pandas baseline (pandas_baseline.sh), DuckDB alternative (duckdb_pipeline.py,
+                  single_machine.sh), tuning_ladder.sh, scale_test.py, layout_experiments.py,
+                  skew_experiments.py, stage_report.py, mem_probe.py, generate_scales.sh
 tests/            unit tests on synthetic rows
   conftest.py                  shared local Spark session
   test_transform.py            cleaning rules
   test_contracts_and_dq.py     schema contracts and quality gate
   test_marts.py                hourly/daily marts and promotion lift
+  test_cli.py                  month argument checks
 decisions/        architecture decision records (ADR-001 to ADR-006)
 runbooks/         recovery.md: what to do when a run fails
-postmortems/      blameless post-mortems (TEMPLATE.md; none written yet)
+postmortems/      blameless post-mortems (TEMPLATE.md and the first one, 13-14 Dec 2026)
 docs/             querying.md: how to query the published tables
 conf/             log4j2.properties for the Spark driver
 resources/        provided starter kit: docker-compose.yml, generator, .env.example
@@ -138,7 +146,11 @@ Nothing is installed on the host except Docker. Python 3.13, Spark 4.1.2, Scala 
 and Java 21 all come from the pinned image `quay.io/jupyter/pyspark-notebook:2026-07-13`
 (see `resources/docker-compose.yml`); `pytest` is pinned to 8.4.2 in the Makefile.
 Settings that differ between machines (`COHORT`, `JUPYTER_TOKEN`, `KK_ENV`,
-`KK_DATA`, `KK_PROFILE`) are environment variables, never edited in code.
+`KK_DATA`, `KK_PROFILE`, `KK_LAKE_DIR`, `KK_DATA_ROOT`, `KK_EVIDENCE_DIR`, the disk
+thresholds `KK_MIN_FREE_*`) are environment variables, never edited in code.
+
+Spelling: British in prose and comments (catalogue, organised); Spark and
+Iceberg's own names (`catalog`, `spark.catalog`) are kept as they are.
 
 ## Constraints honoured
 

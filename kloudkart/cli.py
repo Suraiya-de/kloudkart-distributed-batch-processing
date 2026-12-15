@@ -22,8 +22,13 @@ def parser(description: str) -> argparse.ArgumentParser:
 
 
 def month_arg(value: str) -> str:
+    """A month inside the exported history, as YYYY-MM (anything else is a typo)."""
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
         raise argparse.ArgumentTypeError(f"expected YYYY-MM, got {value!r}")
+    first, last = C.HISTORY_START.strftime("%Y-%m"), C.HISTORY_END.strftime("%Y-%m")
+    if not first <= value <= last:
+        raise argparse.ArgumentTypeError(
+            f"{value} is outside the exported history ({first} to {last})")
     return value
 
 

@@ -125,7 +125,7 @@ def main() -> int:
     lines += ["", f"Slowest {ns.top} stages:", "",
               "| stage | phase | what | tasks | s | input MB | shuffle w MB | shuffle r MB | spill disk MB | task p50 / max ms | skew | cores busy |",
               "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|"]
-    for r in sorted(rows, key=lambda r: -(r["seconds"] or 0))[:ns.top]:
+    for r in sorted(rows, key=lambda row: -(row["seconds"] or 0))[:ns.top]:
         sk = f"{r['skew_max_over_median']:.1f}" if r["skew_max_over_median"] else "-"
         busy = f"{r['cores_busy']:.2f}" if r["cores_busy"] else "-"
         lines.append(f"| {r['stage']} | {r['phase']} | {r['name']} | {r['tasks']} | "

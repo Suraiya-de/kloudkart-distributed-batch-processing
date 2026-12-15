@@ -25,7 +25,7 @@ SUBMIT := $(EXEC) spark-submit \
           --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" \
           --py-files /home/jovyan/work/dist/kloudkart.zip
 
-.PHONY: layout-experiments skew-experiments scale-test rollback profile impact facts test-deps verify-month up down ps logs history-ui generate-dev generate package rebuild month \
+.PHONY: layout-experiments skew-experiments scale-test rollback profile impact facts test-deps baseline-deps verify-month up down ps logs history-ui generate-dev generate package rebuild month \
         corrections maintain migrate status reconcile test baseline bench shell
 
 up:
@@ -103,6 +103,9 @@ reconcile: package
 # pytest is not in the image: installed once into ./.pylibs (gitignored).
 test-deps:
 	$(COMPOSE) exec -T spark pip install -q --target /home/jovyan/work/.pylibs pytest==8.4.2
+
+baseline-deps:   ## DuckDB for bench/single_machine.sh (git-ignored .pylibs)
+	$(COMPOSE) exec -T spark pip install -q --target /home/jovyan/work/.pylibs duckdb==1.4.1
 
 test:
 	$(COMPOSE) exec -T -w /home/jovyan/work spark bash -c \

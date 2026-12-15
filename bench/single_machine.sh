@@ -9,7 +9,8 @@
 #
 # Never run while a Spark job is running: they would share the host's memory.
 # Results: evidence/baseline/single_machine.jsonl; outputs under scratch/duckdb_<box>_<n>x
-# (deleted after the comparison; see bench/compare_promo.py).
+# (deleted afterwards).
+# Needs duckdb in .pylibs once: make baseline-deps (pinned to 1.4.1).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 BOX=${1:-laptop}; REPLICAS=${2:-1}

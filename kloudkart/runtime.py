@@ -39,7 +39,7 @@ from typing import Iterator
 from pyspark.sql import SparkSession
 from pyspark.sql import types as T
 
-from .config import STAGING_BRANCH, Settings
+from .config import LAKE_DIR, STAGING_BRANCH, Settings
 
 
 class PipelineLocked(RuntimeError):
@@ -58,7 +58,7 @@ class DiskSpaceGuard(RuntimeError):
 # laptop). A run needs ~5 GB of temporary shuffle space at full volume.
 MIN_FREE_TO_START_GB = float(os.environ.get("KK_MIN_FREE_TO_START_GB", "12"))
 MIN_FREE_WHILE_RUNNING_GB = float(os.environ.get("KK_MIN_FREE_WHILE_RUNNING_GB", "5"))
-GUARDED_PATHS = ("/home/jovyan/lake", "/tmp")
+GUARDED_PATHS = (str(LAKE_DIR), "/tmp")
 
 
 def free_gb() -> float:
