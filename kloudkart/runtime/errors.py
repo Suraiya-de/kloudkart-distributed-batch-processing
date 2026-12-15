@@ -1,6 +1,4 @@
 # The three exception types a run can raise: lock held, data-quality gate failed, disk too full.
-
-
 class PipelineLocked(RuntimeError):  # another run already holds the single-writer lock
     pass  # no extra behaviour: the type itself is the signal
 

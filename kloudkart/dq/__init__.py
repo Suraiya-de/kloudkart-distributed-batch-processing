@@ -9,4 +9,4 @@ from .results_schema import _DQ_SCHEMA  # schema of the results table
 from .run_checks import run_checks  # the quality gate
 from .scope import _in_month  # month predicate
 
-__all__ = ["DataQualityFailure"]  # the only name star-imports expose, as before
+__all__ = ["DataQualityFailure"]  # the only name star-imports expose

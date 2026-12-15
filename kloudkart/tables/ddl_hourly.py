@@ -1,13 +1,14 @@
 # Iceberg DDL pieces for the hourly_activity mart.
-# Each function returns exact CREATE TABLE text, byte-for-byte what the old tables.py built.
+# Each function returns the exact CREATE TABLE text.
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
 from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
 
+
 def hourly_activity_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for hourly_activity
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
-        "\n"  # starts the statement with a newline, like the original triple-quoted string
+    return (  # one SQL string made of the pieces below
+        "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('hourly_activity')} (\n"  # opens CREATE TABLE for hourly_activity
         "          hour_start        TIMESTAMP NOT NULL,\n"  # column hour_start (TIMESTAMP, required)
         "          category          STRING    NOT NULL COMMENT 'A catalogue category, or ALL (whole "  # SQL line continues below
@@ -42,5 +43,5 @@ def hourly_activity_sql(s: Settings) -> str:  # builds the CREATE TABLE statemen
         f"        TBLPROPERTIES ({_props()})\n"  # opens the table properties list
         "        COMMENT 'Storefront and order activity per hour and category. Source of promotion windows "  # SQL line continues below
         "and baselines.'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces

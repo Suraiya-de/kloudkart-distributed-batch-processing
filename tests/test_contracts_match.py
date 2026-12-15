@@ -19,6 +19,8 @@ def test_platform_and_legacy_files_match_their_contracts():  # the unchanged pla
      "column 'unit_price_ghs' is double"),  # the type change is reported
     (lambda s: s.append(pa.field("currency", pa.string())), "unexpected column 'currency'"),  # adds an unknown column
 ])  # end of the parameter list
+
+
 def test_changed_export_stops_loudly(tmp_path, mutate, expect):  # every drift raises a contract violation
     schema = mutate(schemas.ORDERS_PLATFORM.arrow)  # the platform schema after the drift
     d = tmp_path / "orders" / "export_date=2026-10-02"  # a correctly named arrival folder

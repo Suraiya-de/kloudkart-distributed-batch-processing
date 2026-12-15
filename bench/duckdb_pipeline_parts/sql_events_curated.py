@@ -1,6 +1,7 @@
 # SQL text that writes the curated events (duplicates removed, plausible timestamps only) as Parquet.
 from kloudkart import config as C  # project constants (earliest plausible timestamp)
 
+
 def curated(ns) -> str:  # COPY of the curated events
     return (  # the SQL is the concatenation of the lines below
         "\n        COPY (\n"  # writes the curated events as Parquet

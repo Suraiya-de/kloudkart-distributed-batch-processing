@@ -1,6 +1,4 @@
 # SQL text for the hourly activity tables that feed the promotion report.
-
-
 def hourly(ns) -> str:  # bulk buyers, hourly events and hourly orders
     return (  # the SQL is the concatenation of the lines below
         "\n        CREATE TABLE bulk AS SELECT customer_id FROM"  # creates the bulk buyers: median quantity of 10 or more

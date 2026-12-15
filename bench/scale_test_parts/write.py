@@ -13,7 +13,7 @@ def write_events(spark, ns, valid, dups):  # returns (rows written, write second
     plist = ", ".join(f"'{k}'='{v}'" for k, v in props.items())  # the properties as SQL 'k'='v' pairs
     spark.sql("CREATE NAMESPACE IF NOT EXISTS lake.bench")  # namespace for benchmark tables
     spark.sql(f"DROP TABLE IF EXISTS {TABLE} PURGE")  # remove leftovers of an earlier run
-    # CREATE TABLE statement built from three single-line pieces (same text as the original three-line string).
+    # CREATE TABLE statement built from three single-line pieces.
     spark.sql(f"CREATE TABLE {TABLE} USING iceberg PARTITIONED BY (months(event_ts))\n"  # table name, format and partitioning
               f"                  TBLPROPERTIES ({plist})\n"  # production table properties
               "                  AS SELECT * FROM lake.curated.events WHERE false")  # empty table with the events schema

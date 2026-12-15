@@ -2,7 +2,7 @@
 # Turns a finished Spark application into evidence: per-phase and per-stage time, input, shuffle, spill and task skew
 # from the history server's REST API.  Usage: python3 bench/stage_report.py <app-id|latest> [--label tuned-full]
 # Writes evidence/stages/<label>.json and .md; skew is max / median task time in a stage. Helpers: bench/stage_report_parts/.
-from __future__ import annotations  # keeps annotation handling the same as before the split
+from __future__ import annotations  # lets annotations be evaluated lazily
 
 import sys  # exit code and import path
 from pathlib import Path  # used to locate the repository root

@@ -7,7 +7,7 @@ from .shape import table_shape  # file count and size
 
 
 def create_table(spark, s, t, part, order, codec, mb) -> None:  # creates an empty variant table with the layout's properties
-    # CREATE TABLE statement as single-line pieces (same text as the original multi-line f-string).
+    # CREATE TABLE statement as single-line pieces.
     spark.sql(f"CREATE TABLE {t} USING iceberg {part}\n"  # table name, format and partition clause
               "                TBLPROPERTIES ('format-version'='2',\n"  # start of the property list
               f"                  'write.parquet.compression-codec'='{codec}',\n"  # compression codec

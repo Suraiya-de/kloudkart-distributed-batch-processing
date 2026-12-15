@@ -1,6 +1,7 @@
 # SQL text for the second half of the order-lines step: clock fix, de-duplication, corrections and the Parquet write.
 from kloudkart import config as C  # project constants (gateway clock-skew settings)
 
+
 def orders_final(ns, lo) -> str:  # curated order lines and their Parquet export
     return (  # the SQL is the concatenation of the lines below
         "        CREATE TABLE order_lines AS\n"  # creates the curated order lines

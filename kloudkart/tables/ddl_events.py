@@ -1,15 +1,16 @@
 # Iceberg DDL pieces for the second half of the events DDL and the joined events_sql.
-# Each function returns exact CREATE TABLE text, byte-for-byte what the old tables.py built.
+# Each function returns the exact CREATE TABLE text.
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
 from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
 from .ddl_events_head import events_part1  # part 1 lives in its own small module
 
+
 # events: hash-clustered by partition, no sort within files (measured
 # in ADR-002: the sort cost 43 % of write time and bought no pruning).
 def events_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE statement for events
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
+    return (  # one SQL string made of the pieces below
         "          order_id          STRING             COMMENT 'Set on purchase events only; joins to "  # SQL line continues below
         "order_lines.order_id',\n"  # column order_id (STRING)
         "          app_version       STRING             COMMENT 'New platform only',\n"  # column app_version (STRING)
@@ -31,8 +32,9 @@ def events_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE stateme
         "        )\n"  # closes the properties list
         "        COMMENT 'Every storefront event, both platforms, de-duplicated, one vocabulary. Grain: "  # SQL line continues below
         "one row per event.'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces
+
 
 def events_sql(s: Settings) -> str:  # the whole CREATE TABLE statement for events
     return events_part1(s) + events_part2(s)  # the parts joined in order

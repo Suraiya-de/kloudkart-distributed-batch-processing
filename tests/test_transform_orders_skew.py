@@ -16,6 +16,8 @@ from kloudkart import transform as X  # the cleaning functions under test
     (dt.datetime(2026, 4, 30, 23, 59), "app", -3600),   # last affected day
     (dt.datetime(2026, 5, 1, 2, 0), "app", 0),          # after the fix
 ])  # end of the parameter list
+
+
 def test_gateway_clock_skew_window(spark, tmp_path, recorded, channel, expected_shift):  # shift applies only inside the window
     files = _write(tmp_path, "orders/export_date=2026-06-02", schemas.ORDERS_LEGACY,  # writes one legacy order file
                    [_order(order_ts=recorded, channel=channel)])  # with the recorded time and channel under test

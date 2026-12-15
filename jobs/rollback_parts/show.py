@@ -1,6 +1,4 @@
 # Prints the rollback plan (current main vs target snapshot per table) and refuses expired snapshots.
-
-
 def print_plan(spark, s, plan: dict[str, int]) -> None:  # shows the table and stops if a target snapshot is gone
     print(f"{'table':22s} {'current main':>20s} -> {'target':>20s}")  # column headings
     for n, sid in plan.items():  # one line per table in the plan

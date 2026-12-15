@@ -1,13 +1,13 @@
 # Iceberg DDL pieces for the first half of the order_lines DDL.
-# Each function returns exact CREATE TABLE text, byte-for-byte what the old tables.py built.
+# Each function returns the exact CREATE TABLE text.
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
-from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
+
 
 def order_lines_part1(s: Settings) -> str:  # part 1 of 2 of the CREATE TABLE statement for order_lines
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
-        "\n"  # starts the statement with a newline, like the original triple-quoted string
+    return (  # one SQL string made of the pieces below
+        "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('order_lines')} (\n"  # opens CREATE TABLE for order_lines
         "          order_id              STRING        NOT NULL,\n"  # column order_id (STRING, required)
         "          line_no               INT           NOT NULL,\n"  # column line_no (INT, required)

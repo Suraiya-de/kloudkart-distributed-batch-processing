@@ -1,13 +1,14 @@
 # Iceberg DDL pieces for the products and promotions reference tables.
-# Each function returns exact CREATE TABLE text, byte-for-byte what the old tables.py built.
+# Each function returns the exact CREATE TABLE text.
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
 from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
 
+
 def products_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for products
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
-        "\n"  # starts the statement with a newline, like the original triple-quoted string
+    return (  # one SQL string made of the pieces below
+        "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('products')} (\n"  # opens CREATE TABLE for products
         "          product_id     INT NOT NULL,\n"  # column product_id (INT, required)
         "          product_name   STRING,\n"  # column product_name (STRING)
@@ -20,12 +21,13 @@ def products_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for p
         "        ) USING iceberg\n"  # closes the column list and stores the table as Iceberg
         f"        TBLPROPERTIES ({_props()})\n"  # opens the table properties list
         "        COMMENT 'Product catalogue as exported (1,200 products).'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces
 
+
 def promotions_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for promotions
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
-        "\n"  # starts the statement with a newline, like the original triple-quoted string
+    return (  # one SQL string made of the pieces below
+        "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('promotions')} (\n"  # opens CREATE TABLE for promotions
         "          promo_code      STRING    NOT NULL,\n"  # column promo_code (STRING, required)
         "          promo_name      STRING,\n"  # column promo_name (STRING)
@@ -41,5 +43,5 @@ def promotions_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for
         "        ) USING iceberg\n"  # closes the column list and stores the table as Iceberg
         f"        TBLPROPERTIES ({_props()})\n"  # opens the table properties list
         "        COMMENT 'Marketing promotion calendar.'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces

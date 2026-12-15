@@ -13,6 +13,6 @@ def relative_source(path: Column) -> Column:  # Spark-side relative path of the 
 
 
 def relative_path(path: str) -> str:  # Python twin of relative_source, for the driver-side file list
-    import re  # regular expressions, imported lazily as in the original
+    import re  # regular expressions, imported lazily
     m = re.search(r"((?:clickstream|orders)/[^/]+(?:/month=\d{2})?/[^/]+)$", path)  # same pattern as the Spark version
     return m.group(1) if m else path  # the relative part, or the path unchanged when it does not match

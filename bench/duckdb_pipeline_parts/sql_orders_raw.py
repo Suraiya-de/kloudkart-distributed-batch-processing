@@ -1,6 +1,4 @@
 # SQL text for the first half of the order-lines step: raw lines, last purchase per order, Finance corrections.
-
-
 def orders_raw(ns, s, rid, reps, oleg, oplat, lo) -> str:  # raw order lines and their helper tables
     return (  # the SQL is the concatenation of the lines below
         "\n        CREATE TABLE ol_raw AS\n"  # creates the raw order lines from both export formats

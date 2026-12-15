@@ -3,7 +3,7 @@
 # Used for the Pandas baseline and the single-machine alternative:
 #   python mem_probe.py --label pandas-0.05 --out results.jsonl -- python script.py ...
 # Appends one JSON line per run; exit code 137 means killed for memory. Helpers live in bench/mem_probe_parts/.
-from __future__ import annotations  # keeps annotation handling the same as before the split
+from __future__ import annotations  # lets annotations be evaluated lazily
 
 import sys  # exit codes and the import path
 

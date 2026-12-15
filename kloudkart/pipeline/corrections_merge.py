@@ -12,7 +12,7 @@ def merge_corrections(spark: SparkSession, ctx: RunContext, lines_t: str, to_app
     cols = ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"]  # the columns the MERGE needs
     (spark.createDataFrame(to_apply.select(*cols).collect(), to_apply.select(*cols).schema)  # collect the small list
      .createOrReplaceTempView("kk_corrections_to_apply"))  # expose it as a temp view
-    # The MERGE statement, written as joined one-line pieces that equal the original multi-line string exactly:
+    # The MERGE statement, written as joined one-line pieces:
     # for each matching (order_id, line_no) it replaces the discount, recomputes net revenue and records why,
     # when and in which run the line was corrected.
     spark.sql(  # run the MERGE on the staging branch of order_lines

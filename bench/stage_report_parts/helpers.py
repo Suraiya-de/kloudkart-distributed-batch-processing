@@ -27,7 +27,7 @@ def stage_seconds(st):  # wall time of a stage from its submission and completio
     sub, comp = st.get("submissionTime"), st.get("completionTime")  # ISO-like timestamps, may be absent
     dur = None  # stays None when either stamp is missing
     if sub and comp:  # only compute when both exist
-        from datetime import datetime  # imported here as in the original script
+        from datetime import datetime  # imported here
         f = "%Y-%m-%dT%H:%M:%S.%fGMT"  # the history server's timestamp format
         dur = (datetime.strptime(comp, f) - datetime.strptime(sub, f)).total_seconds()  # elapsed seconds
     return dur  # seconds or None

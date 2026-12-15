@@ -21,5 +21,5 @@ class TableNamesMixin:  # adds table() to Settings; relies on the namespace prop
             "reconciliation": self.audit_ns,  # row accounting per source and month
             "runs": self.audit_ns,  # one row per pipeline run
             "dq_results": self.audit_ns,  # data-quality check results
-        }[name]  # unknown names raise KeyError, as before
+        }[name]  # unknown names raise KeyError
         return f"{ns}.{name}"  # namespace plus table name

@@ -1,13 +1,13 @@
 # Iceberg DDL pieces for the audit.dq_results and audit.runs tables.
-# Each function returns exact CREATE TABLE text, byte-for-byte what the old tables.py built.
+# Each function returns the exact CREATE TABLE text.
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
-from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
+
 
 def dq_results_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for dq_results
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
-        "\n"  # starts the statement with a newline, like the original triple-quoted string
+    return (  # one SQL string made of the pieces below
+        "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('dq_results')} (\n"  # opens CREATE TABLE for dq_results
         "          ingest_run_id STRING NOT NULL, check_name STRING NOT NULL, severity STRING NOT "  # SQL line continues below
         "NULL,\n"  # columns ingest_run_id, check_name, severity
@@ -18,12 +18,13 @@ def dq_results_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for
         "'2')\n"  # closes the column list and stores the table as Iceberg and sets table properties
         "        COMMENT 'Data-quality gate results. A failed error-severity check blocks "  # SQL line continues below
         "publication.'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces
 
+
 def runs_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for runs
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
-        "\n"  # starts the statement with a newline, like the original triple-quoted string
+    return (  # one SQL string made of the pieces below
+        "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('runs')} (\n"  # opens CREATE TABLE for runs
         "          ingest_run_id STRING NOT NULL, job STRING NOT NULL, args STRING, profile "  # SQL line continues below
         "STRING,\n"  # columns ingest_run_id, job, args, profile
@@ -35,5 +36,5 @@ def runs_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for runs
         "'2')\n"  # closes the column list and stores the table as Iceberg and sets table properties
         "        COMMENT 'One row per run start and one per run end (status running | succeeded | "  # SQL line continues below
         "failed).'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces

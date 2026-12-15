@@ -1,7 +1,7 @@
 # Builds the complete hour x category grid so that quiet hours show up as zeros instead of gaps.
 import datetime as dt  # date arithmetic for the grid bounds
 
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import DataFrame  # DataFrame for type hints
 
 from .. import config as C  # project configuration (history start and end)
 from .. import transform as X  # cleaning rules package, used here for month_bounds

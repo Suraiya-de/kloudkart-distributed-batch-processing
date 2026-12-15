@@ -1,13 +1,14 @@
 # Iceberg DDL pieces for the second half of the order_lines DDL and the joined order_lines_sql.
-# Each function returns exact CREATE TABLE text, byte-for-byte what the old tables.py built.
+# Each function returns the exact CREATE TABLE text.
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
 from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
 from .ddl_order_lines_head import order_lines_part1  # part 1 lives in its own small module
 
+
 def order_lines_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE statement for order_lines
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
+    return (  # one SQL string made of the pieces below
         "          promo_code            STRING                 COMMENT 'FREEGIFT marks a zero-priced gift "  # SQL line continues below
         "line',\n"  # column promo_code (STRING)
         "          channel               STRING        NOT NULL COMMENT 'web | app | whatsapp',\n"  # column channel (STRING, required)
@@ -32,8 +33,9 @@ def order_lines_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE st
         "        )\n"  # closes the properties list
         "        COMMENT 'Every order line, de-duplicated across re-exports, Finance corrections applied. "  # SQL line continues below
         "Grain: (order_id, line_no).'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces
+
 
 def order_lines_sql(s: Settings) -> str:  # the whole CREATE TABLE statement for order_lines
     return order_lines_part1(s) + order_lines_part2(s)  # the parts joined in order

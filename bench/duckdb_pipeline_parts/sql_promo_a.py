@@ -1,6 +1,7 @@
 # SQL text for the first half of the promotion report: excluded days, the season macro and the comparison windows.
 from kloudkart import config as C  # project constants (dark days and history bounds)
 
+
 def promo_a() -> str:  # excluded days, season macro and windows
     dark = ", ".join(f"DATE '{d}'" for d in C.DARK_DAYS)  # SQL list of the dark days
     return (  # the SQL is the concatenation of the lines below

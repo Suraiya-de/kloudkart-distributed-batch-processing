@@ -1,6 +1,4 @@
 # Applies the rollback: moves each table's main branch to the planned snapshot (no data rewritten or deleted).
-
-
 def apply_plan(spark, s, ctx, plan: dict[str, int]) -> None:  # restores every table in the plan and records it as published
     for n, sid in plan.items():  # one procedure call per table
         spark.sql(f"CALL lake.system.set_current_snapshot(table => '{s.table(n)}', "  # Iceberg moves main to the snapshot

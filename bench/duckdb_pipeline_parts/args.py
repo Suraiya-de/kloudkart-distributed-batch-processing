@@ -6,7 +6,7 @@ from pathlib import Path  # type of the folder options
 
 
 def parse_args():  # reads and returns the command-line options
-    ap = argparse.ArgumentParser()  # parser without a description, as before
+    ap = argparse.ArgumentParser()  # parser without a description
     ap.add_argument("--data", required=True, type=Path)  # folder holding the generated history
     ap.add_argument("--out", required=True, type=Path)  # output folder (emptied first)
     ap.add_argument("--memory-limit", default="1500MB")  # DuckDB's memory cap

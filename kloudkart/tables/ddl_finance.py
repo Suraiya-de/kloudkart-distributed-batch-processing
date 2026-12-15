@@ -1,13 +1,14 @@
 # Iceberg DDL pieces for the finance_corrections and quarantine tables.
-# Each function returns exact CREATE TABLE text, byte-for-byte what the old tables.py built.
+# Each function returns the exact CREATE TABLE text.
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
 from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
 
+
 def finance_corrections_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for finance_corrections
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
-        "\n"  # starts the statement with a newline, like the original triple-quoted string
+    return (  # one SQL string made of the pieces below
+        "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('finance_corrections')} (\n"  # opens CREATE TABLE for finance_corrections
         "          order_id             STRING,\n"  # column order_id (STRING)
         "          line_no              INT,\n"  # column line_no (INT)
@@ -24,12 +25,13 @@ def finance_corrections_sql(s: Settings) -> str:  # builds the CREATE TABLE stat
         "        ) USING iceberg\n"  # closes the column list and stores the table as Iceberg
         f"        TBLPROPERTIES ({_props()})\n"  # opens the table properties list
         "        COMMENT 'Every row of Finance''s correction list and what became of it.'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces
 
+
 def quarantine_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for quarantine
-    return (  # one SQL string made of the pieces below, byte-for-byte the original text
-        "\n"  # starts the statement with a newline, like the original triple-quoted string
+    return (  # one SQL string made of the pieces below
+        "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('quarantine')} (\n"  # opens CREATE TABLE for quarantine
         "          source        STRING NOT NULL COMMENT 'clickstream | orders | promotions | "  # SQL line continues below
         "corrections',\n"  # column source (STRING, required)
@@ -43,5 +45,5 @@ def quarantine_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for
         f"        TBLPROPERTIES ({_props()})\n"  # opens the table properties list
         "        COMMENT 'Raw rows that could not be curated, with the reason. Part of the "  # SQL line continues below
         "reconciliation.'\n"  # table description stored with the table
-        "        "  # closes the original triple-quoted string (its last indent)
+        "        "  # the indent that ends the statement text
     )  # end of the joined pieces

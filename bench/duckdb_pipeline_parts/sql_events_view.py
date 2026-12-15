@@ -1,6 +1,4 @@
 # SQL text for the unified raw events view (legacy and platform exports as one vocabulary).
-
-
 def raw_view(rid, reps, leg, plat, arrival) -> str:  # view over both clickstream exports
     return (  # the SQL is the concatenation of the lines below
         "\n        CREATE VIEW events_raw AS\n"  # creates the unified raw events view
