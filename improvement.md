@@ -40,9 +40,9 @@ the events or order lines. Tested in `tests/test_marts_grade.py`
 
 ## What it shows on the real history
 
-Migration M005 added the columns to the production tables (`make migrate`,
+Migration M005 added the columns to the production tables (`kk migrate`,
 2026-12-13; result in `lake.audit.schema_migrations`); the grades below were
-filled by the full rebuild of the same day's lake (`make rebuild`, run
+filled by the full rebuild of the same day's lake (`kk rebuild`, run
 `rebuild-20261214T122726Z-731b6d`, the same grades as the first `cohort_1` rebuild):
 
 | grade | promotions | what it means for Nana |

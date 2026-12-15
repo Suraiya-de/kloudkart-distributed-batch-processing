@@ -2,7 +2,7 @@
 
 # The jobs import the kloudkart package; ship it to Spark as a zip so the
 # Python workers see exactly the code the driver runs. Built inside the
-# container so the zip is identical to the one `make package` builds.
+# container so the zip is built by the same Python that runs the jobs.
 function Build-Package {  # recreates dist/kloudkart.zip from the kloudkart folder
     New-Item -ItemType Directory -Force -Path "dist" | Out-Null  # makes sure the dist folder exists, hiding the output
     Get-ChildItem -LiteralPath "kloudkart" -Recurse -Directory -Filter "__pycache__" |  # finds every compiled-cache folder

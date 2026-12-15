@@ -4,7 +4,7 @@ from __future__ import annotations  # lets annotations be evaluated lazily
 import json  # the API answers in JSON
 import urllib.request  # plain HTTP client, no extra dependencies
 
-API = "http://localhost:18080/api/v1"  # the history server started by `make history-ui`
+API = "http://localhost:18080/api/v1"  # the history server started by `kk history-ui`
 CORES = 4   # local[4]: the Spark container's pinned CPU limit
 
 

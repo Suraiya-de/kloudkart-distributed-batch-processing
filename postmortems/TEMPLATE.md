@@ -16,19 +16,19 @@ it, how it ended.
   half-written result? Prove it from the tables' own history:
   `SELECT * FROM lake.<table>.history` / `.snapshots` / `.refs`.
 * Which tables, which months, for how long?
-* Rows: `make reconcile` before and after (raw = curated + duplicates +
+* Rows: `kk reconcile` before and after (raw = curated + duplicates +
   quarantined, unexplained = 0).
 
 ## Timeline (UTC)
 
 | Time | Event | Source |
 |---|---|---|
-| | run started (`run_id`) | `make status`, `evidence/runs/` |
+| | run started (`run_id`) | `kk status`, `evidence/runs/` |
 | | failure / interruption | job log, Spark UI |
-| | detected by | alert, `make status`, a person |
+| | detected by | alert, `kk status`, a person |
 | | recovery started (runbook section) | |
-| | recovered; checks passed | `make status`, `make reconcile` |
-| | clean-up done | `make maintain` output |
+| | recovered; checks passed | `kk status`, `kk reconcile` |
+| | clean-up done | `kk maintain` output |
 
 ## Detection
 

@@ -36,9 +36,9 @@ production tables.
 |---|---|
 | What ran | `resources/analyst_promo_report.py`, unmodified |
 | Where | compose service `pandas` (profile `baseline`): 2 CPU, 2 GB, no swap inside the limit |
-| Data | the same cohort (`cohort_1`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (`bench/generate_scales.sh`) |
+| Data | the same cohort (`cohort_1`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (generated with `resources/generate_history.py --scale`) |
 | Probe | `bench/mem_probe.py`: kernel cgroup peak (`memory.peak`), sampled cgroup memory every 0.75 s, peak RSS of the child, OOM-kill flag |
-| Command | `bash bench/pandas_baseline.sh` |
+| Command | the baseline shell script run in the `pandas` service (no longer in the repository; the recorded output is in the evidence files below) |
 | Evidence | `evidence/baseline/pandas.jsonl`, `evidence/logs/pandas_baseline.log`, `evidence/baseline/report_*.csv` |
 
 | scale | events | order lines | result | wall s | peak memory (cgroup) | peak RSS |
@@ -79,7 +79,7 @@ killed. Every fact below is visible in the probe's memory timeline:
 
 | | |
 |---|---|
-| What ran | `make rebuild` (jobs/rebuild.py): every source read with its explicit schema, validated, de-duplicated, corrected, reconciled, marts built, published |
+| What ran | `kk rebuild` (jobs/rebuild.py): every source read with its explicit schema, validated, de-duplicated, corrected, reconciled, marts built, published |
 | Where | `kloudkart-spark-1`: Spark 4.1.2 `local[4]`, 4 CPU / 6 GB, profile `tuned` (`kloudkart/spark/`) |
 | Run | `rebuild-20261214T122726Z-731b6d`, app `local-1797251238426`, 2026-12-14, `cohort_1` |
 | Evidence | `evidence/runs/prod/rebuild-20261214T122726Z-731b6d.json` (phases, facts); `evidence/stages/tuned-full-v3.{md,json}` (history-server REST API: every stage's tasks, shuffle, spill, task-time spread) |
@@ -119,7 +119,7 @@ whole history.
 
 | | |
 |---|---|
-| Command | `bash bench/tuning_ladder.sh` (profiles in `kloudkart/spark/`; `KK_ENV=bench`, so production tables are never touched) |
+| Command | the tuning-ladder shell script (no longer in the repository), one `jobs/rebuild.py --profile <name>` per step; profiles in `kloudkart/spark/`; `KK_ENV=bench`, so production tables are never touched |
 | Where | Spark box, 4 CPU / 6 GB, one step at a time, nothing else running |
 | Evidence | `evidence/tuning/ladder.jsonl` (wall time, app id per step), `evidence/stages/tuning-<step>.{md,json}` (stages, tasks, shuffle, spill, skew) |
 
@@ -168,7 +168,7 @@ stages already keep all four cores busy, so it would add tasks and gain nothing)
 ## 4. File layout experiments
 
 Full write-up and decision: `decisions/ADR-002-curated-table-layout.md`.
-Script: `make layout-experiments` (`bench/layout_experiments.py`). Data: the
+Script: `kk layout-experiments` (`bench/layout_experiments.py`). Data: the
 last 6 months of curated events (31.6 M rows) copied into throw-away tables;
 three queries in the shape of real questions, each run once to warm up and
 three times measured (median); bytes and files from Iceberg's scan metrics.
@@ -202,7 +202,7 @@ more than seconds.
 |---|---|---|---|
 | full rebuild < 20 min | **18 min 4 s** job time (`cohort_1`) | `rebuild-20261214T122726Z-731b6d` | met, 1 min 56 s to spare |
 | one month < 3 min, other months untouched | **185–229 s** in 8 of 9 runs (median 201 s), one outlier at 311 s (`cohort_1`, quiet machine; 2025-11 x4, 2026-02 x2, 2026-03 x3, the last three being the verification runs). The earlier history ran 152–169 s. | `evidence/runs/prod/reprocess_month-20261215T*` (the earlier history ran 152–169 s; those records are not kept) | **missed, narrowly** (best 185 s) |
-| month = full rebuild for that month | identical row-for-row for 2025-11, 2026-02, 2026-03 (re-verified on `cohort_1`); files of every other month unchanged | `make verify-month`, `evidence/verify/prod/` | met |
+| month = full rebuild for that month | identical row-for-row for 2025-11, 2026-02, 2026-03 (re-verified on `cohort_1`); files of every other month unchanged | `kk verify-month`, `evidence/verify/prod/` | met |
 
 The first full rebuild (before the fixes in §3) took 29 min 23 s (1,763 s) under host
 swap (`evidence/stages/tuned-full-under-swap.md`) and missed the target; the
@@ -253,7 +253,7 @@ ADR-001 sets out what that means for buying hardware.
 
 | | |
 |---|---|
-| Command | `make maintain` (`jobs/maintenance.py`): per published table, drop the staging branch if its snapshot is already published, compact small files (`rewrite_data_files`, target 128 MB), expire snapshots (older than `--retain-days 7`, keeping the last `--retain-last 10` and every tagged snapshot), remove orphan files |
+| Command | `kk maintain` (`jobs/maintenance.py`): per published table, drop the staging branch if its snapshot is already published, compact small files (`rewrite_data_files`, target 128 MB), expire snapshots (older than `--retain-days 7`, keeping the last `--retain-last 10` and every tagged snapshot), remove orphan files |
 | Evidence | `evidence/maintenance/prod/*.json` (before/after per table), `evidence/logs/maintenance_final.log` |
 
 **Run 1, the morning after the first rebuild** (`maintenance-20261212T072601Z-43217f`,

@@ -20,7 +20,7 @@ class LockMixin:  # adds lock acquire/release to RunContext
             raise PipelineLocked(  # report the conflict
                 f"another pipeline run holds {self.s.lock_file} ({holder}). "  # which file and who
                 "Only one writer may run at a time; wait for it or check "  # why it is refused
-                "`make status`.") from None  # what to do next; hide the low-level traceback
+                "`kk status`.") from None  # what to do next; hide the low-level traceback
         fh.seek(0)  # we hold the lock: rewrite the file from the start
         fh.truncate()  # clear whatever the previous holder wrote
         fh.write(f"{self.run_id} pid={os.getpid()} since={self.started:%Y-%m-%dT%H:%M:%SZ}\n")  # say who holds it

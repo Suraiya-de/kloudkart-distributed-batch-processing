@@ -1,5 +1,5 @@
 # Uneven work across tasks: what the hot product (13.5 % of events, D-8) does to a shuffle, and what fixes it.
-#   make skew-experiments      (~5 min, reads lake.curated.events, writes nothing but evidence/skew/*)
+#   kk skew-experiments      (~5 min, reads lake.curated.events, writes nothing but evidence/skew/*)
 # Variants: sort-merge join without/with adaptive skew splitting, broadcast join, and a plain per-product aggregation.
 # Reports wall time and, for the join's reduce stage, median/max task time and shuffle bytes. Helpers: bench/skew_experiments_parts/.
 import sys  # exit code and import path

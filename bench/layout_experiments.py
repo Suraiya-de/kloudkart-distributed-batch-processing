@@ -1,5 +1,5 @@
 # File-layout experiments: what partitioning, file size, compression and sort order do to query time and bytes scanned.
-#   make layout-experiments              (~15 min, needs ~4 GB free); run in batches with ARGS="--only name1,name2,..."
+#   kk layout-experiments (~15 min, needs ~4 GB free); run in batches with ARGS="--only name1,name2,..."
 # Same data in every variant (last 6 months of events in throw-away tables in lake.bench) plus the raw exports as a baseline;
 # three queries (adwoa_90d, promo_2h, full_scan), median of 3 timed runs. Results: evidence/layout/layout_experiments.json and .md
 # A batch that includes `raw_exports` starts a fresh result file; others add to it. Helpers: bench/layout_experiments_parts/.

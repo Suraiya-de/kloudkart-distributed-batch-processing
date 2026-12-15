@@ -1,4 +1,4 @@
-# Entry script: reprocess one month of the curated history without touching the others (make month M=2025-11).
+# Entry script: reprocess one month of the curated history without touching the others (kk month 2025-11).
 # Replaces only that month's rows, re-applies corrections, recomputes promotions, publishes atomically.
 import sys  # gives access to the module search path
 

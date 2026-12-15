@@ -91,7 +91,7 @@ runtime report says so wherever it uses them.
    on the largest single machine available. Nothing in the code changes:
    `spark.master` moves from `local[4]` to a cluster URL.
 4. **Re-measure, do not re-estimate.** When volume reaches ~2x, run
-   `make scale-test ARGS="--replicas 2"` and a real rebuild on the candidate
+   `kk scale-test --replicas 2` and a real rebuild on the candidate
    machine before buying anything.
 
 ## Consequences

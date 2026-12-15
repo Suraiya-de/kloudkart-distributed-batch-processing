@@ -1,4 +1,4 @@
-# Entry script: did the last run finish, and what is published? (make status / make reconcile)
+# Entry script: did the last run finish, and what is published? (kk status / kk reconcile)
 # Read-only and lock-free, so it is safe to run while another job is running.
 import argparse  # command-line parsing for this read-only job
 import sys  # module search path and exit code
@@ -22,7 +22,7 @@ def main() -> int:  # prints the status report and returns the process exit code
     s = C.load_settings()  # loads the project settings
     spark = build_session("kk-status", "default")  # starts Spark with the default profile
     if not spark.catalog.tableExists(s.table("runs")):  # nothing has been built yet
-        print("No pipeline tables yet: run `make rebuild`.")  # tells the operator what to do first
+        print("No pipeline tables yet: run `kk rebuild`.")  # tells the operator what to do first
         return 0  # nothing more to report
 
     runs = spark.table(s.table("runs"))  # the audit run log

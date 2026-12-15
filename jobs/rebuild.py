@@ -1,4 +1,4 @@
-# Entry script: full rebuild of the curated history and marts from the raw exports (make rebuild).
+# Entry script: full rebuild of the curated history and marts from the raw exports (kk rebuild).
 # Safe to re-run: replaces rows in one published step; nothing is visible to readers until every check has passed.
 import sys  # gives access to the module search path
 

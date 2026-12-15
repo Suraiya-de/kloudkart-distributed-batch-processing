@@ -1,4 +1,4 @@
-# Entry script: what each data problem would do to the promotion numbers if left uncaught (make impact).
+# Entry script: what each data problem would do to the promotion numbers if left uncaught (kk impact).
 # Read-only and lock-free. Output: evidence/findings/<env>/impact.json and impact_by_promo.csv
 import argparse  # command-line parsing for this read-only job
 import sys  # module search path and exit code

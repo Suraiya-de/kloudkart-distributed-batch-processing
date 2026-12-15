@@ -72,35 +72,34 @@ leaves `main` exactly as it was; re-running the same command recovers.
 
 ## Running it
 
-**On Windows** (Docker Desktop only, no WSL distribution, no make): see
-[WINDOWS.md](WINDOWS.md); every `make <target>` below is `kk <target>` there.
+The project runs on Windows with Docker Desktop only (no WSL distribution, no
+extra tools): see [WINDOWS.md](WINDOWS.md) for the one-time setup. Every command
+below goes through the `kk` launcher (`kk.cmd`; type `.\kk.cmd` in PowerShell).
 
-```bash
-cp resources/.env.example .env       # set COHORT, JUPYTER_TOKEN; WORK_DIR=..
-make up                              # start the containers (compose files untouched)
-make generate                        # full history  (make generate-dev: 2 % copy)
-make migrate                         # apply schema/layout migrations (idempotent)
-make rebuild                         # full rebuild: curated tables + marts, published atomically
-make month M=2026-03                 # reprocess one month only
-make verify-month M=2026-03          # prove month reprocess == full rebuild, other months untouched
-make maintain                        # compaction, snapshot expiry, orphan clean-up
-make status                          # did the last run finish? what is published?
-make reconcile                       # + row reconciliation of the last run
-make rollback TO=<run_id>            # every table back to what that run published
-make profile                         # data diagnosis queries -> evidence/findings
-make impact                          # what each data problem does to the promotion lifts
-make facts                           # seasons, weekdays, promotion statistics quoted in the reports
-make layout-experiments              # file-layout experiments -> evidence/layout
-make skew-experiments                # hot-key skew: shuffle join vs AQE vs broadcast -> evidence/skew
-make scale-test ARGS="--replicas 3 --scope 2025-11"   # N x volume without storing it -> evidence/scale
-bash bench/pandas_baseline.sh        # the analyst's script on the 2 GB laptop -> evidence/baseline
-bash bench/single_machine.sh spark 1 # DuckDB alternative -> evidence/baseline
-bash bench/tuning_ladder.sh          # tuning before/after rows -> evidence/tuning
-make test                            # unit tests (make test-deps once)
-make baseline-deps                   # DuckDB 1.4.1 for bench/single_machine.sh (once)
+```
+copy resources\.env.example .env     # set COHORT, JUPYTER_TOKEN; WORK_DIR=..
+kk up                              # start the containers (compose files untouched)
+kk generate                        # full history  (kk generate-dev: 2 % copy)
+kk migrate                         # apply schema/layout migrations (idempotent)
+kk rebuild                         # full rebuild: curated tables + marts, published atomically
+kk month 2026-03                 # reprocess one month only
+kk verify-month 2026-03          # prove month reprocess == full rebuild, other months untouched
+kk maintain                        # compaction, snapshot expiry, orphan clean-up
+kk status                          # did the last run finish? what is published?
+kk reconcile                       # + row reconciliation of the last run
+kk rollback <run_id>            # every table back to what that run published
+kk profile                         # data diagnosis queries -> evidence/findings
+kk impact                          # what each data problem does to the promotion lifts
+kk facts                           # seasons, weekdays, promotion statistics quoted in the reports
+kk layout-experiments              # file-layout experiments -> evidence/layout
+kk skew-experiments                # hot-key skew: shuffle join vs AQE vs broadcast -> evidence/skew
+kk scale-test --replicas 3 --scope 2025-11   # N x volume without storing it -> evidence/scale
+kk test                            # unit tests (kk test-deps once)
+kk baseline-deps                   # DuckDB 1.4.1 for bench/duckdb_pipeline.py (once)
 ```
 
-Development copy: `make rebuild DATA=dev KK_ENV=dev` writes to `dev_*`
+Development copy: set `KK_DATA=dev` and `KK_ENV=dev` (for example
+`set KK_ENV=dev` in Command Prompt), then `kk rebuild`; it writes to `dev_*`
 namespaces and can never touch what Adwoa queries.
 
 ## Repository layout
@@ -124,9 +123,8 @@ kloudkart/        the pipeline package (pure DataFrame transforms + I/O orchestr
 jobs/             spark-submit entry points: rebuild, reprocess_month, verify_month, migrate,
                   maintenance, rollback, status, profile_sources, impact, facts_for_docs;
                   the larger ones keep their helpers in jobs/<name>_parts/
-bench/            Pandas baseline (pandas_baseline.sh), DuckDB alternative (duckdb_pipeline.py,
-                  single_machine.sh), tuning_ladder.sh, scale_test.py, layout_experiments.py,
-                  skew_experiments.py, stage_report.py, mem_probe.py, generate_scales.sh;
+bench/            DuckDB alternative (duckdb_pipeline.py), scale_test.py, layout_experiments.py,
+                  skew_experiments.py, stage_report.py, mem_probe.py, set_distribution.py;
                   helpers live in bench/<name>_parts/
 tests/            unit tests on synthetic rows
   conftest.py                  shared local Spark session
@@ -143,15 +141,14 @@ docs/             querying.md: how to query the published tables
 conf/             log4j2.properties for the Spark driver
 resources/        provided starter kit: docker-compose.yml, generator, .env.example
 evidence/         run logs, stage metrics, profiles: the numbers quoted in the reports
-kk.cmd, kk.ps1    Windows launcher (see WINDOWS.md); its command groups live in kk/*.ps1
-Makefile          Linux/macOS equivalent; the targets live in make/*.mk
+kk.cmd, kk.ps1    the Windows launcher (see WINDOWS.md); its command groups live in kk/*.ps1
 ```
 
 ## Versions
 
 Nothing is installed on the host except Docker. Python 3.13, Spark 4.1.2, Scala 2.13
 and Java 21 all come from the pinned image `quay.io/jupyter/pyspark-notebook:2026-07-13`
-(see `resources/docker-compose.yml`); `pytest` is pinned to 8.4.2 in the Makefile.
+(see `resources/docker-compose.yml`); `pytest` is pinned to 8.4.2 in `kk/cmd_test.ps1`.
 Settings that differ between machines (`COHORT`, `JUPYTER_TOKEN`, `KK_ENV`,
 `KK_DATA`, `KK_PROFILE`, `KK_LAKE_DIR`, `KK_DATA_ROOT`, `KK_EVIDENCE_DIR`, the disk
 thresholds `KK_MIN_FREE_*`) are environment variables, never edited in code.

@@ -1,4 +1,4 @@
-# Entry script: data diagnosis; measures every suspected defect directly on the raw exports (make profile).
+# Entry script: data diagnosis; measures every suspected defect directly on the raw exports (kk profile).
 # Independent of the pipeline's cleaning rules; writes nothing to the lake, only evidence/findings/<env>/profile.json.
 import json  # writes profile.json
 import sys  # module search path and exit code

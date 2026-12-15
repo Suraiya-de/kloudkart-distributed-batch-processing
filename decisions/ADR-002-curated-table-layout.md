@@ -35,7 +35,7 @@ micro-batches (F-15); the layout experiments below ran on this history
 Plus: Parquet row groups of 32 MB on events (more min/max statistics per
 file), Iceberg format v2, copy-on-write for deletes, updates and merges (readers
 never merge delete files), metadata metrics truncated to 16 characters, and
-maintenance (`make maintain`) bin-packs anything under target after month
+maintenance (`kk maintain`) bin-packs anything under target after month
 reprocesses.
 
 The **daily marts** are the answer to "last 90 days by day and category"
@@ -44,7 +44,7 @@ tables stay monthly.
 
 ## Evidence
 
-`make layout-experiments` copies the last six months of curated events (31.6 M
+`kk layout-experiments` copies the last six months of curated events (31.6 M
 rows) into throw-away Iceberg tables, one layout at a time, and runs three
 real query shapes, 3 times each after a warm-up, on the pinned Spark container.
 Bytes and files come from Iceberg's own scan metrics. One session ran out of
@@ -92,7 +92,7 @@ What the numbers say:
    difference is 6 %.
 5. **Monthly fits the operations:** a single-month reprocess replaces exactly
    the files of one partition, so the other months' files are provably the
-   same objects afterwards (`make verify-month`, evidence/verify/).
+   same objects afterwards (`kk verify-month`, evidence/verify/).
 
 At three times the volume (ADR-001) monthly files reach ~190 MB of events per
 month: still a handful of files at the 128 MB target, so the decision holds.

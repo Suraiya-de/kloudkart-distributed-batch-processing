@@ -23,7 +23,7 @@ rebuilt; nothing wrong was ever published on top of the right data.
   stopped the run at `discover_and_validate_sources`, before any table was
   written (`evidence/runs/prod/rebuild-20261213T093028Z-2c849b.json`, status
   `failed`, `published` empty). The out-of-memory kills left no run record
-  (`NO END RECORD` in `make status`); a run that dies before `publish`
+  (`NO END RECORD` in `kk status`); a run that dies before `publish`
   leaves `main` where it was (ADR-006), but the table history was not queried
   for those runs, so that is the design guarantee, not something proved here.
 * **The wrong-cohort history was complete and published.** The rebuild on
@@ -31,7 +31,7 @@ rebuilt; nothing wrong was ever published on top of the right data.
   (`rebuild-20261213T102426Z-7391cd`, 1,075 s). Every figure in the reports
   written from it was for the wrong dataset until the volumes were emptied and
   `cohort_1` was rebuilt (`rebuild-20261214T122726Z-731b6d`, 1,084 s).
-* **Rows:** `make reconcile` passes on the `cohort_1` run (raw = curated +
+* **Rows:** `kk reconcile` passes on the `cohort_1` run (raw = curated +
   duplicates + quarantined, unexplained = 0); there was no reconciliation
   question about the wrong-cohort data, which was internally consistent.
 

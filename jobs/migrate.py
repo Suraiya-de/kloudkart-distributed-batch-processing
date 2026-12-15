@@ -1,4 +1,4 @@
-# Entry script: apply pending schema/layout migrations to the existing tables (make migrate).
+# Entry script: apply pending schema/layout migrations to the existing tables (kk migrate).
 # Each migration runs once, is recorded in audit.schema_migrations, and the job holds the pipeline lock.
 import json  # prints the migration results as JSON
 import sys  # gives access to the module search path

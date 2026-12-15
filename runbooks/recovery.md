@@ -2,8 +2,8 @@
 
 For whoever is on call when a Kloud Kart history job fails. You do not need to
 know how the pipeline works inside. Every command runs from the repository root
-on the host; `make` runs the job inside the Spark container. On Windows,
-type `kk` wherever this runbook says `make` (see WINDOWS.md).
+on the host; `kk` runs the job inside the Spark container (see WINDOWS.md;
+type `.\kk.cmd` in PowerShell).
 
 **The one fact that makes this easy:** jobs never write to what readers see.
 Every write goes to a `staging` branch of each table; readers (Adwoa, the
@@ -21,7 +21,7 @@ same command is the recovery.
 | A run refuses to start | [5](#5-a-run-refuses-to-start) |
 | A run stopped with "schema contract violation" | [6](#6-new-export-with-a-changed-column) |
 
-Before anything: `make ps` (containers up?) and `df -h /` (at least 12 GB free;
+Before anything: `kk ps` (containers up?) and `df -h /` (at least 12 GB free;
 a run refuses to start below that and cancels itself below 5 GB).
 
 ---
@@ -29,7 +29,7 @@ a run refuses to start below that and cancels itself below 5 GB).
 ## 1. Did the run finish?
 
 ```bash
-make status
+kk status
 ```
 
 Read the first table, **Last runs**:
@@ -51,7 +51,7 @@ Spark settings, what was published) and, in the lake, `audit.runs`,
 
 ## 2. Recover from a failed run
 
-1. **Find out what readers can see.** `make status`, second table. In the normal
+1. **Find out what readers can see.** `kk status`, second table. In the normal
    case every table's `main` is still the previous good run's snapshot.
    Prove it from the table's own history (this is what the drill asks):
 
@@ -78,16 +78,16 @@ Spark settings, what was published) and, in the lake, `audit.runs`,
    re-run (step 3, which republishes everything) or roll every table back to the
    last good run ([section 4](#4-roll-a-table-back-to-a-known-good-version)).
 
-3. **Fix the cause, then re-run the same command.** The `message` in `make status`
+3. **Fix the cause, then re-run the same command.** The `message` in `kk status`
    names it (a failed check names the check and the numbers). A full rebuild
-   (`make rebuild`) or one month (`make month M=YYYY-MM`) both re-open staging
+   (`kk rebuild`) or one month (`kk month YYYY-MM`) both re-open staging
    from `main`, discarding whatever the failed run left there.
 
 4. **Clean up what the failed run left behind** (files on disk that no snapshot
    references, plus the stale staging branch):
 
    ```bash
-   make maintain ARGS="--skip-compaction --orphan-age-hours 1"
+   kk maintain --skip-compaction --orphan-age-hours 1
    ```
 
    Safe while nothing else runs: maintenance takes the same lock as the builds,
@@ -97,14 +97,14 @@ Spark settings, what was published) and, in the lake, `audit.runs`,
    staging branch is dropped only if it is already published; an unpublished
    one is kept for the post-mortem, and the next build replaces it.
 
-5. Confirm: `make status` (new run `succeeded`) and `make reconcile` (every raw
+5. Confirm: `kk status` (new run `succeeded`) and `kk reconcile` (every raw
    row accounted for, `unexplained = 0`).
 
 ## 3. Re-run one month safely
 
 ```bash
-make month M=2025-11            # reprocess November 2025 only (target: < 3 min)
-make verify-month M=2025-11     # optional: proves other months are untouched
+kk month 2025-11            # reprocess November 2025 only (target: < 3 min)
+kk verify-month 2025-11     # optional: proves other months are untouched
 ```
 
 What it does: reads only the export folders that can contain that month's rows
@@ -124,19 +124,19 @@ the curated tables, and every successful run recorded the exact snapshot it
 published for each table, all checked together.
 
 ```bash
-make status                                   # pick the last good run_id
-make rollback TO=<run_id> ARGS="--dry-run"    # shows current -> target per table
-make rollback TO=<run_id>
+kk status                                   # pick the last good run_id
+kk rollback <run_id> --dry-run    # shows current -> target per table
+kk rollback <run_id>
 ```
 
 Undoing Finance's corrections (they are tagged when applied):
 
 ```bash
-make rollback TAG=corrections-before ARGS="--tables order_lines"
+kk rollback tag corrections-before --tables order_lines
 # also available: finance-<raised_on>-before / -after, corrections-after
 ```
 
-Then re-run the marts so the promotion figures match: `make month M=<any month>`
+Then re-run the marts so the promotion figures match: `kk month <any month>`
 rebuilds the promotion tables whole. A rollback rewrites no data and deletes
 nothing; roll forward the same way with a later run id.
 
@@ -148,8 +148,8 @@ snapshots are kept 10 years.
 
 | Message | Cause | Action |
 |---|---|---|
-| `another pipeline run holds .../kk-pipeline-prod.lock` | A job is running (or a shell holds the lock). | Wait. `make status` shows which run. The lock is released by the kernel when the holder dies, so a stale lock is impossible. |
-| `only N GB free on the lake/temp disk; a run needs at least 12 GB to start` | Disk. | `make maintain` (compaction and expiry free old files); remove scratch scale copies under the data volume; `docker builder prune`. Never delete anything under `data/history`: the raw exports are evidence. |
+| `another pipeline run holds .../kk-pipeline-prod.lock` | A job is running (or a shell holds the lock). | Wait. `kk status` shows which run. The lock is released by the kernel when the holder dies, so a stale lock is impossible. |
+| `only N GB free on the lake/temp disk; a run needs at least 12 GB to start` | Disk. | `kk maintain` (compaction and expiry free old files); remove scratch scale copies under the data volume; `docker builder prune`. Never delete anything under `data/history`: the raw exports are evidence. |
 | `free disk fell below 5 GB ... all Spark jobs cancelled; main is unchanged` | Disk filled during the run. | Same; then re-run. Nothing was published. |
 | Exit 137 / `OOM` | Container memory (6 GB). | Another Spark job was running at the same time; run one at a time. |
 

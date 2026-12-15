@@ -11,7 +11,7 @@ def print_published(spark, s) -> None:  # shows main vs staging per table
     for name in PUBLISHED_TABLES:  # every table the pipeline publishes
         t = s.table(name)  # full table name
         if not spark.catalog.tableExists(t):  # table missing
-            continue        # not created yet: pending migration (`make migrate`)
+            continue        # not created yet: pending migration (`kk migrate`)
         refs = {r["name"]: r["snapshot_id"] for r in spark.table(f"{t}.refs").collect()}  # branch/tag name -> snapshot
         main, staging = refs.get("main"), refs.get(C.STAGING_BRANCH)  # the two snapshots to compare
         snap = (spark.table(f"{t}.snapshots").filter(F.col("snapshot_id") == main)  # the snapshot main points at

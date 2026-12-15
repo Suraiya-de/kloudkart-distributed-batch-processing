@@ -1,4 +1,4 @@
-# Entry script: roll published tables back to a known-good run or tag (make rollback TO=<run_id>).
+# Entry script: roll published tables back to a known-good run or tag (kk rollback <run_id>).
 # Only moves main to an earlier snapshot, so it can itself be undone; holds the pipeline lock and is recorded in audit.runs.
 import sys  # gives access to the module search path
 

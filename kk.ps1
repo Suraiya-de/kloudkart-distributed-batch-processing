@@ -1,9 +1,9 @@
 <#
 Kloud Kart pipeline launcher for Windows.
 
-Does exactly what the Makefile does, for a PC that has only Docker Desktop:
-no make, no bash, no WSL distribution needed. Every job still runs inside the
-provided containers with their pinned limits.
+Runs the project's commands on a PC that has only Docker Desktop: no WSL
+distribution or extra tools needed. Every job runs inside the provided
+containers with their pinned limits.
 
 Run it through kk.cmd from a Command Prompt or PowerShell window opened in
 this folder:
@@ -15,7 +15,7 @@ this folder:
     kk rebuild
     kk month 2026-03
 
-Optional settings (same meaning as in the Makefile), set before a command:
+Optional settings, set before a command:
     set KK_DATA=dev        (Command Prompt)   or   $env:KK_DATA = "dev"   (PowerShell)
     set KK_ENV=dev
     set KK_PROFILE=default

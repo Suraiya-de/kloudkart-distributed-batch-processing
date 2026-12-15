@@ -15,5 +15,5 @@ from .runlog import RunLogMixin  # audit.runs rows
 #         with ctx.phase("events"): ...
 #         ctx.publish(tables)
 class RunContext(RunBase, LifecycleMixin, DiskWatchdogMixin, LockMixin,  # the state class plus the mixins ...
-                 RunLogMixin, EvidenceMixin, BranchMixin):  # ... whose methods together make up the context
+                 RunLogMixin, EvidenceMixin, BranchMixin):  # ... whose methods together kk up the context
     pass  # all behaviour comes from the parent classes

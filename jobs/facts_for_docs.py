@@ -1,4 +1,4 @@
-# Entry script: the summary tables quoted in data_findings.md, memo.md and improvement.md (make facts).
+# Entry script: the summary tables quoted in data_findings.md, memo.md and improvement.md (kk facts).
 # Read-only and lock-free. Output: evidence/findings/<env>/facts_for_docs.txt
 import sys  # module search path and exit code
 

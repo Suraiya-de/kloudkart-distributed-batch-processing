@@ -12,7 +12,7 @@ def plan_from_run(spark, s, run_id: str) -> dict[str, int]:  # snapshots that a 
             .select("published_snapshots").collect())  # pulls the JSON map of published snapshots to the driver
     if not rows or not rows[0]["published_snapshots"]:  # no success record, or it published nothing
         raise SystemExit(f"run {run_id} has no successful end record with published snapshots; "  # stops with an explanation
-                         f"pick one from `make status`")  # tells the operator where to find valid run ids
+                         f"pick one from `kk status`")  # tells the operator where to find valid run ids
     published = json.loads(rows[0]["published_snapshots"])  # full table name -> snapshot id
     by_name = {s.table(n): n for n in PUBLISHED_TABLES}  # maps full table names back to short names
     return {by_name.get(t, t): int(sid) for t, sid in published.items()}  # short name -> snapshot id

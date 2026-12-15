@@ -14,7 +14,7 @@ class LifecycleMixin:  # adds the `with RunContext(...)` entry and exit to RunCo
         if free < self.min_free_to_start:  # too little space to start safely
             raise DiskSpaceGuard(  # refuse to start
                 f"only {free:.1f} GB free on the lake/temp disk; a run needs at least "  # what is wrong
-                f"{self.min_free_to_start:.0f} GB to start. Free space (or run `make maintain`) "  # what is needed
+                f"{self.min_free_to_start:.0f} GB to start. Free space (or run `kk maintain`) "  # what is needed
                 "and retry. Nothing was written.")  # reassurance
         if self.take_lock:  # most runs are single-writer
             self._acquire_lock()  # raises PipelineLocked if another run is active

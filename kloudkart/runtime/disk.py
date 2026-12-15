@@ -22,7 +22,7 @@ class DiskWatchdogMixin:  # adds the background disk watchdog to RunContext
     def _start_disk_watchdog(self) -> None:  # starts the thread; see the note below on what it does
         # Cancel every Spark job if free disk falls below the floor. Writes only ever go to the
         # staging branch, so cancelling mid-write is safe: main is untouched and the partial files
-        # are orphans that `make maintain` removes.
+        # are orphans that `kk maintain` removes.
         def watch():  # the loop that runs on the background thread
             while not self._watch_stop.wait(5):  # wake every 5 s until the run asks it to stop
                 free = free_gb()  # current free space in GB

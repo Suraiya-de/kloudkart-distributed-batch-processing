@@ -1,4 +1,4 @@
-# Entry script: prove that reprocessing one month equals the full rebuild and touches nothing else (make verify-month M=2026-02).
+# Entry script: prove that reprocessing one month equals the full rebuild and touches nothing else (kk verify-month 2026-02).
 # Writes evidence/verify/<env>/<month>.json and exits non-zero on any difference.
 import json  # writes the evidence report
 import sys  # gives access to the module search path

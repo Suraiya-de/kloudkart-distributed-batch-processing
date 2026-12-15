@@ -9,11 +9,11 @@ history inside the pinned Spark container:
 
 | Evidence | Produced by | What it holds |
 |---|---|---|
-| `evidence/findings/prod/profile.json` | `make profile` (`jobs/profile_sources.py`) | the diagnosis queries, one section per finding, over the raw exports |
-| `evidence/findings/prod/impact.json`, `impact_by_promo.csv` | `make impact` (`jobs/impact.py`) | each problem put back into the corrected history, one at a time, and every promotion's lift recomputed |
+| `evidence/findings/prod/profile.json` | `kk profile` (`jobs/profile_sources.py`) | the diagnosis queries, one section per finding, over the raw exports |
+| `evidence/findings/prod/impact.json`, `impact_by_promo.csv` | `kk impact` (`jobs/impact.py`) | each problem put back into the corrected history, one at a time, and every promotion's lift recomputed |
 | `audit.reconciliation`, `audit.dq_results` | every build | row reconciliation and the quality gate, per run |
 | `evidence/runs/prod/rebuild-20261214T122726Z-731b6d.json` | the published full rebuild | facts quoted below (row counts, outcomes) |
-| `evidence/findings/prod/facts_for_docs.txt` | `make facts` (`jobs/facts_for_docs.py`) | seasons, weekdays, quarters and promotion statistics from the published tables |
+| `evidence/findings/prod/facts_for_docs.txt` | `kk facts` (`jobs/facts_for_docs.py`) | seasons, weekdays, quarters and promotion statistics from the published tables |
 
 ## How "danger to the decision" is measured
 
@@ -23,7 +23,7 @@ mean of the same clock window on comparable ordinary days (same weekday, five
 weeks either side, same season, no promotion, not a dark day), minus one,
 with the one reseller account set aside (ADR-005).
 
-`make impact` starts from the corrected history and reintroduces **one problem
+`kk impact` starts from the corrected history and reintroduces **one problem
 at a time**, recomputing every promotion's lift with the same baseline days. A
 problem is dangerous if it moves many promotions' lifts, moves them a lot, or
 reorders them. All 74 promotions have comparable ordinary days (seven of them only one to

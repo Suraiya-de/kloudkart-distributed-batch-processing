@@ -1,5 +1,5 @@
-# Triple the volume without storing it: the events phase at N x the history. Usage via make:
-#   make scale-test ARGS="--replicas 3 --scope 2025-11"   (one month at 3x; --scan-only stops after the key scan)
+# Triple the volume without storing it: the events phase at N x the history. Usage via the launcher:
+#   kk scale-test --replicas 3 --scope 2025-11   (one month at 3x; --scan-only stops after the key scan)
 # Raw rows are replicated in flight (ids suffixed with #<copy>); only the output goes to throw-away lake.bench.events_scale.
 # Results: evidence/scale/scale_test.jsonl. Helpers live in bench/scale_test_parts/.
 import sys  # exit code and import path

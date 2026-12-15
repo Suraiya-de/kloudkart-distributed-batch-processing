@@ -1,4 +1,4 @@
-# Entry script: table maintenance (compaction, manifest rewrite, snapshot expiry, orphan clean-up) (make maintain).
+# Entry script: table maintenance (compaction, manifest rewrite, snapshot expiry, orphan clean-up) (kk maintain).
 # Holds the pipeline lock, so it never runs during a build. Results: evidence/maintenance/<env>/<run_id>.json
 import datetime as dt  # the current time, for the retention cut-offs
 import json  # writes the evidence report
