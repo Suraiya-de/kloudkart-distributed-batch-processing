@@ -18,6 +18,15 @@ Three queries, each the shape of a real question:
 Each query runs once to warm up, then REPEATS times; we report the median wall
 time and, from the Spark REST API, the bytes and files the scan actually read.
 Results: evidence/layout/layout_experiments.json and .md
+
+One session holds on to driver memory across variants, and on a 6 GB container
+the last variants of a full run can be OOM-killed. Run in batches instead:
+
+    make layout-experiments ARGS="--only raw_exports,months_zstd_sorted_128mb,..."
+    make layout-experiments ARGS="--only months_gzip_sorted_128mb,..."
+
+A batch that includes `raw_exports` starts a fresh result file; any other batch
+adds its variants to the existing one. With no `--only`, everything runs once.
 """
 
 import datetime as dt
@@ -114,6 +123,12 @@ def table_shape(spark, t: str) -> dict:
 
 
 def main() -> int:
+    only = None
+    if "--only" in sys.argv:
+        only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
+        unknown = only - set(VARIANTS) - {"raw_exports"}
+        if unknown:
+            raise SystemExit(f"unknown variants: {sorted(unknown)}")
     s = C.load_settings()
     spark = build_session("kk-layout-experiments", "tuned")
     app_id = spark.sparkContext.applicationId
@@ -184,14 +199,17 @@ def main() -> int:
                  "product_id", "left")
            .withColumn("event_type", F.when(F.col("event_type") == "add_to_cart", "cart_add")
                        .otherwise(F.col("event_type"))))
-    report["variants"]["raw_exports"] = {
-        "description": "raw platform exports as delivered (micro-batches, snappy)",
-        "shape": {"data_files": len(paths), "bytes": sum(f.size_bytes for f in files)},
-        "queries": measure("raw_exports", raw)}
+    if only is None or "raw_exports" in only:
+        report["variants"]["raw_exports"] = {
+            "description": "raw platform exports as delivered (micro-batches, snappy)",
+            "shape": {"data_files": len(paths), "bytes": sum(f.size_bytes for f in files)},
+            "queries": measure("raw_exports", raw)}
 
     spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {NS}")
     try:
         for name, (part, order, codec, mb, desc) in VARIANTS.items():
+            if only is not None and name not in only:
+                continue
             t = f"{NS}.{name}"
             spark.sql(f"DROP TABLE IF EXISTS {t} PURGE")
             spark.sql(f"""CREATE TABLE {t} USING iceberg {part}
@@ -217,7 +235,15 @@ def main() -> int:
             spark.sql(f"DROP TABLE IF EXISTS {NS}.{name} PURGE")
         spark.sql(f"DROP NAMESPACE IF EXISTS {NS}")
 
-    with open(f"{OUT}/layout_experiments.json", "w") as f:
+    path = f"{OUT}/layout_experiments.json"
+    if only is not None and "raw_exports" not in only and os.path.exists(path):
+        with open(path) as f:                     # add this batch to the batch before it
+            earlier = json.load(f)
+        earlier["variants"].update(report["variants"])
+        report = earlier
+    report["variants"] = {k: report["variants"][k] for k in ["raw_exports", *VARIANTS]
+                          if k in report["variants"]}
+    with open(path, "w") as f:
         json.dump(report, f, indent=2, default=str)
     lines = ["| variant | files | size MB | avg file MB | write s | "
              + " | ".join(f"{q}: s / MB in files read / files / M rows scanned" for q in ("adwoa_90d", "promo_2h", "full_scan"))

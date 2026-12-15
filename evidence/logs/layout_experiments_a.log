@@ -1,0 +1,23 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+02:48:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  raw_exports                        adwoa_90d     3.52s      537.6 MB in 186 files (skipped 0), 16,059,699 rows scanned
+  raw_exports                        promo_2h      0.63s      537.6 MB in 186 files (skipped 0), 966,840 rows scanned
+  raw_exports                        full_scan     3.12s      537.6 MB in 186 files (skipped 0), 31,622,692 rows scanned
+months_zstd_sorted_128mb: wrote {'data_files': 12, 'bytes': 499461300, 'avg_file_mb': 41.6} in 176.6s
+  months_zstd_sorted_128mb           adwoa_90d     1.72s      258.4 MB in 7 files (skipped 5), 16,352,051 rows scanned
+  months_zstd_sorted_128mb           promo_2h      0.36s       78.7 MB in 1 files (skipped 11), 4,948,750 rows scanned
+  months_zstd_sorted_128mb           full_scan     1.16s      499.5 MB in 12 files (skipped 0), 31,599,681 rows scanned
+days_zstd_sorted_128mb: wrote {'data_files': 189, 'bytes': 476490132, 'avg_file_mb': 2.5} in 188.4s
+  days_zstd_sorted_128mb             adwoa_90d     1.79s      241.9 MB in 94 files (skipped 95), 16,035,231 rows scanned
+  days_zstd_sorted_128mb             promo_2h      0.22s        3.5 MB in 1 files (skipped 188), 257,449 rows scanned
+  days_zstd_sorted_128mb             full_scan     1.38s      476.5 MB in 189 files (skipped 0), 31,599,681 rows scanned
+unpartitioned_zstd_sorted_128mb: wrote {'data_files': 6, 'bytes': 503733266, 'avg_file_mb': 84.0} in 150.0s
+  unpartitioned_zstd_sorted_128mb    adwoa_90d     1.66s      315.3 MB in 4 files (skipped 2), 19,742,256 rows scanned
+  unpartitioned_zstd_sorted_128mb    promo_2h      0.33s       94.2 MB in 1 files (skipped 5), 5,916,241 rows scanned
+  unpartitioned_zstd_sorted_128mb    full_scan     0.90s      503.7 MB in 6 files (skipped 0), 31,599,681 rows scanned
+| variant | files | size MB | avg file MB | write s | adwoa_90d: s / MB in files read / files / M rows scanned | promo_2h: s / MB in files read / files / M rows scanned | full_scan: s / MB in files read / files / M rows scanned |
+|---|---|---|---|---|---|---|---|
+| raw_exports | 186 | 538 | 2.89 | - | 3.52 / 538 / 186 / 16.1 | 0.63 / 538 / 186 / 1.0 | 3.12 / 538 / 186 / 31.6 |
+| months_zstd_sorted_128mb | 12 | 499 | 41.6 | 176.6 | 1.72 / 258 / 7 / 16.4 | 0.36 / 79 / 1 / 4.9 | 1.16 / 499 / 12 / 31.6 |
+| days_zstd_sorted_128mb | 189 | 476 | 2.5 | 188.4 | 1.79 / 242 / 94 / 16.0 | 0.22 / 4 / 1 / 0.3 | 1.38 / 476 / 189 / 31.6 |
+| unpartitioned_zstd_sorted_128mb | 6 | 504 | 84.0 | 150.0 | 1.66 / 315 / 4 / 19.7 | 0.33 / 94 / 1 / 5.9 | 0.9 / 504 / 6 / 31.6 |

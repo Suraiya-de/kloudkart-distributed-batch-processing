@@ -1,8 +1,7 @@
-docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/bench/skew_experiments.py 
 WARNING: Using incubator modules: jdk.incubator.vector
-10:15:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-sample: 31,575,936 events since 2026-04-01; hottest product 10558 has 4,046,914 (12.8%)
-smj_no_aqe       67.3s  join stage 15: 64 tasks, p50 1169.0 ms, max 22434.0 ms (x19.2), shuffle read max 112.5 MB
-smj_aqe_skew     56.7s  join stage 30: 44 tasks, p50 2387.0 ms, max 5642.0 ms (x2.4), shuffle read max 38.5 MB
-broadcast        30.0s  join stage 40: 19 tasks, p50 6852.0 ms, max 7816.0 ms (x1.1), shuffle read max 0.0 MB
-agg_product       1.6s  join stage 49: 19 tasks, p50 290.0 ms, max 551.0 ms (x1.9), shuffle read max 0.0 MB
+02:20:51 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+sample: 31,599,681 events since 2026-04-01; hottest product 10846 has 4,368,336 (13.8%)
+smj_no_aqe       56.0s  join stage 15: 64 tasks, p50 1063.0 ms, max 21690.0 ms (x20.4), shuffle read max 119.3 MB
+smj_aqe_skew     56.4s  join stage 30: 38 tasks, p50 2691.0 ms, max 6546.0 ms (x2.4), shuffle read max 46.8 MB
+broadcast        28.6s  join stage 40: 19 tasks, p50 6595.0 ms, max 7562.0 ms (x1.1), shuffle read max 0.0 MB
+agg_product       1.6s  join stage 49: 19 tasks, p50 249.0 ms, max 449.0 ms (x1.8), shuffle read max 0.0 MB

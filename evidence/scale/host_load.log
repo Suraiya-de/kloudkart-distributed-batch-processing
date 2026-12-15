@@ -1,0 +1,13 @@
+16:10 scale 2025-11 1x host_cpu=57%
+16:13 scale 2025-11 3x host_cpu=51%
+16:18 scan full 1x host_cpu=62%
+16:29 scan full 3x host_cpu=72%
+00:52 month 2025-11 host_cpu=26%
+00:56 month 2025-11 host_cpu=15%
+01:00 month 2025-11 host_cpu=9%
+01:03 month 2026-02 host_cpu=28%
+01:07 month 2026-03 host_cpu=16%
+01:11 month 2026-03 host_cpu=19%
+01:15 verify 2025-11 host_cpu=14%
+01:21 verify 2026-02 host_cpu=20%
+01:27 verify 2026-03 host_cpu=26%

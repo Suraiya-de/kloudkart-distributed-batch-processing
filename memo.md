@@ -40,7 +40,8 @@ only, see below)
 
 **Do you need a cluster?** No, not now. The whole two-year history rebuilds on
 one ordinary machine in 18 minutes, against a target of 20. One month
-re-runs in under 3 minutes without touching the others. Two cheaper approaches
+re-runs in 3 to 3.5 minutes (best 185 s, median 201 s) without touching the others,
+just over the 3-minute target. Two cheaper approaches
 were tried on the same machine. Both ran out of memory and did not finish.
 The approach we use spreads the work into small pieces and does not have that
 problem. **At three times today's volume** (measured on a scaled copy of the

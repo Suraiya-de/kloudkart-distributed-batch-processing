@@ -14,8 +14,8 @@ to the throw-away table lake.bench.events_scale (dropped with its files at the e
 
 The events phase is the same code the build runs (kloudkart.transform:
 explicit-schema reads, validation, one key scan, keyed dedupe, the curated
-write with the production table properties). It is 76 % of a full rebuild
-(837 of 1,108 s, evidence/stages/tuned-full-v2.md), so it is what decides
+write with the production table properties). It is 74 % of a full rebuild
+(801 of 1,084 s, evidence/stages/tuned-full-v3.md), so it is what decides
 whether the 20- and 3-minute targets survive triple the data.
 
 Results: one JSON row per run appended to evidence/scale/scale_test.jsonl.

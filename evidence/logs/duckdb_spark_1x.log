@@ -1,5 +1,5 @@
-  reference                             0.0s
-  events_raw_view                       0.1s
+  reference                             0.1s
+  events_raw_view                       0.2s
 
-[mem_probe] duckdb:spark:1x: exit=143 854.3s cgroup peak=6.00 GiB (sampled in run 6.00 GiB) rss peak=5.96 GiB oom_killed=False
-exit code: 143
+[mem_probe] duckdb:spark:1x:5GB: exit=137 16.5s cgroup peak=6.00 GiB (sampled in run 6.00 GiB) rss peak=5.83 GiB oom_killed=True
+exit code: 137

@@ -1,37 +1,37 @@
 {
   "month": "2026-03",
-  "run_id": "reprocess_month-20261212T092556Z-f85239",
-  "reprocess_seconds": 165.8,
+  "run_id": "reprocess_month-20261215T012758Z-14400e",
+  "reprocess_seconds": 305.9,
   "reference_snapshots": {
-    "events": 7183499539920687669,
-    "order_lines": 8394980138906541653,
-    "hourly_activity": 3950374290384655049,
-    "daily_category_activity": 1051051065625620399,
-    "promo_performance": 8992981403424513922,
-    "promo_baseline_days": 3956488772198024445,
-    "finance_corrections": 3935775239406730542
+    "events": 3489894143011907595,
+    "order_lines": 1256737593789907102,
+    "hourly_activity": 2655164401559315402,
+    "daily_category_activity": 3662612667876952298,
+    "promo_performance": 2510209383566257549,
+    "promo_baseline_days": 6526133623673383554,
+    "finance_corrections": 1099764473393507320
   },
   "new_snapshots": {
-    "events": 4226477369341131887,
-    "order_lines": 739806808327962293,
-    "hourly_activity": 3334242501985090325,
-    "daily_category_activity": 501182050725658585,
-    "promo_performance": 8560737789153341414,
-    "promo_baseline_days": 3222503588119658003,
-    "finance_corrections": 7701662668730537276
+    "events": 8175292619271056702,
+    "order_lines": 8491963120561359333,
+    "hourly_activity": 1290445525498771006,
+    "daily_category_activity": 8107846385239824033,
+    "promo_performance": 2030567161521629324,
+    "promo_baseline_days": 3816199973862240742,
+    "finance_corrections": 1198061665389961235
   },
   "tables": {
     "events": {
-      "rows_reference": 4921743,
-      "rows_reprocessed": 4921743,
+      "rows_reference": 4951418,
+      "rows_reprocessed": 4951418,
       "rows_only_in_reference": 0,
       "rows_only_in_reprocessed": 0,
       "other_month_files_reference": 29,
       "other_month_files_identical": true
     },
     "order_lines": {
-      "rows_reference": 233301,
-      "rows_reprocessed": 233301,
+      "rows_reference": 233853,
+      "rows_reprocessed": 233853,
       "rows_only_in_reference": 0,
       "rows_only_in_reprocessed": 0,
       "other_month_files_reference": 23,
@@ -56,14 +56,14 @@
       "rows_only_in_reprocessed": 0
     },
     "promo_baseline_days": {
-      "rows_reference": 551,
-      "rows_reprocessed": 551,
+      "rows_reference": 566,
+      "rows_reprocessed": 566,
       "rows_only_in_reference": 0,
       "rows_only_in_reprocessed": 0
     },
     "finance_corrections": {
-      "rows_reference": 1955,
-      "rows_reprocessed": 1955,
+      "rows_reference": 1891,
+      "rows_reprocessed": 1891,
       "rows_only_in_reference": 0,
       "rows_only_in_reprocessed": 0
     }

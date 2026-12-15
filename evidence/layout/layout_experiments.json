@@ -1,12 +1,12 @@
 {
   "sample_from": "2026-04-01 00:00:00",
-  "sample_to": "2026-10-01 00:32:09",
+  "sample_to": "2026-10-01 00:25:20",
   "q90_from": "2026-07-03 00:00:00",
   "promo": {
     "promo_code": "FS2604A",
-    "category": "Groceries",
-    "starts_at": "2026-04-06 18:00:00",
-    "ends_at": "2026-04-06 20:00:00"
+    "category": "Fashion",
+    "starts_at": "2026-04-09 20:00:00",
+    "ends_at": "2026-04-09 22:00:00"
   },
   "repeats": 3,
   "variants": {
@@ -14,46 +14,46 @@
       "description": "raw platform exports as delivered (micro-batches, snappy)",
       "shape": {
         "data_files": 186,
-        "bytes": 536758012
+        "bytes": 537559932
       },
       "queries": {
         "adwoa_90d": {
-          "median_s": 3.42,
+          "median_s": 3.52,
           "runs_s": [
-            3.66,
-            3.42,
-            2.63
+            5.13,
+            3.35,
+            3.52
           ],
           "files_read": 186,
           "files_skipped": 0,
-          "bytes_in_files_read": 536766054,
-          "rows_out_of_scan": 16048454,
+          "bytes_in_files_read": 537604915,
+          "rows_out_of_scan": 16059699,
           "tasks": 14
         },
         "promo_2h": {
-          "median_s": 0.74,
+          "median_s": 0.63,
           "runs_s": [
-            0.65,
-            0.74,
-            0.88
+            0.62,
+            0.7,
+            0.63
           ],
           "files_read": 186,
           "files_skipped": 0,
-          "bytes_in_files_read": 536766054,
-          "rows_out_of_scan": 698040,
+          "bytes_in_files_read": 537604915,
+          "rows_out_of_scan": 966840,
           "tasks": 14
         },
         "full_scan": {
-          "median_s": 3.08,
+          "median_s": 3.12,
           "runs_s": [
-            3.26,
-            3.08,
-            2.67
+            3.48,
+            3.04,
+            3.12
           ],
           "files_read": 186,
           "files_skipped": 0,
-          "bytes_in_files_read": 536766054,
-          "rows_out_of_scan": 31597310,
+          "bytes_in_files_read": 537604915,
+          "rows_out_of_scan": 31622692,
           "tasks": 14
         }
       }
@@ -61,150 +61,150 @@
     "months_zstd_sorted_128mb": {
       "description": "production v1 layout",
       "shape": {
-        "data_files": 11,
-        "bytes": 499169473,
-        "avg_file_mb": 45.4
+        "data_files": 12,
+        "bytes": 499461300,
+        "avg_file_mb": 41.6
       },
-      "write_s": 136.1,
+      "write_s": 176.6,
       "queries": {
         "adwoa_90d": {
-          "median_s": 1.53,
+          "median_s": 1.72,
           "runs_s": [
-            1.75,
-            1.48,
-            1.53
+            1.92,
+            1.62,
+            1.72
           ],
-          "files_read": 6,
+          "files_read": 7,
           "files_skipped": 5,
-          "bytes_in_files_read": 258858085,
-          "rows_out_of_scan": 16341740,
-          "tasks": 11
+          "bytes_in_files_read": 258379172,
+          "rows_out_of_scan": 16352051,
+          "tasks": 15
         },
         "promo_2h": {
-          "median_s": 0.29,
+          "median_s": 0.36,
           "runs_s": [
-            0.31,
-            0.27,
-            0.29
+            0.36,
+            0.34,
+            0.41
           ],
           "files_read": 1,
-          "files_skipped": 10,
-          "bytes_in_files_read": 77988670,
-          "rows_out_of_scan": 4918660,
+          "files_skipped": 11,
+          "bytes_in_files_read": 78697573,
+          "rows_out_of_scan": 4948750,
           "tasks": 3
         },
         "full_scan": {
-          "median_s": 0.79,
+          "median_s": 1.16,
           "runs_s": [
-            1.26,
-            0.78,
-            0.79
+            1.13,
+            1.45,
+            1.16
           ],
-          "files_read": 11,
+          "files_read": 12,
           "files_skipped": 0,
-          "bytes_in_files_read": 499169473,
-          "rows_out_of_scan": 31575936,
-          "tasks": 21
+          "bytes_in_files_read": 499461300,
+          "rows_out_of_scan": 31599681,
+          "tasks": 25
         }
       }
     },
     "days_zstd_sorted_128mb": {
       "description": "daily partitions (migration M001, recent data)",
       "shape": {
-        "data_files": 188,
-        "bytes": 472471058,
+        "data_files": 189,
+        "bytes": 476490132,
         "avg_file_mb": 2.5
       },
-      "write_s": 138.6,
+      "write_s": 188.4,
       "queries": {
         "adwoa_90d": {
-          "median_s": 1.83,
+          "median_s": 1.79,
           "runs_s": [
-            1.83,
-            1.59,
-            1.88
+            2.1,
+            1.79,
+            1.64
           ],
-          "files_read": 93,
+          "files_read": 94,
           "files_skipped": 95,
-          "bytes_in_files_read": 239592765,
-          "rows_out_of_scan": 16024591,
-          "tasks": 49
+          "bytes_in_files_read": 241851235,
+          "rows_out_of_scan": 16035231,
+          "tasks": 51
         },
         "promo_2h": {
-          "median_s": 0.15,
+          "median_s": 0.22,
           "runs_s": [
-            0.16,
-            0.15,
-            0.15
+            0.22,
+            0.31,
+            0.21
           ],
           "files_read": 1,
-          "files_skipped": 187,
-          "bytes_in_files_read": 3423580,
-          "rows_out_of_scan": 250997,
+          "files_skipped": 188,
+          "bytes_in_files_read": 3512943,
+          "rows_out_of_scan": 257449,
           "tasks": 3
         },
         "full_scan": {
           "median_s": 1.38,
           "runs_s": [
-            1.44,
-            1.07,
+            2.08,
+            1.17,
             1.38
           ],
-          "files_read": 188,
+          "files_read": 189,
           "files_skipped": 0,
-          "bytes_in_files_read": 472471058,
-          "rows_out_of_scan": 31575936,
-          "tasks": 97
+          "bytes_in_files_read": 476490132,
+          "rows_out_of_scan": 31599681,
+          "tasks": 99
         }
       }
     },
     "unpartitioned_zstd_sorted_128mb": {
       "description": "no partitioning, sorted",
       "shape": {
-        "data_files": 5,
-        "bytes": 502613926,
-        "avg_file_mb": 100.5
+        "data_files": 6,
+        "bytes": 503733266,
+        "avg_file_mb": 84.0
       },
-      "write_s": 137.7,
+      "write_s": 150.0,
       "queries": {
         "adwoa_90d": {
-          "median_s": 1.49,
+          "median_s": 1.66,
           "runs_s": [
-            1.46,
+            1.84,
             1.66,
-            1.49
+            1.59
           ],
-          "files_read": 3,
+          "files_read": 4,
           "files_skipped": 2,
-          "bytes_in_files_read": 283047548,
-          "rows_out_of_scan": 17783215,
-          "tasks": 7
+          "bytes_in_files_read": 315283758,
+          "rows_out_of_scan": 19742256,
+          "tasks": 9
         },
         "promo_2h": {
-          "median_s": 0.42,
+          "median_s": 0.33,
           "runs_s": [
-            0.42,
-            0.39,
-            0.42
+            0.36,
+            0.33,
+            0.32
           ],
           "files_read": 1,
-          "files_skipped": 4,
-          "bytes_in_files_read": 110134102,
-          "rows_out_of_scan": 6920497,
+          "files_skipped": 5,
+          "bytes_in_files_read": 94224482,
+          "rows_out_of_scan": 5916241,
           "tasks": 3
         },
         "full_scan": {
-          "median_s": 0.83,
+          "median_s": 0.9,
           "runs_s": [
-            0.83,
-            0.99,
-            0.82
+            1.02,
+            0.9,
+            0.86
           ],
-          "files_read": 5,
+          "files_read": 6,
           "files_skipped": 0,
-          "bytes_in_files_read": 502613926,
-          "rows_out_of_scan": 31575936,
-          "tasks": 11
+          "bytes_in_files_read": 503733266,
+          "rows_out_of_scan": 31599681,
+          "tasks": 13
         }
       }
     },
@@ -212,48 +212,48 @@
       "description": "no sort order within files",
       "shape": {
         "data_files": 7,
-        "bytes": 502700219,
-        "avg_file_mb": 71.8
+        "bytes": 531038760,
+        "avg_file_mb": 75.9
       },
-      "write_s": 95.3,
+      "write_s": 104.1,
       "queries": {
         "adwoa_90d": {
-          "median_s": 1.65,
+          "median_s": 2.42,
           "runs_s": [
-            1.65,
-            1.64,
-            1.69
+            2.71,
+            2.33,
+            2.42
           ],
           "files_read": 4,
           "files_skipped": 3,
-          "bytes_in_files_read": 260453054,
-          "rows_out_of_scan": 16341740,
+          "bytes_in_files_read": 275324448,
+          "rows_out_of_scan": 16352051,
           "tasks": 9
         },
         "promo_2h": {
-          "median_s": 0.3,
+          "median_s": 0.51,
           "runs_s": [
-            0.29,
-            0.3,
-            0.3
+            0.55,
+            0.51,
+            0.51
           ],
           "files_read": 1,
           "files_skipped": 6,
-          "bytes_in_files_read": 77981112,
-          "rows_out_of_scan": 4918660,
+          "bytes_in_files_read": 83137481,
+          "rows_out_of_scan": 4948750,
           "tasks": 3
         },
         "full_scan": {
-          "median_s": 0.89,
+          "median_s": 1.23,
           "runs_s": [
-            0.89,
-            0.95,
-            0.89
+            1.37,
+            1.23,
+            1.17
           ],
           "files_read": 7,
           "files_skipped": 0,
-          "bytes_in_files_read": 502700219,
-          "rows_out_of_scan": 31575936,
+          "bytes_in_files_read": 531038760,
+          "rows_out_of_scan": 31599681,
           "tasks": 15
         }
       }
@@ -261,150 +261,150 @@
     "months_snappy_sorted_128mb": {
       "description": "snappy instead of zstd",
       "shape": {
-        "data_files": 12,
-        "bytes": 699414181,
-        "avg_file_mb": 58.3
+        "data_files": 13,
+        "bytes": 695065527,
+        "avg_file_mb": 53.5
       },
-      "write_s": 135.3,
+      "write_s": 163.4,
       "queries": {
         "adwoa_90d": {
-          "median_s": 1.41,
+          "median_s": 1.96,
           "runs_s": [
-            1.27,
-            1.41,
-            1.46
+            1.96,
+            1.87,
+            2.15
           ],
           "files_read": 7,
-          "files_skipped": 5,
-          "bytes_in_files_read": 362019041,
-          "rows_out_of_scan": 16341740,
-          "tasks": 13
+          "files_skipped": 6,
+          "bytes_in_files_read": 360612247,
+          "rows_out_of_scan": 16352051,
+          "tasks": 15
         },
         "promo_2h": {
-          "median_s": 0.3,
+          "median_s": 0.31,
           "runs_s": [
-            0.3,
-            0.3,
-            0.26
+            0.28,
+            0.31,
+            0.34
           ],
           "files_read": 1,
-          "files_skipped": 11,
-          "bytes_in_files_read": 109424394,
-          "rows_out_of_scan": 4918660,
+          "files_skipped": 12,
+          "bytes_in_files_read": 98907022,
+          "rows_out_of_scan": 4441602,
           "tasks": 3
         },
         "full_scan": {
-          "median_s": 1.02,
+          "median_s": 1.1,
           "runs_s": [
-            1.39,
-            1.02,
-            0.98
+            1.15,
+            1.1,
+            0.89
           ],
-          "files_read": 12,
+          "files_read": 13,
           "files_skipped": 0,
-          "bytes_in_files_read": 699414181,
-          "rows_out_of_scan": 31575936,
-          "tasks": 23
+          "bytes_in_files_read": 695065527,
+          "rows_out_of_scan": 31599681,
+          "tasks": 25
         }
       }
     },
     "months_gzip_sorted_128mb": {
       "description": "gzip instead of zstd",
       "shape": {
-        "data_files": 11,
-        "bytes": 492663582,
-        "avg_file_mb": 44.8
+        "data_files": 12,
+        "bytes": 493204691,
+        "avg_file_mb": 41.1
       },
-      "write_s": 153.5,
+      "write_s": 186.6,
       "queries": {
         "adwoa_90d": {
-          "median_s": 1.36,
+          "median_s": 2.02,
           "runs_s": [
-            1.45,
-            1.36,
-            1.34
+            2.03,
+            2.02,
+            1.81
           ],
-          "files_read": 6,
+          "files_read": 7,
           "files_skipped": 5,
-          "bytes_in_files_read": 255470687,
-          "rows_out_of_scan": 16341740,
-          "tasks": 11
+          "bytes_in_files_read": 255186535,
+          "rows_out_of_scan": 16352051,
+          "tasks": 15
         },
         "promo_2h": {
-          "median_s": 0.34,
+          "median_s": 0.37,
           "runs_s": [
+            0.36,
             0.37,
-            0.34,
-            0.33
+            0.38
           ],
           "files_read": 1,
-          "files_skipped": 10,
-          "bytes_in_files_read": 76919043,
-          "rows_out_of_scan": 4918660,
+          "files_skipped": 11,
+          "bytes_in_files_read": 77523229,
+          "rows_out_of_scan": 4948750,
           "tasks": 3
         },
         "full_scan": {
-          "median_s": 0.77,
+          "median_s": 1.03,
           "runs_s": [
-            0.76,
-            0.91,
-            0.77
+            1.03,
+            0.79,
+            1.12
           ],
-          "files_read": 11,
+          "files_read": 12,
           "files_skipped": 0,
-          "bytes_in_files_read": 492663582,
-          "rows_out_of_scan": 31575936,
-          "tasks": 21
+          "bytes_in_files_read": 493204691,
+          "rows_out_of_scan": 31599681,
+          "tasks": 25
         }
       }
     },
     "days_zstd_unsorted_8mb": {
       "description": "many small files (what un-compacted daily writes leave)",
       "shape": {
-        "data_files": 184,
-        "bytes": 472068619,
+        "data_files": 186,
+        "bytes": 490892280,
         "avg_file_mb": 2.6
       },
-      "write_s": 107.7,
+      "write_s": 112.5,
       "queries": {
         "adwoa_90d": {
-          "median_s": 1.69,
+          "median_s": 2.66,
           "runs_s": [
-            2.39,
-            1.69,
-            1.49
+            2.66,
+            2.82,
+            2.58
           ],
-          "files_read": 91,
+          "files_read": 93,
           "files_skipped": 93,
-          "bytes_in_files_read": 239296542,
-          "rows_out_of_scan": 16024591,
-          "tasks": 49
+          "bytes_in_files_read": 249112114,
+          "rows_out_of_scan": 16035231,
+          "tasks": 51
         },
         "promo_2h": {
-          "median_s": 0.13,
+          "median_s": 0.21,
           "runs_s": [
-            0.14,
-            0.13,
-            0.13
+            0.2,
+            0.21,
+            0.24
           ],
           "files_read": 1,
-          "files_skipped": 183,
-          "bytes_in_files_read": 3423580,
-          "rows_out_of_scan": 250997,
+          "files_skipped": 185,
+          "bytes_in_files_read": 3787838,
+          "rows_out_of_scan": 257449,
           "tasks": 3
         },
         "full_scan": {
-          "median_s": 1.28,
+          "median_s": 1.81,
           "runs_s": [
-            2.47,
-            1.28,
-            1.24
+            1.81,
+            1.5,
+            1.92
           ],
-          "files_read": 184,
+          "files_read": 186,
           "files_skipped": 0,
-          "bytes_in_files_read": 472068619,
-          "rows_out_of_scan": 31575936,
-          "tasks": 95
+          "bytes_in_files_read": 490892280,
+          "rows_out_of_scan": 31599681,
+          "tasks": 99
         }
       }
     }

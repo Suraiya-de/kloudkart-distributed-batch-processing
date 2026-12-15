@@ -1,0 +1,39 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+01:11:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+01:11:34 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[reprocess_month-20261215T011138Z-5ddc65] started (reprocess_month, profile=tuned, data=/home/jovyan/data/history, env=prod)
+[reprocess_month-20261215T011138Z-5ddc65] -> schema_migrations
+[reprocess_month-20261215T011138Z-5ddc65] <- schema_migrations 0.7s
+[reprocess_month-20261215T011138Z-5ddc65] -> discover_and_validate_sources
+[reprocess_month-20261215T011138Z-5ddc65] <- discover_and_validate_sources 8.6s
+[reprocess_month-20261215T011138Z-5ddc65] -> open_staging_branches
+[reprocess_month-20261215T011138Z-5ddc65] <- open_staging_branches 0.1s
+[reprocess_month-20261215T011138Z-5ddc65] -> reference
+[reprocess_month-20261215T011138Z-5ddc65] <- reference 2.7s
+[reprocess_month-20261215T011138Z-5ddc65] -> events
+[reprocess_month-20261215T011138Z-5ddc65] <- events 66.2s
+[reprocess_month-20261215T011138Z-5ddc65] -> order_lines
+[reprocess_month-20261215T011138Z-5ddc65] <- order_lines 62.8s
+[reprocess_month-20261215T011138Z-5ddc65] -> finance_corrections
+[reprocess_month-20261215T011138Z-5ddc65] <- finance_corrections 31.6s
+[reprocess_month-20261215T011138Z-5ddc65] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=4 threshold=10 a single-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.7489351535257173 threshold=0.5 a vocabulary change would collapse this
+   [ok  ] event_price_within_list_price_band: observed=0.9995347947257487 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.13677823247937806 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=7.515124187427197e-06 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock skew or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphans or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[reprocess_month-20261215T011138Z-5ddc65] <- reconcile_and_quality_gate 7.9s
+[reprocess_month-20261215T011138Z-5ddc65] -> marts
+[reprocess_month-20261215T011138Z-5ddc65] <- marts 35.8s
+[reprocess_month-20261215T011138Z-5ddc65] -> publish
+[reprocess_month-20261215T011138Z-5ddc65] published 10 tables
+[reprocess_month-20261215T011138Z-5ddc65] <- publish 1.1s
+[reprocess_month-20261215T011138Z-5ddc65] succeeded in 220.4s

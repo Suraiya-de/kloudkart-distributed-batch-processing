@@ -1,0 +1,28 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+02:59:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+months_zstd_unsorted_128mb: wrote {'data_files': 7, 'bytes': 531038760, 'avg_file_mb': 75.9} in 104.1s
+  months_zstd_unsorted_128mb         adwoa_90d     2.42s      275.3 MB in 4 files (skipped 3), 16,352,051 rows scanned
+  months_zstd_unsorted_128mb         promo_2h      0.51s       83.1 MB in 1 files (skipped 6), 4,948,750 rows scanned
+  months_zstd_unsorted_128mb         full_scan     1.23s      531.0 MB in 7 files (skipped 0), 31,599,681 rows scanned
+months_snappy_sorted_128mb: wrote {'data_files': 13, 'bytes': 695065527, 'avg_file_mb': 53.5} in 163.4s
+  months_snappy_sorted_128mb         adwoa_90d     1.96s      360.6 MB in 7 files (skipped 6), 16,352,051 rows scanned
+  months_snappy_sorted_128mb         promo_2h      0.31s       98.9 MB in 1 files (skipped 12), 4,441,602 rows scanned
+  months_snappy_sorted_128mb         full_scan     1.10s      695.1 MB in 13 files (skipped 0), 31,599,681 rows scanned
+months_gzip_sorted_128mb: wrote {'data_files': 12, 'bytes': 493204691, 'avg_file_mb': 41.1} in 186.6s
+  months_gzip_sorted_128mb           adwoa_90d     2.02s      255.2 MB in 7 files (skipped 5), 16,352,051 rows scanned
+  months_gzip_sorted_128mb           promo_2h      0.37s       77.5 MB in 1 files (skipped 11), 4,948,750 rows scanned
+  months_gzip_sorted_128mb           full_scan     1.03s      493.2 MB in 12 files (skipped 0), 31,599,681 rows scanned
+days_zstd_unsorted_8mb: wrote {'data_files': 186, 'bytes': 490892280, 'avg_file_mb': 2.6} in 112.5s
+  days_zstd_unsorted_8mb             adwoa_90d     2.66s      249.1 MB in 93 files (skipped 93), 16,035,231 rows scanned
+  days_zstd_unsorted_8mb             promo_2h      0.21s        3.8 MB in 1 files (skipped 185), 257,449 rows scanned
+  days_zstd_unsorted_8mb             full_scan     1.81s      490.9 MB in 186 files (skipped 0), 31,599,681 rows scanned
+| variant | files | size MB | avg file MB | write s | adwoa_90d: s / MB in files read / files / M rows scanned | promo_2h: s / MB in files read / files / M rows scanned | full_scan: s / MB in files read / files / M rows scanned |
+|---|---|---|---|---|---|---|---|
+| raw_exports | 186 | 538 | 2.89 | - | 3.52 / 538 / 186 / 16.1 | 0.63 / 538 / 186 / 1.0 | 3.12 / 538 / 186 / 31.6 |
+| months_zstd_sorted_128mb | 12 | 499 | 41.6 | 176.6 | 1.72 / 258 / 7 / 16.4 | 0.36 / 79 / 1 / 4.9 | 1.16 / 499 / 12 / 31.6 |
+| days_zstd_sorted_128mb | 189 | 476 | 2.5 | 188.4 | 1.79 / 242 / 94 / 16.0 | 0.22 / 4 / 1 / 0.3 | 1.38 / 476 / 189 / 31.6 |
+| unpartitioned_zstd_sorted_128mb | 6 | 504 | 84.0 | 150.0 | 1.66 / 315 / 4 / 19.7 | 0.33 / 94 / 1 / 5.9 | 0.9 / 504 / 6 / 31.6 |
+| months_zstd_unsorted_128mb | 7 | 531 | 75.9 | 104.1 | 2.42 / 275 / 4 / 16.4 | 0.51 / 83 / 1 / 4.9 | 1.23 / 531 / 7 / 31.6 |
+| months_snappy_sorted_128mb | 13 | 695 | 53.5 | 163.4 | 1.96 / 361 / 7 / 16.4 | 0.31 / 99 / 1 / 4.4 | 1.1 / 695 / 13 / 31.6 |
+| months_gzip_sorted_128mb | 12 | 493 | 41.1 | 186.6 | 2.02 / 255 / 7 / 16.4 | 0.37 / 78 / 1 / 4.9 | 1.03 / 493 / 12 / 31.6 |
+| days_zstd_unsorted_8mb | 186 | 491 | 2.6 | 112.5 | 2.66 / 249 / 93 / 16.0 | 0.21 / 4 / 1 / 0.3 | 1.81 / 491 / 186 / 31.6 |
