@@ -201,7 +201,7 @@ more than seconds.
 | target | measured | runs | verdict |
 |---|---|---|---|
 | full rebuild < 20 min | **18 min 4 s** job time (`cohort_1`) | `rebuild-20261214T122726Z-731b6d` | met, 1 min 56 s to spare |
-| one month < 3 min, other months untouched | **185–229 s** in 8 of 9 runs (median 201 s), one outlier at 311 s (`cohort_1`, quiet machine; 2025-11 x4, 2026-02 x2, 2026-03 x3, the last three being the verification runs). The earlier history ran 152–169 s. | `evidence/runs/prod/reprocess_month-2026121*` | **missed, narrowly** (best 185 s) |
+| one month < 3 min, other months untouched | **185–229 s** in 8 of 9 runs (median 201 s), one outlier at 311 s (`cohort_1`, quiet machine; 2025-11 x4, 2026-02 x2, 2026-03 x3, the last three being the verification runs). The earlier history ran 152–169 s. | `evidence/runs/prod/reprocess_month-20261215T*` (the earlier history ran 152–169 s; those records are not kept) | **missed, narrowly** (best 185 s) |
 | month = full rebuild for that month | identical row-for-row for 2025-11, 2026-02, 2026-03 (re-verified on `cohort_1`); files of every other month unchanged | `make verify-month`, `evidence/verify/prod/` | met |
 
 The first full rebuild (before the fixes in §3) took 29 min 23 s (1,763 s) under host
