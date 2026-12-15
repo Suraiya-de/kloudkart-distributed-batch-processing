@@ -1,36 +1,26 @@
-"""Apply pending schema/layout migrations to the existing tables.
+# Entry script: apply pending schema/layout migrations to the existing tables (make migrate).
+# Each migration runs once, is recorded in audit.schema_migrations, and the job holds the pipeline lock.
+import json  # prints the migration results as JSON
+import sys  # gives access to the module search path
 
-    make migrate
+sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-Each migration (kloudkart/migrations.py) runs once and is recorded in
-audit.schema_migrations. They change table metadata (partition spec, columns)
-and touch only the data they must (the last 90 days of events; the files that
-hold corrected order lines), never the whole history. Holds the pipeline lock.
+from kloudkart import cli, migrations  # noqa: E402  # command-line helpers and the migration definitions
 
-Builds apply pending migrations themselves as their first phase, so the tables
-always match the code; this job exists to apply (and measure) a requirement
-change on its own, without a rebuild.
-"""
-
-import json
-import sys
-
-sys.path.insert(0, "/home/jovyan/work")
-
-from kloudkart import cli, migrations  # noqa: E402
+DESCRIPTION = "Apply pending schema/layout migrations to the existing tables."  # first line of the old docstring, used for --help
 
 
-def main() -> int:
-    ns = cli.parser(__doc__.splitlines()[0]).parse_args()
-    spark, s, ctx = cli.start("migrate", ns)
-    with ctx:
-        todo = migrations.pending(spark, s)
-        print(f"{len(todo)} pending: {[m.id for m in todo]}")
-        with ctx.phase("migrations"):
-            ctx.facts["migrations"] = migrations.apply_pending(spark, s, ctx.run_id)
-    print(json.dumps(ctx.facts["migrations"], indent=2, default=str))
-    return 0
+def main() -> int:  # applies pending migrations and returns the process exit code
+    ns = cli.parser(DESCRIPTION).parse_args()  # builds the standard argument parser and reads the command line
+    spark, s, ctx = cli.start("migrate", ns)  # starts the Spark session, the settings and the run context
+    with ctx:  # holds the pipeline lock and records the run's end status on exit
+        todo = migrations.pending(spark, s)  # finds the migrations not yet recorded as applied
+        print(f"{len(todo)} pending: {[m.id for m in todo]}")  # tells the operator what is about to run
+        with ctx.phase("migrations"):  # times this step as a named phase of the run
+            ctx.facts["migrations"] = migrations.apply_pending(spark, s, ctx.run_id)  # applies them and keeps the result as a run fact
+    print(json.dumps(ctx.facts["migrations"], indent=2, default=str))  # shows what was applied
+    return 0  # success
 
 
-if __name__ == "__main__":
-    cli.exit_code(main)
+if __name__ == "__main__":  # only when executed as a script, not when imported
+    cli.exit_code(main)  # turns main()'s result into the process exit code

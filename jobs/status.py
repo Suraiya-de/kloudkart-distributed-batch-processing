@@ -1,86 +1,36 @@
-"""Answer the on-call questions: did the last run finish, and what is published?
+# Entry script: did the last run finish, and what is published? (make status / make reconcile)
+# Read-only and lock-free, so it is safe to run while another job is running.
+import argparse  # command-line parsing for this read-only job
+import sys  # module search path and exit code
 
-    make status                 # runs, killed runs, main vs staging per table
-    make reconcile              # + row reconciliation of the last good run
+sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-Read-only and lock-free: safe to run while another job is running.
-"""
+from jobs.status_parts.published import print_published  # noqa: E402  # main vs staging report
+from jobs.status_parts.quality import print_audit  # noqa: E402  # tags, quality and reconciliation report
+from jobs.status_parts.runs import print_runs  # noqa: E402  # recent runs report
+from kloudkart import config as C  # noqa: E402  # settings loader
+from kloudkart.spark import build_session  # noqa: E402  # builds the Spark session
 
-import argparse
-import sys
-
-sys.path.insert(0, "/home/jovyan/work")
-
-from pyspark.sql import functions as F  # noqa: E402
-
-from kloudkart import config as C  # noqa: E402
-from kloudkart.spark import build_session  # noqa: E402
-from kloudkart.tables import PUBLISHED_TABLES  # noqa: E402
+DESCRIPTION = "Answer the on-call questions: did the last run finish, and what is published?"  # first line of the old docstring, used for --help
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--reconciliation", action="store_true")
-    ap.add_argument("--runs", type=int, default=10)
-    ns = ap.parse_args()
-    s = C.load_settings()
-    spark = build_session("kk-status", "default")
-    if not spark.catalog.tableExists(s.table("runs")):
-        print("No pipeline tables yet: run `make rebuild`.")
-        return 0
+def main() -> int:  # prints the status report and returns the process exit code
+    ap = argparse.ArgumentParser(description=DESCRIPTION)  # parser with the help text
+    ap.add_argument("--reconciliation", action="store_true")  # also print reconciliation per month
+    ap.add_argument("--runs", type=int, default=10)  # how many recent runs to list
+    ns = ap.parse_args()  # reads the command line
+    s = C.load_settings()  # loads the project settings
+    spark = build_session("kk-status", "default")  # starts Spark with the default profile
+    if not spark.catalog.tableExists(s.table("runs")):  # nothing has been built yet
+        print("No pipeline tables yet: run `make rebuild`.")  # tells the operator what to do first
+        return 0  # nothing more to report
 
-    runs = spark.table(s.table("runs"))
-    ends = runs.filter("status != 'running'").select(
-        "ingest_run_id", F.col("status").alias("end_status"), "finished_at", "seconds",
-        F.col("message").alias("end_message"))
-    summary = (runs.filter("status = 'running'").select("ingest_run_id", "job", "started_at", "args")
-               .join(ends, "ingest_run_id", "left")
-               .withColumn("outcome", F.coalesce("end_status", F.lit(
-                   "NO END RECORD: killed or still running")))
-               .orderBy(F.desc("started_at")))
-    print("\n== Last runs (a run with no end record was killed, or is running now)")
-    summary.select("started_at", "job", "ingest_run_id", "outcome", "seconds",
-                   F.substring("end_message", 1, 120).alias("message")) \
-           .show(ns.runs, truncate=False)
-
-    print("== Published (main) vs staging, per table")
-    rows = []
-    for name in PUBLISHED_TABLES:
-        t = s.table(name)
-        if not spark.catalog.tableExists(t):
-            continue        # not created yet: pending migration (`make migrate`)
-        refs = {r["name"]: r["snapshot_id"] for r in spark.table(f"{t}.refs").collect()}
-        main, staging = refs.get("main"), refs.get(C.STAGING_BRANCH)
-        snap = spark.table(f"{t}.snapshots").filter(F.col("snapshot_id") == main) \
-                    .select("committed_at", "operation",
-                            F.col("summary")["kk.run_id"].alias("run")).first()
-        state = ("in sync" if main == staging else
-                 "STAGING AHEAD: unpublished writes (failed or running job)"
-                 if staging else "no staging branch")
-        rows.append((name, main, snap["committed_at"] if snap else None,
-                     snap["operation"] if snap else None, state))
-    spark.createDataFrame(rows, "table string, main_snapshot bigint, committed_at timestamp, "
-                                "operation string, staging string").show(truncate=False)
-
-    tags = spark.table(f"{s.table('order_lines')}.refs").filter("type = 'TAG'")
-    print("== Audit tags on order_lines (time travel: VERSION AS OF '<tag>')")
-    tags.select("name", "snapshot_id", "max_reference_age_in_ms").show(truncate=False)
-
-    last_ok = runs.filter("status = 'succeeded'").orderBy(F.desc("finished_at")).first()
-    if last_ok:
-        rid = last_ok["ingest_run_id"]
-        print(f"== Data-quality results of last successful run {rid}")
-        spark.table(s.table("dq_results")).filter(F.col("ingest_run_id") == rid) \
-             .select("check_name", "severity", "passed", "observed", "threshold") \
-             .show(50, truncate=False)
-        rec = spark.table(s.table("reconciliation")).filter(F.col("ingest_run_id") == rid)
-        print(f"== Reconciliation totals of {rid} (unexplained must be 0)")
-        rec.groupBy("source").pivot("stage").agg(F.sum("rows")).show(truncate=False)
-        if ns.reconciliation:
-            rec.groupBy("source", "period_month").pivot("stage").agg(F.sum("rows")) \
-               .orderBy("source", "period_month").show(200, truncate=False)
-    return 0
+    runs = spark.table(s.table("runs"))  # the audit run log
+    print_runs(runs, ns.runs)  # recent runs and their outcomes
+    print_published(spark, s)  # main vs staging per table
+    print_audit(spark, s, runs, ns.reconciliation)  # audit tags, quality and reconciliation
+    return 0  # success
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__ == "__main__":  # only when executed as a script, not when imported
+    sys.exit(main())  # passes main()'s result to the process exit code

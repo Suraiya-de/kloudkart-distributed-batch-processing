@@ -1,27 +1,21 @@
-"""Full rebuild of the curated history and marts from the raw exports.
+# Entry script: full rebuild of the curated history and marts from the raw exports (make rebuild).
+# Safe to re-run: replaces rows in one published step; nothing is visible to readers until every check has passed.
+import sys  # gives access to the module search path
 
-    make rebuild                       # full history, tuned profile
-    make rebuild PROFILE=default       # same job with Spark's defaults (tuning baseline)
+sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-Safe to re-run at any time: it replaces the tables' rows in one published
-step and keeps their history, so the previous state stays reachable by time
-travel. Nothing becomes visible to readers until every check has passed.
-"""
+from kloudkart import cli, pipeline  # noqa: E402  # command-line helpers and the pipeline that does the work
 
-import sys
-
-sys.path.insert(0, "/home/jovyan/work")
-
-from kloudkart import cli, pipeline  # noqa: E402
+DESCRIPTION = "Full rebuild of the curated history and marts from the raw exports."  # first line of the old docstring, used for --help
 
 
-def main() -> int:
-    ns = cli.parser(__doc__.splitlines()[0]).parse_args()
-    spark, _, ctx = cli.start("rebuild", ns)
-    with ctx:
-        pipeline.run(spark, ctx, scope=None)
-    return 0
+def main() -> int:  # runs the whole-history rebuild and returns the process exit code
+    ns = cli.parser(DESCRIPTION).parse_args()  # builds the standard argument parser and reads the command line
+    spark, _, ctx = cli.start("rebuild", ns)  # starts the Spark session and the run context (lock, run record)
+    with ctx:  # holds the pipeline lock and records the run's end status on exit
+        pipeline.run(spark, ctx, scope=None)  # scope=None means the whole history, not a single month
+    return 0  # success
 
 
-if __name__ == "__main__":
-    cli.exit_code(main)
+if __name__ == "__main__":  # only when executed as a script, not when imported
+    cli.exit_code(main)  # turns main()'s result into the process exit code
