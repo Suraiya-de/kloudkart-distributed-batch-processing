@@ -40,7 +40,7 @@ def orders_final(ns, lo) -> str:  # curated order lines and their Parquet export
         "        WHERE rn = 1;\n"  # keeps only the newest export of each line
         "\n"  # blank line between statements
         "        COPY (SELECT *, strftime(order_ts, '%Y-%m')"  # writes the order lines as Parquet partitioned by month
-        " month FROM order_lines)\n"  # rest of the same SQL line
+        " AS month FROM order_lines)\n"  # rest of the same SQL line (AS is required: DuckDB 1.4 rejects a bare month alias)
         f"          TO '{ns.out}/order_lines' (FORMAT parquet, COMPRESSION"  # (continued) zstd compressed
         " zstd, PARTITION_BY (month));\n    "  # rest of the same SQL line
     )  # end of the SQL text

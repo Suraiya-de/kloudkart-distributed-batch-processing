@@ -39,6 +39,8 @@ if ($args.Count -ge 2) { $Rest = @($args[1..($args.Count - 1)] | ForEach-Object 
 . "$PSScriptRoot\kk\cmd_jobs.ps1"  # package, rebuild, month, verify-month and rollback commands
 . "$PSScriptRoot\kk\cmd_admin.ps1"  # maintenance, reports and benchmark commands
 . "$PSScriptRoot\kk\cmd_test.ps1"  # dependency install and unit-test commands
+. "$PSScriptRoot\kk\bench.ps1"  # the benchmark parts, then cmd_bench.ps1 below uses them
+. "$PSScriptRoot\kk\cmd_bench.ps1"  # benchmark commands: generate-scales, pandas-baseline, single-machine, tuning-ladder
 . "$PSScriptRoot\kk\dispatch.ps1"  # Invoke-KkDispatch: finds the group that runs the typed command
 Invoke-KkStartup  # prints help or checks .env (may end the launcher)
 Invoke-KkDispatch  # runs the typed command or reports it as unknown

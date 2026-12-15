@@ -13,7 +13,7 @@ def promo_a() -> str:  # excluded days, season macro and windows
         "                                       WHEN month(x) = 1 AND day(x) <= 10 THEN 'lull'\n"  # peak season: 1 to 24 December
         "                                       ELSE 'normal' END;\n"  # lull: 1 to 10 January
         "        CREATE TABLE windows AS\n"  # every other day is normal
-        "          SELECT promo_code, category, starts_at, ends_at, 0 off FROM promos\n"  # creates the comparison windows
+        "          SELECT promo_code, category, starts_at, ends_at, 0 AS off FROM promos\n"  # creates the comparison windows
         "          UNION ALL\n"  # the promotions' own windows with offset 0
         "          SELECT p.promo_code, p.category, p.starts_at +"  # and the same windows shifted by whole weeks
         " to_days(k * 7), p.ends_at + to_days(k * 7), k * 7\n"  # rest of the same SQL line

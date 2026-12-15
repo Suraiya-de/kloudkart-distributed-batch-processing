@@ -5,7 +5,7 @@ def promo_b(ns) -> str:  # per-window sums and the final promotion table
     return (  # the SQL is the concatenation of the lines below
         "        CREATE TABLE w_sum AS\n"  # creates the event sums per window
         "          SELECT w.promo_code, w.off,\n"  # promo and offset, then views
-        "                 coalesce(sum(e.views), 0) views, coalesce(sum(e.cart_adds), 0) cart_adds,\n"  # cart additions
+        "                 coalesce(sum(e.views), 0) AS views, coalesce(sum(e.cart_adds), 0) cart_adds,\n"  # cart additions
         "                 coalesce(sum(e.purchase_events), 0) purchase_events\n"  # and purchase events
         "          FROM windows w LEFT JOIN ev_h e ON"  # from windows joined to the hourly events of the category
         " e.category = w.category\n"  # rest of the same SQL line

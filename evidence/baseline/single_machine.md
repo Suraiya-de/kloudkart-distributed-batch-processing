@@ -2,7 +2,7 @@
 
 `bench/duckdb_pipeline.py` does what the Spark build does (explicit casts per
 source, keyed duplicate removal, first-arriving copy wins, curated Parquet out,
-promotion figures), run by the (since removed) single-machine shell script under `bench/mem_probe.py`.
+promotion figures), run by `kk single-machine` under `bench/mem_probe.py`.
 Measured on the `cohort_1` history, 2026-12-14. Machine-readable rows:
 `single_machine.jsonl`. Logs: `evidence/logs/duckdb_*.log`.
 

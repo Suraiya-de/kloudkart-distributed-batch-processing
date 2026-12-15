@@ -3,7 +3,7 @@
 # Same inputs, rules and outputs as the Spark pipeline (curated events and order lines as zstd Parquet, promotions as CSV).
 #   inside the 2 GB / 2 CPU laptop container:  python bench/duckdb_pipeline.py --data /home/jovyan/data/history \
 #       --out /home/jovyan/work/scratch/duckdb --memory-limit 1500MB --threads 2
-# Run under bench/mem_probe.py for peak memory. Helpers: bench/duckdb_pipeline_parts/.
+# Run under bench/mem_probe.py for peak memory (kk single-machine). Helpers: bench/duckdb_pipeline_parts/.
 from __future__ import annotations  # keeps annotation handling the same as before the split
 
 import sys  # exit code and import path

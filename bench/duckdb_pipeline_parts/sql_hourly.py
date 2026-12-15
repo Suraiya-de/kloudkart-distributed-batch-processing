@@ -9,7 +9,7 @@ def hourly(ns) -> str:  # bulk buyers, hourly events and hourly orders
         "        CREATE TABLE ev_h AS\n"  # creates hourly event counts
         "        SELECT date_trunc('hour', event_ts) hour_start,"  # hour and category (ALL for the total)
         " coalesce(category, 'ALL') category,\n"  # rest of the same SQL line
-        "               count(*) FILTER (WHERE event_type = 'view') views,\n"  # views
+        "               count(*) FILTER (WHERE event_type = 'view') AS views,\n"  # views
         "               count(*) FILTER (WHERE event_type = 'cart_add') cart_adds,\n"  # cart additions
         "               count(*) FILTER (WHERE event_type = 'purchase') purchase_events\n"  # purchase events
         f"        FROM read_parquet('{ns.out}/events/*/*.parquet')\n"  # read from the curated events Parquet

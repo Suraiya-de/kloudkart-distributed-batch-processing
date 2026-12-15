@@ -36,9 +36,9 @@ production tables.
 |---|---|
 | What ran | `resources/analyst_promo_report.py`, unmodified |
 | Where | compose service `pandas` (profile `baseline`): 2 CPU, 2 GB, no swap inside the limit |
-| Data | the same cohort (`cohort_1`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (generated with `resources/generate_history.py --scale`) |
+| Data | the same cohort (`cohort_1`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (`kk generate-scales`) |
 | Probe | `bench/mem_probe.py`: kernel cgroup peak (`memory.peak`), sampled cgroup memory every 0.75 s, peak RSS of the child, OOM-kill flag |
-| Command | the baseline shell script run in the `pandas` service (no longer in the repository; the recorded output is in the evidence files below) |
+| Command | `kk pandas-baseline` |
 | Evidence | `evidence/baseline/pandas.jsonl`, `evidence/logs/pandas_baseline.log`, `evidence/baseline/report_*.csv` |
 
 | scale | events | order lines | result | wall s | peak memory (cgroup) | peak RSS |
@@ -119,7 +119,7 @@ whole history.
 
 | | |
 |---|---|
-| Command | the tuning-ladder shell script (no longer in the repository), one `jobs/rebuild.py --profile <name>` per step; profiles in `kloudkart/spark/`; `KK_ENV=bench`, so production tables are never touched |
+| Command | `kk tuning-ladder` (one `jobs/rebuild.py --profile <name>` per step; profiles in `kloudkart/spark/`; `bench` tables, so production tables are never touched) |
 | Where | Spark box, 4 CPU / 6 GB, one step at a time, nothing else running |
 | Evidence | `evidence/tuning/ladder.jsonl` (wall time, app id per step), `evidence/stages/tuning-<step>.{md,json}` (stages, tasks, shuffle, spill, skew) |
 

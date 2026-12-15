@@ -94,6 +94,10 @@ kk facts                           # seasons, weekdays, promotion statistics quo
 kk layout-experiments              # file-layout experiments -> evidence/layout
 kk skew-experiments                # hot-key skew: shuffle join vs AQE vs broadcast -> evidence/skew
 kk scale-test --replicas 3 --scope 2025-11   # N x volume without storing it -> evidence/scale
+kk generate-scales 0.05 0.1        # extra copies of the cohort at other scales -> /data/scale_*
+kk pandas-baseline                 # the analyst's script on the 2 GB laptop -> evidence/baseline
+kk single-machine spark 1          # DuckDB alternative -> evidence/baseline
+kk tuning-ladder                   # tuning before/after rows -> evidence/tuning
 kk test                            # unit tests (kk test-deps once)
 kk baseline-deps                   # DuckDB 1.4.1 for bench/duckdb_pipeline.py (once)
 ```
@@ -125,6 +129,8 @@ jobs/             spark-submit entry points: rebuild, reprocess_month, verify_mo
                   the larger ones keep their helpers in jobs/<name>_parts/
 bench/            DuckDB alternative (duckdb_pipeline.py), scale_test.py, layout_experiments.py,
                   skew_experiments.py, stage_report.py, mem_probe.py, set_distribution.py;
+                  the commands that drive them are `kk generate-scales`, `kk pandas-baseline`,
+                  `kk single-machine` and `kk tuning-ladder`;
                   helpers live in bench/<name>_parts/
 tests/            unit tests on synthetic rows
   conftest.py                  shared local Spark session

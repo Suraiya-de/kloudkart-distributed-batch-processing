@@ -2,9 +2,10 @@
 from __future__ import annotations  # lets annotations be evaluated lazily
 
 import json  # the API answers in JSON
+import os  # reads the optional KK_HISTORY_API override
 import urllib.request  # plain HTTP client, no extra dependencies
 
-API = "http://localhost:18080/api/v1"  # the history server started by `kk history-ui`
+API = os.environ.get("KK_HISTORY_API", "http://localhost:18080/api/v1")  # the history server started by `kk history-ui`
 CORES = 4   # local[4]: the Spark container's pinned CPU limit
 
 

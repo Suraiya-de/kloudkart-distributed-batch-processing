@@ -12,8 +12,7 @@ function Build-Package {  # recreates dist/kloudkart.zip from the kloudkart fold
                      "python", "-m", "zipfile", "-c", "dist/kloudkart.zip", "kloudkart")  # zips the package with Python's zipfile
 }  # end of Build-Package
 
-function Invoke-Submit([string]$Script, [string[]]$ScriptArgs) {  # packages the code, then submits one job script
-    Build-Package  # makes sure the zip is fresh
+function Get-SubmitArgs([string]$Script, [string[]]$ScriptArgs) {  # the docker compose arguments that submit one job script
     $submit = @("exec", "-T",  # runs a non-interactive command in the container
                 "-e", "KK_DATA_ROOT=/home/jovyan/data/$Data",  # tells the job which dataset folder to read
                 "-e", "KK_ENV=$KkEnv",  # tells the job which table namespace to use
@@ -21,5 +20,10 @@ function Invoke-Submit([string]$Script, [string[]]$ScriptArgs) {  # packages the
                 "--driver-java-options", "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties",  # logging settings
                 "--py-files", "/home/jovyan/work/dist/kloudkart.zip",  # ships the zipped package to the workers
                 "/home/jovyan/work/$Script")  # the job script to run
-    Invoke-Compose ($submit + $ScriptArgs)  # runs it with the job's own arguments appended
+    return ($submit + $ScriptArgs)  # the job's own arguments go last
+}  # end of Get-SubmitArgs
+
+function Invoke-Submit([string]$Script, [string[]]$ScriptArgs) {  # packages the code, then submits one job script
+    Build-Package  # makes sure the zip is fresh
+    Invoke-Compose (Get-SubmitArgs $Script $ScriptArgs)  # runs it; a failure ends the launcher
 }  # end of Invoke-Submit
