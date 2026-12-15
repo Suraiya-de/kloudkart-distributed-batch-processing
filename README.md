@@ -98,6 +98,7 @@ kk generate-scales 0.05 0.1        # extra copies of the cohort at other scales 
 kk pandas-baseline                 # the analyst's script on the 2 GB laptop -> evidence/baseline
 kk single-machine spark 1          # DuckDB alternative -> evidence/baseline
 kk tuning-ladder                   # tuning before/after rows -> evidence/tuning
+kk schedule-install 02:00           # rebuild every night through Windows Task Scheduler (see WINDOWS.md)
 kk test                            # unit tests (kk test-deps once)
 kk baseline-deps                   # DuckDB 1.4.1 for bench/duckdb_pipeline.py (once)
 ```

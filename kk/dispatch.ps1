@@ -2,7 +2,7 @@
 
 function Invoke-KkDispatch {  # called once from kk.ps1 after the start-up checks
     $script:Handled = $false  # becomes true once one of the groups has run the command
-    foreach ($group in @("Invoke-KkInfra", "Invoke-KkJobs", "Invoke-KkAdmin", "Invoke-KkTest", "Invoke-KkBench")) {  # the command groups, in order
+    foreach ($group in @("Invoke-KkInfra", "Invoke-KkJobs", "Invoke-KkAdmin", "Invoke-KkTest", "Invoke-KkBench", "Invoke-KkSched")) {  # the command groups, in order
         & $group  # runs the group, which runs the command only if it recognises it
         if ($script:Handled) { break }  # stops looking once a group has handled the command
     }  # end of the loop over groups

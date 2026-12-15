@@ -28,3 +28,6 @@ derby.log
 
 # Built artefacts
 dist/
+
+# Logs written by the nightly scheduled rebuild
+logs/
