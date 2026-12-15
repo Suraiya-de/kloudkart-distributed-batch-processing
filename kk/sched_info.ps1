@@ -6,11 +6,17 @@ function Get-KkTask {  # returns the scheduled task, or stops with a hint when i
     return $t  # the task object
 }  # end of Get-KkTask
 
+function Get-ResultText([int]$Code) {  # turns the scheduler's last-result number into words
+    $names = @{ 0 = "success"; 1 = "the rebuild failed (see the log)"; 3 = "skipped: a notebook kernel was running"; 4 = "Docker was not ready"; 267009 = "running now"; 267011 = "has not run yet" }  # the numbers this task can show
+    if ($names.ContainsKey($Code)) { return "$Code ($($names[$Code]))" } else { return "$Code" }  # unknown numbers are shown as they are
+}  # end of Get-ResultText
+
 function Invoke-ScheduleStatus {  # shows when it runs next, how the last run ended and the newest log
     $t = Get-KkTask  # the task, or a hint
     $i = Get-ScheduledTaskInfo -TaskName $KkTaskName  # last and next run times and the last result
     Write-Host "Task: $KkTaskName   state: $($t.State)"  # enabled and idle, running, or disabled
-    Write-Host "Next run: $($i.NextRunTime)   Last run: $($i.LastRunTime)   Last result: $($i.LastTaskResult) (0 = success, 3 = skipped, 4 = Docker not ready)"  # the history
+    $last = if ($i.LastTaskResult -eq 267011) { "never" } else { $i.LastRunTime }  # the scheduler shows 1999 for a task that never ran
+    Write-Host "Next run: $($i.NextRunTime)   Last run: $last   Last result: $(Get-ResultText $i.LastTaskResult)"  # the history
     $log = Get-ChildItem "logs\nightly\nightly_*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1  # newest summary
     if ($log) { Write-Host "Newest log: $($log.FullName)"; Get-Content -LiteralPath $log.FullName | Select-Object -Last 5 }  # shows its last lines
 }  # end of Invoke-ScheduleStatus
