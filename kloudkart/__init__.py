@@ -1,1 +1,1 @@
-"""Kloud Kart history pipeline: contracts, transforms, marts and run bookkeeping."""
+# Kloud Kart history pipeline: contracts, transforms, marts and run bookkeeping.
