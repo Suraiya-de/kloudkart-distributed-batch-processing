@@ -1,0 +1,59 @@
+{
+  "run_id": "rebuild-20261213T093028Z-2c849b",
+  "job": "rebuild",
+  "status": "failed",
+  "message": "SchemaContractViolation: 2 clickstream file(s) under /home/jovyan/data/history/clickstream do not match any accepted schema contract. Nothing was written.\n  - /home/jovyan/data/history/clickstream/ingest_date=2025-07-13/.ipynb_checkpoints/Untitled-checkpoint.ipynb: unexpected non-Parquet file in a raw export folder\n  - /home/jovyan/data/history/clickstream/ingest_date=2025-07-13/Untitled.ipynb: unexpected non-Parquet file in a raw export folder\nIf the change is intended, add a contract version in kloudkart/schemas.py with the mapping to the curated columns, then re-run. See runbooks/recovery.md#schema-contract-violation.",
+  "args": {
+    "profile": "tuned",
+    "conf": null
+  },
+  "profile": "tuned",
+  "git_sha": "unknown",
+  "data_root": "/home/jovyan/data/history",
+  "env": "prod",
+  "started_at": "2026-12-13T09:30:28.874041+00:00",
+  "seconds": 39.66,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 4.58
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 27.17
+    }
+  ],
+  "facts": {
+    "min_free_disk_gb": 1002.59,
+    "migrations_applied": []
+  },
+  "published": {},
+  "spark_app_id": "local-1797154196247",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  }
+}
