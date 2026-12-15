@@ -2,7 +2,7 @@
 
 * Status: accepted
 * Date: 2026-12-12
-* Related: kloudkart/marts.py, marts.promo_performance, marts.promo_baseline_days, memo.md
+* Related: kloudkart/marts/, marts.promo_performance, marts.promo_baseline_days, memo.md
 
 ## Context
 

@@ -106,30 +106,36 @@ namespaces and can never touch what Adwoa queries.
 ## Repository layout
 
 ```
-kloudkart/        the pipeline package (pure DataFrame transforms + I/O orchestration)
-  schemas.py      explicit schemas + contract versions for every raw source
-  contracts.py    footer validation, routing, loud failure on drift
-  transform.py    cleaning rules (built-in functions only, unit-tested)
-  pipeline.py     one code path for full rebuild and single month
-  dq.py           reconciliation, corrections classification, quality gate
-  marts.py        hourly and daily activity, promotion performance
-  config.py       settings from environment variables, history dates, table names
-  spark.py        Spark session and the tuning profiles
-  cli.py          shared argument handling (checked month, profile, overrides)
-  runtime.py      run id, lock, phases, run log, staging/publish
-  migrations.py   requirement changes applied to existing tables
-  tables.py       Iceberg DDL (v1)
+kloudkart/        the pipeline package (pure DataFrame transforms + I/O orchestration);
+                  every module is a folder of small files (<= 50 lines each) that its
+                  __init__.py re-exports, so `from kloudkart import marts` still works
+  schemas/     explicit schemas + contract versions for every raw source
+  contracts/   footer validation, routing, loud failure on drift
+  transform/   cleaning rules (built-in functions only, unit-tested)
+  pipeline/    one code path for full rebuild and single month
+  dq/          reconciliation, corrections classification, quality gate
+  marts/       hourly and daily activity, promotion performance
+  config/      settings from environment variables, history dates, table names
+  spark/       Spark session and the tuning profiles
+  cli/         shared argument handling (checked month, profile, overrides)
+  runtime/     run id, lock, phases, run log, staging/publish
+  migrations/  requirement changes applied to existing tables
+  tables/      Iceberg DDL (v1)
 jobs/             spark-submit entry points: rebuild, reprocess_month, verify_month, migrate,
-                  maintenance, rollback, status, profile_sources, impact, facts_for_docs
+                  maintenance, rollback, status, profile_sources, impact, facts_for_docs;
+                  the larger ones keep their helpers in jobs/<name>_parts/
 bench/            Pandas baseline (pandas_baseline.sh), DuckDB alternative (duckdb_pipeline.py,
                   single_machine.sh), tuning_ladder.sh, scale_test.py, layout_experiments.py,
-                  skew_experiments.py, stage_report.py, mem_probe.py, generate_scales.sh
+                  skew_experiments.py, stage_report.py, mem_probe.py, generate_scales.sh;
+                  helpers live in bench/<name>_parts/
 tests/            unit tests on synthetic rows
   conftest.py                  shared local Spark session
-  test_transform.py            cleaning rules
-  test_contracts_and_dq.py     schema contracts and quality gate
-  test_marts.py                hourly/daily marts and promotion lift
+  test_transform_*.py          cleaning rules (events, orders, dedupe, paths, scans)
+  test_contracts_match.py      schema contracts
+  test_dq_corrections.py       finance corrections classification
+  test_marts_*.py              hourly/daily marts and promotion lift
   test_cli.py                  month argument checks
+  helpers_*.py                 row builders shared by the test files
 decisions/        architecture decision records (ADR-001 to ADR-006)
 runbooks/         recovery.md: what to do when a run fails
 postmortems/      blameless post-mortems (TEMPLATE.md and the first one, 13-14 Dec 2026)
@@ -137,7 +143,8 @@ docs/             querying.md: how to query the published tables
 conf/             log4j2.properties for the Spark driver
 resources/        provided starter kit: docker-compose.yml, generator, .env.example
 evidence/         run logs, stage metrics, profiles: the numbers quoted in the reports
-kk.cmd, kk.ps1    Windows launcher (see WINDOWS.md); Makefile is the Linux/macOS equivalent
+kk.cmd, kk.ps1    Windows launcher (see WINDOWS.md); its command groups live in kk/*.ps1
+Makefile          Linux/macOS equivalent; the targets live in make/*.mk
 ```
 
 ## Versions

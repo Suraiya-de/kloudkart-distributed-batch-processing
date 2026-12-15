@@ -2,7 +2,7 @@
 
 * Status: accepted
 * Date: 2026-12-12
-* Related: kloudkart/schemas.py, contracts.py, runtime.py, dq.py; runbooks/recovery.md; incident drills
+* Related: kloudkart/schemas/, contracts.py, runtime.py, dq.py; runbooks/recovery.md; incident drills
 
 ## Context
 

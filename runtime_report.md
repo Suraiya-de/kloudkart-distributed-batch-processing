@@ -80,7 +80,7 @@ killed. Every fact below is visible in the probe's memory timeline:
 | | |
 |---|---|
 | What ran | `make rebuild` (jobs/rebuild.py): every source read with its explicit schema, validated, de-duplicated, corrected, reconciled, marts built, published |
-| Where | `kloudkart-spark-1`: Spark 4.1.2 `local[4]`, 4 CPU / 6 GB, profile `tuned` (`kloudkart/spark.py`) |
+| Where | `kloudkart-spark-1`: Spark 4.1.2 `local[4]`, 4 CPU / 6 GB, profile `tuned` (`kloudkart/spark/`) |
 | Run | `rebuild-20261214T122726Z-731b6d`, app `local-1797251238426`, 2026-12-14, `cohort_1` |
 | Evidence | `evidence/runs/prod/rebuild-20261214T122726Z-731b6d.json` (phases, facts); `evidence/stages/tuned-full-v3.{md,json}` (history-server REST API: every stage's tasks, shuffle, spill, task-time spread) |
 
@@ -89,7 +89,7 @@ killed. Every fact below is visible in the probe's memory timeline:
 | events | 801 | 108 M rows decoded once by the key scan (stage 40: 264 s, 1.6 GB shuffle, 1.1 GB spill), then again for the write (stage 50: 208 s map side, 4.5 GB shuffle; stage 52: 234 s write, no spill) |
 | order_lines | 97 | 5.3 M lines, 1.5 GB spilled in memory, 87 MB to disk |
 | finance_corrections | 25 | MERGE of 1,884 corrections into staging |
-| reconcile_and_quality_gate | 56 | row accounting against Parquet footers + the error-severity quality checks (`kloudkart/dq.py`) |
+| reconcile_and_quality_gate | 56 | row accounting against Parquet footers + the error-severity quality checks (`kloudkart/dq/`) |
 | marts | 90 | hourly mart (90 k rows) from events and lines; promotion figures from the hourly mart |
 | other (sources, reference, publish) | 14 | |
 | **total** | **1,084** | min free disk during the run 985.93 GB (the earlier run had 12.34 GB; different host disk) |
@@ -119,7 +119,7 @@ whole history.
 
 | | |
 |---|---|
-| Command | `bash bench/tuning_ladder.sh` (profiles in `kloudkart/spark.py`; `KK_ENV=bench`, so production tables are never touched) |
+| Command | `bash bench/tuning_ladder.sh` (profiles in `kloudkart/spark/`; `KK_ENV=bench`, so production tables are never touched) |
 | Where | Spark box, 4 CPU / 6 GB, one step at a time, nothing else running |
 | Evidence | `evidence/tuning/ladder.jsonl` (wall time, app id per step), `evidence/stages/tuning-<step>.{md,json}` (stages, tasks, shuffle, spill, skew) |
 

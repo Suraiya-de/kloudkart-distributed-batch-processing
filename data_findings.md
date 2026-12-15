@@ -159,7 +159,7 @@ the new platform (from 2025-07-13) writes `view` / `add_to_cart`. `purchase`,
 `search` and `wishlist` are unchanged.
 
 **Detected.** `profile.json → event_types_by_platform`; contract per platform
-(`kloudkart/schemas.py`).
+(`kloudkart/schemas/`).
 
 **Effect if uncaught.** Any funnel that counts `page_view` sees **zero views
 for all 43 promotions on the new platform** (of 74) and divides purchases by

@@ -162,7 +162,7 @@ column differences. Nothing is published.
 
 1. Do **not** edit, move or delete the file: exports are evidence.
 2. Decide with the data owner whether the change is legitimate.
-3. If it is, add a new contract version in `kloudkart/schemas.py` with the
+3. If it is, add a new contract version in `kloudkart/schemas/` with the
    mapping to the curated columns, add a test in `tests/`, then re-run.
 4. If it is not, the export system must re-send; until then the run keeps
    stopping loudly, which is the intended behaviour.

@@ -25,8 +25,8 @@ these tables to decide what to watch live.
 ## What was built
 
 Four columns on `marts.promo_performance`, added by migration **M005** to the
-existing table (no rebuild; `kloudkart/migrations.py`) and recomputed on every
-build by `marts.grade_promotions` (`kloudkart/marts.py`):
+existing table (no rebuild; `kloudkart/migrations/`) and recomputed on every
+build by `marts.grade_promotions` (`kloudkart/marts/`):
 
 | column | meaning |
 |---|---|
@@ -35,7 +35,7 @@ build by `marts.grade_promotions` (`kloudkart/marts.py`):
 | `confidence_reasons` | every caveat that applies, in plain words, including those that do not lower the grade (Finance corrections in the window, the bulk buyer's share of revenue). |
 
 All four are built-in Spark functions over the 74-row table; nothing touches
-the events or order lines. Tested in `tests/test_marts.py`
+the events or order lines. Tested in `tests/test_marts_grade.py`
 (`test_grade_separates_firm_provisional_weak_and_unmeasurable`).
 
 ## What it shows on the real history
