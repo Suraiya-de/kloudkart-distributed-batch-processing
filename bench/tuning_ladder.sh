@@ -1,41 +1,22 @@
 #!/usr/bin/env bash
-# Tuning steps as before/after rows: the same full rebuild of the 10 % scale
-# history in the isolated `bench` environment (bench_* namespaces), once per
-# configuration, then a stage report from the history server for each run.
-#
+# Tuning steps as before/after rows: the same full rebuild of the 10 % scale history in the isolated `bench` environment
+# (bench_* namespaces), once per configuration, then a stage report from the history server for each run.
 #   bash bench/tuning_ladder.sh            # all steps (~25 min)
-#
-# Results: evidence/tuning/ladder.jsonl (+ evidence/stages/tuning-<step>.md)
-set -uo pipefail
-cd "$(dirname "$0")/.."
-DATA=${DATA:-scale_0.1}
-COMPOSE="docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env"
-SUBMIT="$COMPOSE exec -T -e KK_DATA_ROOT=/home/jovyan/data/$DATA -e KK_ENV=bench spark spark-submit \
-  --driver-java-options -Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties \
-  --py-files /home/jovyan/work/dist/kloudkart.zip"
-mkdir -p evidence/tuning evidence/logs
-make package >/dev/null
-
-run() {  # step-name profile [extra args...]
-  local step=$1 profile=$2; shift 2
-  echo "=== $step (profile=$profile $*)"
-  local t0=$(date +%s)
-  $SUBMIT /home/jovyan/work/jobs/rebuild.py --profile "$profile" "$@" > "evidence/logs/tuning_$step.log" 2>&1
-  local code=$? t1=$(date +%s)
-  local app=$(python3 -c "import json,glob,os; f=max(glob.glob('evidence/runs/bench/*.json'), key=os.path.getmtime); print(json.load(open(f))['spark_app_id'])")
-  echo "{\"step\": \"$step\", \"data\": \"$DATA\", \"profile\": \"$profile\", \"args\": \"$*\", \"exit\": $code, \"wall_s\": $((t1 - t0)), \"app\": \"$app\"}" \
-    | tee -a evidence/tuning/ladder.jsonl
-  [ -n "$app" ] && python3 bench/stage_report.py "$app" --label "tuning-$step" > /dev/null 2>&1
-}
+# Results: evidence/tuning/ladder.jsonl (+ evidence/stages/tuning-<step>.md). Helpers: bench/tuning_ladder_parts/.
+set -uo pipefail  # unset variables and pipe failures are errors; a failing step must not stop the ladder
+cd "$(dirname "$0")/.."  # work from the repository root, wherever the script is called from
+DATA=${DATA:-scale_0.1}  # which generated copy to rebuild (override with DATA=...)
+source bench/tuning_ladder_parts/setup.sh  # defines COMPOSE and SUBMIT, creates the folders, packages the code
+source bench/tuning_ladder_parts/run_step.sh  # defines the run function
 
 # warm-up: creates the bench tables and applies migrations, not measured
-run warmup tuned
-run 1-default default
-run 2-no-aqe no_aqe
-run 3-partitions-only partitions_only
-run 4-tuned tuned
-run 5-tuned-window-dedupe tuned --conf spark.kk.dedupe=window
-$SUBMIT /home/jovyan/work/bench/set_distribution.py range
-run 6-tuned-range-write tuned
-$SUBMIT /home/jovyan/work/bench/set_distribution.py hash
-run 7-tuned-again tuned
+run warmup tuned  # warm-up with the tuned profile
+run 1-default default  # step 1: Spark defaults
+run 2-no-aqe no_aqe  # step 2: adaptive execution off
+run 3-partitions-only partitions_only  # step 3: only the partition-count tuning
+run 4-tuned tuned  # step 4: the full tuned profile
+run 5-tuned-window-dedupe tuned --conf spark.kk.dedupe=window  # step 5: tuned, with window-based de-duplication
+$SUBMIT /home/jovyan/work/bench/set_distribution.py range  # switch the events table to the v1 range-distributed layout
+run 6-tuned-range-write tuned  # step 6: tuned, writing with the v1 layout
+$SUBMIT /home/jovyan/work/bench/set_distribution.py hash  # switch back to the current hash layout
+run 7-tuned-again tuned  # step 7: tuned again, to show repeatability
