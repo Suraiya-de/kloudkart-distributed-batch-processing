@@ -34,3 +34,5 @@ WINDOWS.md
 
 # Logs written by the nightly scheduled rebuild
 logs/
+*.json
+*.ipynb
