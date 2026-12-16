@@ -16,39 +16,16 @@ Everything runs on one ordinary machine inside the provided containers
 | [runbooks/recovery.md](runbooks/recovery.md) | On call: did it finish, recover, re-run a month, roll back |
 | [postmortems/](postmortems/) | Incident drills |
 | [improvement.md](improvement.md) | The improvement beyond the brief |
+| [USER_GUIDE.md](USER_GUIDE.md) | How to run the project, step by step |
 | [docs/querying.md](docs/querying.md) | How Adwoa queries the tables (SQL examples, time travel) |
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph raw["Raw exports (read-only evidence)"]
-    CS["clickstream/<br/>legacy year=/month=<br/>platform ingest_date="]
-    OR["orders/<br/>export_date="]
-    REF["reference/<br/>products, promotions"]
-    FC["corrections/<br/>finance_corrections.csv"]
-  end
-  subgraph job["Batch job (rebuild or one month)"]
-    C1["1 discover + schema contracts<br/>(fail loudly on drift)"]
-    C2["2 unify + validate<br/>(quarantine with reason)"]
-    C3["3 de-duplicate<br/>(events: key-only shuffle;<br/>orders: latest export wins)"]
-    C4["4 Finance corrections<br/>MERGE + before/after tags"]
-    C5["5 reconcile + DQ gate"]
-    C6["6 marts"]
-  end
-  subgraph lake["Iceberg catalog lake"]
-    ST[("staging branch<br/>(invisible to readers)")]
-    MAIN[("main<br/>curated.* / marts.*")]
-    AUD[("audit.*<br/>runs, reconciliation,<br/>dq_results, source_files")]
-  end
-  CS & OR & REF & FC --> C1 --> C2 --> C3 --> ST
-  ST --> C4 --> ST
-  ST --> C5 --> C6 --> ST
-  C5 -. results .-> AUD
-  ST == "7 publish: fast-forward<br/>only if every check passed" ==> MAIN
-  MAIN --> A["Adwoa (SQL)"]
-  MAIN --> M5B["Module 5B live pipeline"]
-```
+### ETL flow
+
+![Kloud Kart ETL flow: extract, transform, load](docs/architecture/etl-flow.svg)
+
+Editable source: [etl-flow.drawio](docs/architecture/etl-flow.drawio) (spec: [etl-flow.yaml](docs/architecture/etl-flow.yaml)).
 
 **Write-audit-publish.** Every write lands on each table's `staging` branch.
 Readers only ever see `main`, which is fast-forwarded in one step after the
@@ -72,40 +49,7 @@ leaves `main` exactly as it was; re-running the same command recovers.
 
 ## Running it
 
-The project runs on Windows with Docker Desktop only (no WSL distribution, no
-extra tools); the one-time setup is the first lines of the block below. Every command
-below goes through the `kk` launcher (`kk.cmd`; type `.\kk.cmd` in PowerShell).
-
-```
-copy resources\.env.example .env     # set COHORT, JUPYTER_TOKEN; WORK_DIR=..
-kk up                              # start the containers (compose files untouched)
-kk generate                        # full history  (kk generate-dev: 2 % copy)
-kk migrate                         # apply schema/layout migrations (idempotent)
-kk rebuild                         # full rebuild: curated tables + marts, published atomically
-kk month 2026-03                 # reprocess one month only
-kk verify-month 2026-03          # prove month reprocess == full rebuild, other months untouched
-kk maintain                        # compaction, snapshot expiry, orphan clean-up
-kk status                          # did the last run finish? what is published?
-kk reconcile                       # + row reconciliation of the last run
-kk rollback <run_id>            # every table back to what that run published
-kk profile                         # data diagnosis queries -> evidence/findings
-kk impact                          # what each data problem does to the promotion lifts
-kk facts                           # seasons, weekdays, promotion statistics quoted in the reports
-kk layout-experiments              # file-layout experiments -> evidence/layout
-kk skew-experiments                # hot-key skew: shuffle join vs AQE vs broadcast -> evidence/skew
-kk scale-test --replicas 3 --scope 2025-11   # N x volume without storing it -> evidence/scale
-kk generate-scales 0.05 0.1        # extra copies of the cohort at other scales -> /data/scale_*
-kk pandas-baseline                 # the analyst's script on the 2 GB laptop -> evidence/baseline
-kk single-machine spark 1          # DuckDB alternative -> evidence/baseline
-kk tuning-ladder                   # tuning before/after rows -> evidence/tuning
-kk schedule-install 02:00           # rebuild every night through Windows Task Scheduler (kk schedule-status shows the result)
-kk test                            # unit tests (kk test-deps once)
-kk baseline-deps                   # DuckDB 1.4.1 for bench/duckdb_pipeline.py (once)
-```
-
-Development copy: set `KK_DATA=dev` and `KK_ENV=dev` (for example
-`set KK_ENV=dev` in Command Prompt), then `kk rebuild`; it writes to `dev_*`
-namespaces and can never touch what Adwoa queries.
+See the [user guide](USER_GUIDE.md) for setup and every command.
 
 ## Repository layout
 

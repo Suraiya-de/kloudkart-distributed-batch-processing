@@ -1,0 +1,35 @@
+canvas: {width: 1800, height: 800}
+title: Kloud Kart distributed batch pipeline
+subtitle: Raw exports → Spark batch job → Iceberg write-audit-publish → analysts
+credits: "Icons: Simple Icons"
+elements:
+  - {id: raw, type: zone, x: 40, y: 120, w: 300, h: 340, title: Raw exports, subtitle: read-only evidence,
+     items: ["clickstream/", "orders/", "reference/", "corrections/"],
+     footer: ["legacy + platform ingest"]}
+  - {id: job, type: zone, x: 440, y: 120, w: 340, h: 340, title: Batch job, subtitle: "Spark 4.1 local mode, rebuild or one month",
+     items: ["1 discover + contracts", "2 unify + validate", "3 de-duplicate", "4 Finance corrections", "5 reconcile + DQ gate", "6 marts"],
+     footer: ["bad rows quarantined with reason"]}
+  - {id: lake, type: group, x: 880, y: 104, w: 560, h: 420, label: Iceberg catalog lake}
+  - {id: staging, type: box, x: 920, y: 250, w: 200, h: 80, label: ["staging branch", "invisible to readers"]}
+  - {id: main, type: box, x: 1200, y: 250, w: 200, h: 80, label: ["main (checks passed)", "curated.* / marts.*"], color: "#15803D"}
+  - {id: audit, type: box, x: 1040, y: 400, w: 240, h: 80, label: ["audit.*", "runs, reconciliation, dq_results"]}
+  - {id: adwoa, type: box, x: 1540, y: 200, w: 220, h: 70, label: ["Adwoa", "SQL, time travel"]}
+  - {id: m5b, type: box, x: 1540, y: 310, w: 220, h: 70, label: ["Module 5B", "live pipeline"]}
+
+  - {id: rt, type: group, x: 40, y: 560, w: 1400, h: 200, label: "Runtime: Windows + Docker Desktop (4 CPUs / 6 GB)"}
+  - {id: sched, type: box, x: 72, y: 640, w: 200, h: 80, label: ["Task Scheduler", "nightly rebuild 02:00"]}
+  - {id: kk, type: box, x: 360, y: 640, w: 200, h: 80, label: ["kk.cmd launcher", "up, rebuild, month, rollback"]}
+  - {id: docker, type: icon, icon: "simpleicons:docker", cx: 700, cy: 672, size: 48, label: ["Docker", "compose containers"]}
+  - {id: spark, type: icon, icon: "simpleicons:apachespark", cx: 880, cy: 672, size: 48, label: ["Apache Spark", "spark-submit jobs"]}
+  - {id: jup, type: icon, icon: "simpleicons:jupyter", cx: 1060, cy: 672, size: 48, label: ["Jupyter", "token access"]}
+  - {id: bench, type: box, x: 1160, y: 640, w: 240, h: 80, label: ["bench/ + evidence/", "Pandas, DuckDB, scale, skew"], dashed: true}
+edges:
+  - {from: raw, to: job, kind: data}
+  - {from: job, to: staging, kind: data, label: "writes", fromSlot: 0.5}
+  - {from: staging, to: main, kind: deploy, label: "publish", labelAt: [1160, 300]}
+  - {from: job, to: audit, kind: telemetry, fromSide: right, fromSlot: 0.85, toSide: left}
+  - {from: main, to: adwoa, kind: data, fromSlot: 0.25, toSlot: 0.5}
+  - {from: main, to: m5b, kind: data, fromSlot: 0.75, toSlot: 0.5}
+  - {from: sched, to: kk, kind: control}
+  - {from: kk, to: job, kind: control, fromSide: top, toSide: bottom, toSlot: 0.25}
+legend: {x: 1480, y: 560, labels: {data: Data flow, deploy: Publish to readers, telemetry: Audit trail, control: Launch / orchestration}}
