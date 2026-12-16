@@ -5,6 +5,7 @@ from .results import record, rows  # result store
 
 
 def clock_skew(ev, orders) -> None:  # records clock-skew findings
+    """Records how far order times sit from the matching purchase event, before and after the clock correction."""
     buys = (ev.filter("event_type = 'purchase'").groupBy("order_id")  # purchase events per order
               .agg(F.max("event_ts").alias("last_purchase_event")))  # time of the last one
     lines1 = orders.dropDuplicates(["order_id"])  # one row per order

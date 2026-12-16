@@ -5,7 +5,8 @@ from ..config import Settings  # the settings object that knows the namespaces a
 from .ddl_audit_a import reconciliation_sql, source_files_sql  # audit tables, part a
 from .ddl_audit_b import dq_results_sql, runs_sql  # audit tables, part b
 from .ddl_events import events_sql  # the events table
-from .ddl_finance import finance_corrections_sql, quarantine_sql  # corrections and quarantine tables
+from .ddl_finance import finance_corrections_sql  # corrections table
+from .ddl_quarantine import quarantine_sql  # quarantine table
 from .ddl_hourly import hourly_activity_sql  # the hourly activity mart
 from .ddl_order_lines import order_lines_sql  # the order_lines table
 from .ddl_promo import promo_performance_sql  # the promo_performance mart
@@ -14,6 +15,7 @@ from .ddl_reference import products_sql, promotions_sql  # products and promotio
 
 
 def ddl(s: Settings) -> list[str]:  # CREATE statements, idempotent (IF NOT EXISTS)
+    """Returns the ordered list of idempotent CREATE and ALTER statements for every table the pipeline owns."""
     return [  # the statements, in the order they must run
         f"CREATE NAMESPACE IF NOT EXISTS {s.curated_ns}",  # namespace for the curated tables
         f"CREATE NAMESPACE IF NOT EXISTS {s.marts_ns}",  # namespace for the marts

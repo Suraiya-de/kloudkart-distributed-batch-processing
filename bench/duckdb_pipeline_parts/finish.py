@@ -11,6 +11,7 @@ from .common import T0, TIMINGS  # run start time and the step timings
 
 
 def finish(con, ns, spill) -> None:  # writes run.json, removes the spill files and prints the summary
+    """Counts the curated outputs, writes run.json with timings, deletes the spill folder and prints the summary."""
     counts = {  # row counts of the two curated outputs
         "events_curated": con.execute(  # counts the curated events Parquet files
             f"SELECT count(*) FROM read_parquet('{ns.out}/events/*/*.parquet')").fetchone()[0],  # the single count value

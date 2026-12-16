@@ -14,6 +14,7 @@ DESCRIPTION = "Table maintenance: compaction, manifest rewrite, snapshot expiry,
 
 
 def main() -> int:  # maintains every requested table and writes the evidence report
+    """Maintains each requested table under the pipeline lock, prints a summary line and writes a JSON report."""
     ns = parse_args(DESCRIPTION)  # reads the command line
     # Maintenance frees space, so it may start with little of it.
     spark, s, ctx = cli.start("maintenance", ns, min_free_to_start_gb=2)  # session, settings and run context

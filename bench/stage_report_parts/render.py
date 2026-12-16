@@ -5,6 +5,7 @@ from .api import mb  # megabyte formatter
 
 
 def phase_lines(app, app_id, label, total_s, phases) -> list:  # heading plus the per-phase table
+    """Returns markdown lines: a heading plus a table of per-phase stages, tasks, seconds, data and spill."""
     lines = [f"### {app['name']} `{app_id}` ({label}): {total_s:,.0f} s wall clock", "",  # heading with the wall-clock time
              "Per phase (stage seconds overlap when stages run in parallel):", "",  # one-line explanation
              "| phase | stages | tasks | stage s | input MB | shuffle write MB | shuffle read MB | spill mem MB | spill disk MB |",  # header
@@ -18,6 +19,7 @@ def phase_lines(app, app_id, label, total_s, phases) -> list:  # heading plus th
 
 
 def slowest_lines(rows, top) -> list:  # the table of the slowest stages
+    """Returns markdown lines for a table of the top slowest stages with their data, skew and busy-core figures."""
     lines = ["", f"Slowest {top} stages:", "",  # blank line, title, blank line
              "| stage | phase | what | tasks | s | input MB | shuffle w MB | shuffle r MB | spill disk MB | task p50 / max ms | skew | cores busy |",  # header
              "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|"]  # column alignment row

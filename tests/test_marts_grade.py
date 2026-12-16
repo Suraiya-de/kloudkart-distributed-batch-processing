@@ -5,6 +5,7 @@ from kloudkart import marts  # the mart functions under test
 
 
 def test_grade_separates_firm_provisional_weak_and_unmeasurable(spark):  # one case per confidence grade
+    """Proves promotion grading gives firm, provisional, weak or not_measurable, with right reasons and lift ranges."""
     perf = _perf(spark, [  # promotion rows
         # code       days  in-window  base   sd    pending corrected
         ("FIRM",     8,    "1000.00", 100.0, 10.0, 0.05,   0),  # clear lift, little pending

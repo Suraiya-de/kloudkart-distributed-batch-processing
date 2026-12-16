@@ -6,6 +6,7 @@ class TableNamesMixin:  # adds table() to Settings; relies on the namespace prop
     # ---- tables ----------------------------------------------------------
     # Fully qualified name of a pipeline table, e.g. table('events').
     def table(self, name: str) -> str:  # looks up which namespace holds the table
+        """Returns the fully qualified Iceberg name of a pipeline table; an unknown short name raises KeyError."""
         ns = {  # table name -> namespace it lives in
             "events": self.curated_ns,  # curated clickstream events
             "order_lines": self.curated_ns,  # curated order lines

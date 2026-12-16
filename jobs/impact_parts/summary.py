@@ -3,6 +3,7 @@ from .variants import MATERIAL_PP, REVENUE_VARIANTS  # variant names and the mat
 
 
 def summarise(rows: list[dict]) -> dict:  # one summary dict per non-correct revenue variant
+    """Returns, per wrong revenue variant, how far each promotion's lift moves from the correct lift."""
     out = {}  # variant -> summary
     with_base = [r for r in rows if r.get("base_correct")]  # promotions that have a baseline
     for v in REVENUE_VARIANTS[1:]:  # every variant except "correct"

@@ -8,6 +8,7 @@ from .consts import _EVENT_PAYLOAD  # the columns whose hash identifies the cont
 # (arrival folder, then file name), so a one-month reprocess picks the same row as a full rebuild. `copies_received` counts the
 # copies, which the reconciliation reports as removed duplicates. Same id with different content stops the job (raise_error).
 def dedupe_events(df: DataFrame) -> DataFrame:  # window-based de-duplication of events
+    """Keeps the first-arriving copy of each event_id and raises an error if copies differ in content."""
     w = Window.partitionBy("event_id")  # all copies of one event
     w_ord = w.orderBy("arrival_partition", "source_file")  # arrival order within the event
     h = F.xxhash64(*_EVENT_PAYLOAD)  # content hash of an event's payload columns

@@ -7,6 +7,7 @@ from .results import record, rows  # result store
 
 
 def inventory(spark, s):  # records the file inventory and returns the clickstream and order file lists
+    """Records the raw file inventory and returns the lists of clickstream and order export files."""
     ev_files = contracts.discover(s.clickstream_dir, "clickstream")  # all clickstream files
     or_files = contracts.discover(s.orders_dir, "orders")  # all order export files
     files = spark.createDataFrame([f.__dict__ for f in ev_files + or_files])  # one row per file

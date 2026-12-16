@@ -15,15 +15,18 @@ GUARDED_PATHS = (str(LAKE_DIR), "/tmp")  # the disks whose free space is watched
 
 
 def free_gb() -> float:  # the smallest free space, in GB, across the guarded paths that exist
+    """Returns the smallest free disk space, in GB, across the guarded paths that exist."""
     return min(shutil.disk_usage(p).free for p in GUARDED_PATHS if os.path.exists(p)) / 1e9  # bytes to GB
 
 
 class DiskWatchdogMixin:  # adds the background disk watchdog to RunContext
     def _start_disk_watchdog(self) -> None:  # starts the thread; see the note below on what it does
+        """Starts a background thread that cancels all Spark jobs if free disk drops below the running floor."""
         # Cancel every Spark job if free disk falls below the floor. Writes only ever go to the
         # staging branch, so cancelling mid-write is safe: main is untouched and the partial files
         # are orphans that `kk maintain` removes.
         def watch():  # the loop that runs on the background thread
+            """Loops every 5 seconds, tracks minimum free disk, and cancels all Spark jobs once below the floor."""
             while not self._watch_stop.wait(5):  # wake every 5 s until the run asks it to stop
                 free = free_gb()  # current free space in GB
                 self.facts["min_free_disk_gb"] = round(  # remember the lowest free space seen so far

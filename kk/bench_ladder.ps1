@@ -1,6 +1,8 @@
 # kk tuning-ladder: the same full rebuild of the 10 % scale history in the isolated `bench` environment, once per configuration.
 # Set KK_DATA to rebuild another copy. Results: evidence/tuning/ladder.jsonl and evidence/stages/tuning-<step>.md (~25 min).
 
+# .SYNOPSIS
+# Runs the tuning-ladder steps in order on one dataset; a step that fails is recorded and the ladder carries on.
 function Invoke-TuningLadder {  # runs every step in order; a failing step is recorded and the ladder carries on
     $script:Data = if ($env:KK_DATA) { $env:KK_DATA } else { "scale_0.1" }  # which generated copy to rebuild
     $script:KkEnv = "bench"  # bench_* namespaces, so production tables are never touched

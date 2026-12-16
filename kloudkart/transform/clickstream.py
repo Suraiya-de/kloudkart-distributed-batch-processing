@@ -13,6 +13,7 @@ from .paths import _map, relative_source  # dict-to-map helper and relative file
 # (file_attributes) supplies lineage per file; without it (unit tests, ad-hoc use) the values are derived from the path per row.
 def read_clickstream(spark: SparkSession, contract: Contract, files: list[str],  # reads and unifies one contract version
                      attrs: DataFrame | None = None) -> DataFrame:  # optional per-file lineage lookup
+    """Reads one clickstream contract version's files and returns events in one unified shape with lineage columns."""
     raw = spark.read.schema(contract.spark).parquet(*files)  # read the files with the explicit contract schema
     if attrs is not None:  # lineage comes from the broadcast lookup table
         raw = raw.join(F.broadcast(attrs), F.col("_metadata.file_path") == F.col("_file_uri"),  # join on the file URI

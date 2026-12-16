@@ -9,6 +9,7 @@ from ..config import Settings  # settings type
 
 
 def m001_daily_category_activity(spark: SparkSession, s: Settings, run_id: str) -> dict:  # creates the daily mart
+    """Creates the empty daily_category_activity mart table if missing and returns details for the migration log."""
     # SQL that creates the daily mart (a day-and-category activity table, partitioned by year) if it is missing.
     spark.sql(f"""CREATE TABLE IF NOT EXISTS {s.table('daily_category_activity')} (
           activity_date     DATE   NOT NULL,

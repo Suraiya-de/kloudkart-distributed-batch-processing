@@ -10,6 +10,7 @@ from kloudkart import transform as X  # the cleaning functions under test
 
 
 def test_dedupe_keeps_first_arrival_and_counts_copies(spark):  # the earliest copy wins and copies are counted
+    """Proves de-duplication keeps the earliest-arriving copy of an event and records how many copies arrived."""
     ts = dt.datetime(2026, 2, 10, 10)  # one shared event time
     row = ("ev1", ts, "view", "s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None)  # first eleven columns
     df = _dedupe_input(spark, [row + ("2026-02-16", "f-resend"), row + ("2026-02-10", "f-orig"),  # a late resend, the original
@@ -22,6 +23,7 @@ def test_dedupe_keeps_first_arrival_and_counts_copies(spark):  # the earliest co
 
 
 def test_dedupe_refuses_conflicting_copies(spark):  # copies that disagree on content must stop the job
+    """Proves de-duplication raises an error when copies of one event disagree on their content."""
     ts = dt.datetime(2026, 2, 10, 10)  # one shared event time
     a = ("ev1", ts, "view", "s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None,  # first copy, price 1.00
          "2026-02-10", "f1")  # arrival day and file of the first copy

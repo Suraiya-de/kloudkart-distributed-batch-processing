@@ -9,6 +9,7 @@ from .replicate import replicate  # row multiplier
 
 
 def load_events(spark, s, ns):  # returns the files, the checked frame, the scope condition and the valid rows
+    """Reads and replicates the raw clickstream, then returns files, checked rows, scope condition and valid rows."""
     files = _files_in_arrival_window(contracts.discover(s.clickstream_dir, "clickstream"), ns.scope)  # files in the scope
     products = spark.table("lake.curated.products").drop("ingest_run_id")  # catalogue for the validation
     attrs = X.file_attributes(spark, [(f.path, f.partition) for f in files])  # per-file attributes

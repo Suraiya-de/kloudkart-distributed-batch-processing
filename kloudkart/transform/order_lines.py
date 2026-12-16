@@ -5,6 +5,7 @@ from pyspark.sql import DataFrame, Window, functions as F  # DataFrame hint, Win
 # One row per (order_id, line_no): the most recent export wins (F-08). November 2025 was exported twice and the second export
 # carries final statuses for lines the first still showed as pending; keeping both would double-count Black Friday 2025.
 def dedupe_order_lines(df: DataFrame) -> DataFrame:  # keeps the newest export of every order line
+    """Keeps only the newest export of each (order_id, line_no) and counts how many exports held it."""
     w = Window.partitionBy("order_id", "line_no")  # all copies of one order line
     w_ord = w.orderBy(F.col("exported_at").desc(), F.col("source_file").desc())  # newest export first, ties by file name
     return (df  # start of the transformation chain
@@ -15,6 +16,7 @@ def dedupe_order_lines(df: DataFrame) -> DataFrame:  # keeps the newest export o
 
 
 def finalise_order_lines(df: DataFrame, run_id: str) -> DataFrame:  # selects the curated column order and money columns
+    """Selects curated order-line columns in table order, computing gross and net money and empty correction columns."""
     gross = (F.col("quantity") * F.col("unit_price_ghs")).cast("decimal(14,2)")  # line value before discount
     return df.select(  # explicit column list fixes the order
         "order_id", "line_no", "order_ts", F.to_date("order_ts").alias("order_date"),  # key, corrected time, derived date

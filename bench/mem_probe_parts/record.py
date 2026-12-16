@@ -7,6 +7,7 @@ from .cgroup import _events, _read  # cgroup readers
 
 
 def build_record(ns, cmd, code, secs, sampler, oom_before) -> dict:  # collects everything measured into one dict
+    """Builds one dict of the run's label, command, exit code, time, memory peaks, limits, OOM flag and timeline."""
     events = _events()  # cgroup event counters after the run
     return {  # the record that is appended to the results file
         "label": ns.label,  # name of this measurement
@@ -27,6 +28,7 @@ def build_record(ns, cmd, code, secs, sampler, oom_before) -> dict:  # collects 
 
 
 def save_and_report(ns, rec) -> None:  # appends the record to the output file and prints a summary
+    """Appends the record as one JSON line to the output file and prints a one-line memory summary."""
     ns.out.parent.mkdir(parents=True, exist_ok=True)  # make sure the output folder exists
     with ns.out.open("a") as f:  # append mode keeps earlier results
         f.write(json.dumps(rec) + "\n")  # one JSON object per line

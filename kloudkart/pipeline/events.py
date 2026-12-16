@@ -22,6 +22,7 @@ from .scope import _scope_filter  # the row filter for the scope
 # measurement in runtime_report.md.
 def build_events(spark: SparkSession, ctx: RunContext, files: list[contracts.SourceFile],  # run inputs
                  products: DataFrame, scope: str | None) -> None:  # product table and month scope
+    """Reads raw clickstream, validates, de-duplicates, checks counts, then writes events and quarantine to staging."""
     s = ctx.s  # the settings object
     files, checked, scope_cond = read_and_check(spark, ctx, files, products, scope)  # read and validate the raw files
     in_scope = checked.filter(scope_cond)  # rows that belong to the scope

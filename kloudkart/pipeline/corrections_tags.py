@@ -7,6 +7,7 @@ from ..runtime import RunContext  # the run context
 
 
 def tag_corrections(ctx: RunContext, to_apply: DataFrame, before: int, after: int) -> None:  # tags and records snapshots
+    """Tags order_lines snapshots before and after the corrections and records both snapshot ids in ctx.facts."""
     s = ctx.s  # the settings object
     raised = sorted({str(r["raised_on"]) for r in to_apply.select("raised_on").distinct().collect()})  # distinct raise dates
     for day in raised:  # one pair of tags per date Finance raised corrections

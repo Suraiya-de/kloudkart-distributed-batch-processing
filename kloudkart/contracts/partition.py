@@ -14,6 +14,7 @@ _ARRIVAL = {  # source -> pattern that captures the arrival day or month
 
 
 def _partition_of(source: str, path: str) -> str:  # arrival partition of one file
+    """Returns a file arrival day (or legacy YYYY-MM month) from its folder name, or raises if the layout is unknown."""
     m = _ARRIVAL[source].search(path)  # look for the arrival folder in the path
     if not m:  # the file is outside any recognised folder
         raise SchemaContractViolation(  # stop with an explanation

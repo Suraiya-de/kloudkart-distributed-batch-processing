@@ -9,6 +9,7 @@ from .variants import REVENUE_VARIANTS  # names of the revenue variants
 
 
 def hourly_revenue_variants(lines: DataFrame) -> DataFrame:  # Hourly retail revenue under each variant definition
+    """Returns hourly retail revenue per category and whole site, one column per variant that reintroduces a problem."""
     bulk = bulk_buyers(lines)  # customers whose orders look like resale
     ol = (lines.join(F.broadcast(bulk), "customer_id", "left")  # attaches the bulk-buyer flag
           .withColumn("is_bulk", F.coalesce("is_bulk", F.lit(False))))  # False when not a bulk buyer
@@ -19,6 +20,7 @@ def hourly_revenue_variants(lines: DataFrame) -> DataFrame:  # Hourly retail rev
     zero = F.lit(0.0)  # revenue contribution when a line does not count
 
     def when(cond, val):  # value if the condition holds, else zero
+        """Returns val where the condition holds and 0.0 otherwise, so every variant column stays numeric."""
         return F.when(cond, val).otherwise(zero)  # keeps every variant column numeric
 
     # Everything bucketed by the true order time ...

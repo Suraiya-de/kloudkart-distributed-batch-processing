@@ -7,6 +7,7 @@ from .results import record, rows  # result store
 
 
 def corrections(spark, s, dd) -> None:  # records corrections findings
+    """Records findings on the Finance corrections file: missing lines, discount sums, duplicates, conflicts."""
     corr = (spark.read.schema(schemas.CORRECTIONS_CSV).option("header", True)  # reads the corrections CSV with its header
             .csv(str(s.corrections_file)))  # from the configured path
     keys = dd.select("order_id", F.col("line_no").cast("string").alias("line_no"),  # order line keys as strings

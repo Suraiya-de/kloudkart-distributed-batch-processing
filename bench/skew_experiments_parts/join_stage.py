@@ -3,6 +3,7 @@ from .ui_api import rest  # live UI API reader
 
 
 def join_stage(app_id: str, stages: list[dict]) -> dict:  # task-time spread of the stage that reads the most shuffle data
+    """Picks the stage reading the most shuffle data and returns its task-time spread, skew ratio and spill figures."""
     # (the join's reduce side); for variants without a shuffle join, the slowest stage.
     shuffled = [s for s in stages if s.get("shuffleReadBytes", 0) > 2**20]   # not the 1-task final sum
     if shuffled:  # a shuffle happened

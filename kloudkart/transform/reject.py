@@ -8,6 +8,7 @@ from .arrival import _arrival_upper_bound  # latest moment an event in an arriva
 # Adds `category` (from the catalogue) and `reject_reason` (NULL = keep). The first failing rule wins. Rules are cheap row-level
 # predicates, so this runs fused into the scan; the catalogue join is a broadcast.
 def event_reject_reason(df: DataFrame, products: DataFrame) -> DataFrame:  # tags each event with category and reject reason
+    """Adds the product category and the first failing reject reason to each event (NULL means keep)."""
     cat = F.broadcast(products.select("product_id", F.col("category").alias("_cat"),  # small catalogue sent to every executor
                                       F.lit(True).alias("_known")))  # marker column: NULL after the join = unknown product
     j = df.join(cat, "product_id", "left")  # keep every event, attach category and marker where the product exists

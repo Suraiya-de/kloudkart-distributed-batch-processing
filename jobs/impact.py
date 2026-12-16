@@ -15,6 +15,7 @@ DESCRIPTION = "What each data problem would do to the promotion numbers if left 
 
 
 def main() -> int:  # computes the impact of each problem and writes the report
+    """Works out what each uncaught data problem would do to promotion numbers, then saves and prints the report."""
     ap = argparse.ArgumentParser(description=DESCRIPTION)  # parser with the help text
     ap.parse_args()  # this job takes no options; still rejects unknown ones
     s = C.load_settings()  # loads the project settings

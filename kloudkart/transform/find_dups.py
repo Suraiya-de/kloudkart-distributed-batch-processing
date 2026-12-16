@@ -9,6 +9,7 @@ from .consts import _EVENT_PAYLOAD  # the columns whose hash identifies the cont
 # combining instead of sorting 100 M full rows. The result (~430 k duplicated ids) is small enough to broadcast. Conflicting
 # copies stop the job exactly as in dedupe_events.
 def find_duplicates(valid: DataFrame) -> DataFrame:  # duplicated event ids with the file number to keep
+    """Returns duplicated event ids with the file number to keep and copy count; raises if copies differ."""
     h = F.xxhash64(*_EVENT_PAYLOAD)  # content hash of an event's payload columns
     agg = (valid.select("event_id", h.alias("_h"), "file_seq")  # only the three narrow columns travel
            .groupBy("event_id")  # one group per event id

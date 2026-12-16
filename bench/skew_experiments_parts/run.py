@@ -12,6 +12,7 @@ from .variants import build_variants  # the four query variants
 
 
 def main() -> int:  # runs the experiment and returns the exit code
+    """Samples recent curated events, runs the four join variants, writes the report, and returns 0."""
     spark = build_session("kk-skew-experiments", "tuned")  # tuned Spark session
     app_id = spark.sparkContext.applicationId  # id used to query the UI API
     last = spark.table(EVENTS).agg(F.max("event_ts")).first()[0]  # newest event timestamp

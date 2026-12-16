@@ -6,6 +6,7 @@ from .settings import OUT, VARIANTS  # output folder and variant order
 
 
 def merge_batch(report, only):  # adds this batch to the earlier one when running in batches
+    """Merges this batch into any earlier results file, orders the variants, writes the JSON and returns the report."""
     path = f"{OUT}/layout_experiments.json"  # the result file
     if only is not None and "raw_exports" not in only and os.path.exists(path):  # a later batch, and a file exists
         with open(path) as f:                     # add this batch to the batch before it
@@ -20,6 +21,7 @@ def merge_batch(report, only):  # adds this batch to the earlier one when runnin
 
 
 def markdown_lines(report) -> list:  # the comparison table, one row per variant
+    """Builds the markdown comparison table lines, one row per variant with size, write time and query figures."""
     lines = ["| variant | files | size MB | avg file MB | write s | "  # first half of the header row
              + " | ".join(f"{q}: s / MB in files read / files / M rows scanned" for q in ("adwoa_90d", "promo_2h", "full_scan"))  # query columns
              + " |", "|---" * 8 + "|"]  # end of the header row, then the alignment row
@@ -37,6 +39,7 @@ def markdown_lines(report) -> list:  # the comparison table, one row per variant
 
 
 def write_markdown(lines) -> None:  # saves and prints the table
+    """Writes the markdown table lines to layout_experiments.md and prints them."""
     with open(f"{OUT}/layout_experiments.md", "w") as f:  # the markdown result file
         f.write("\n".join(lines) + "\n")  # one line per row
     print("\n".join(lines))  # echo the table

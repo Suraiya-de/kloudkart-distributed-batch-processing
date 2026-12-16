@@ -8,6 +8,7 @@ from kloudkart import marts  # the mart functions under test
 
 
 def test_daily_is_sum_of_hours_and_flags_promotion_days(spark):  # daily totals and promotion flags
+    """Proves daily rows sum their hours and flag promotion days, including days covered by an all-category promo."""
     d1, d2 = dt.datetime(2026, 9, 1), dt.datetime(2026, 9, 2)  # two consecutive days at midnight
     hourly = _hour(spark, [  # hourly rows: (hour, category, views, orders, net)
         (d1, "Fashion", 10, 1, "5.00"), (d1.replace(hour=13), "Fashion", 5, 2, "7.50"),  # Fashion on day 1, two hours
@@ -37,6 +38,7 @@ def test_daily_is_sum_of_hours_and_flags_promotion_days(spark):  # daily totals 
 
 
 def test_bulk_buyer_is_median_quantity_ten_or_more(spark):  # a bulk buyer has a median line quantity of at least ten
+    """Proves a customer counts as a bulk buyer only when the median line quantity is ten or more."""
     lines = spark.createDataFrame(  # order lines per customer
         [(1, 110), (1, 2), (1, 150), (2, 1), (2, 30), (2, 1)],  # customer 1 median 110, customer 2 median 1
         "customer_id long, quantity int")  # schema of the lines

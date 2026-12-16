@@ -3,6 +3,7 @@ from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F
 
 
 def split_event_keys(scanned: DataFrame) -> tuple[list, DataFrame]:  # (accounting rows as dicts, duplicates frame) from the scan
+    """Splits the scan result into accounting rows (list of dicts) and a frame of duplicated event ids."""
     acct = [{"period_month": r["period_month"], "reject_reason": r["reject_reason"],  # one dict per accounting row ...
              "count": r["n"]}  # ... carrying the raw row count
             for r in scanned.filter("_acct = 1").collect()]  # collected to the driver: only a few hundred rows
@@ -14,6 +15,7 @@ def split_event_keys(scanned: DataFrame) -> tuple[list, DataFrame]:  # (accounti
 
 # Keeps every event that arrived once, and the first-arriving copy of the rest.
 def dedupe_events_keyed(valid: DataFrame, dups: DataFrame) -> DataFrame:  # de-duplication using the small duplicates frame
+    """Keeps events seen once and the first-arriving copy of duplicated ones, using the small duplicates frame."""
     j = valid.join(F.broadcast(dups), "event_id", "left")  # attach keep_seq and copies to duplicated ids only
     return (j.filter(F.col("keep_seq").isNull() | (F.col("file_seq") == F.col("keep_seq")))  # unique rows, or the copy to keep
              .withColumn("copies_received", F.coalesce("copies_received", F.lit(1)))  # events never duplicated arrived once
@@ -21,6 +23,7 @@ def dedupe_events_keyed(valid: DataFrame, dups: DataFrame) -> DataFrame:  # de-d
 
 
 def finalise_events(df: DataFrame, run_id: str) -> DataFrame:  # selects the curated column order (must match tables.py)
+    """Selects the curated events columns in table order, adding event_date and the run id."""
     return df.select(  # explicit column list fixes the order
         "event_id", "event_ts", F.to_date("event_ts").alias("event_date"), "event_type",  # key, time, derived date, type
         "session_id", "customer_id", "product_id", "category", "price_ghs",  # who, what, how much

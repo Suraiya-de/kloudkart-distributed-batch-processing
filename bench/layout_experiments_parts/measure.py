@@ -8,6 +8,7 @@ from .settings import REPEATS  # number of timed runs
 
 
 def measure(spark, app_id, label: str, df, q90, promo) -> dict:  # returns per-query median time and scan figures
+    """Times each benchmark query (one warm-up, then timed runs) and returns median time and scan figures per query."""
     res = {}  # query name -> figures
     for qn, q in queries(df, q90, promo).items():  # every benchmark query
         spark.sparkContext.setJobGroup(f"warm:{label}:{qn}", "warm-up", True)  # tag the warm-up jobs

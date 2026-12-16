@@ -9,6 +9,7 @@ from .corrections_parse import parse_corrections  # typed columns
 
 
 def classify_corrections(raw: DataFrame, lines: DataFrame) -> DataFrame:  # one outcome per correction row
+    """Returns Finance's corrections with one outcome each: invalid, duplicate, conflicting, no match or applied."""
     # invalid: order id, line or amount cannot be read, or the amount is negative or larger than the line itself.
     # duplicate_in_file: an identical row appears earlier in the file.
     # conflicting_amounts: the same line is listed with different amounts; nothing is applied until Finance says which.

@@ -19,6 +19,7 @@ from kloudkart import transform as X  # the cleaning functions under test
 
 
 def test_gateway_clock_skew_window(spark, tmp_path, recorded, channel, expected_shift):  # shift applies only inside the window
+    """Proves app orders inside the gateway clock-skew period are shifted back an hour and others are left alone."""
     files = _write(tmp_path, "orders/export_date=2026-06-02", schemas.ORDERS_LEGACY,  # writes one legacy order file
                    [_order(order_ts=recorded, channel=channel)])  # with the recorded time and channel under test
     r = X.read_orders(spark, schemas.ORDERS_LEGACY, files).first()  # reads and corrects the order
@@ -28,6 +29,7 @@ def test_gateway_clock_skew_window(spark, tmp_path, recorded, channel, expected_
 
 
 def test_skew_boundary_hour_is_settled_by_purchase_events(spark, tmp_path):  # purchase events decide the boundary hour
+    """Proves orders at the skew boundary hour are corrected or kept based on their purchase event time."""
     files = _write(tmp_path, "orders/export_date=2026-06-02", schemas.ORDERS_PLATFORM, [  # writes two platform orders
         # last affected day, 23:40 real time, recorded 00:40 next day
         _order(order_id="KK-late", customer_id="C0000001",  # the order that was recorded an hour late

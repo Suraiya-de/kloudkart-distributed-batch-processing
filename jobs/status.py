@@ -15,6 +15,7 @@ DESCRIPTION = "Answer the on-call questions: did the last run finish, and what i
 
 
 def main() -> int:  # prints the status report and returns the process exit code
+    """Prints the recent runs, what is published on main versus staging, and audit results, without taking any lock."""
     ap = argparse.ArgumentParser(description=DESCRIPTION)  # parser with the help text
     ap.add_argument("--reconciliation", action="store_true")  # also print reconciliation per month
     ap.add_argument("--runs", type=int, default=10)  # how many recent runs to list

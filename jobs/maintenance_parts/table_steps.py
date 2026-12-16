@@ -8,6 +8,7 @@ from .stats import table_stats  # before/after measurements
 
 
 def maintain_table(spark, s, ctx, ns, name: str, t: str, now: dt.datetime) -> dict:  # returns the step results for the report
+    """Runs staging drop, compaction, snapshot expiry and orphan removal on one table; returns measured results."""
     steps = {"before": table_stats(spark, t)}  # measures the table before touching it
     with ctx.phase(f"{name}"):  # times this table as a named phase of the run
         # Before compaction, while main's history still links back to it.

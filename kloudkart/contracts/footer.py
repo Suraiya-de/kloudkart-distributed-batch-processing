@@ -11,6 +11,7 @@ from .schema_diff import match_contract  # finds the matching contract
 
 
 def _inspect(source: str, path: Path) -> tuple[SourceFile | None, str | None]:  # (record, None) or (None, problem text)
+    """Reads one Parquet footer and returns (SourceFile, None) if it matches a contract, else (None, problem text)."""
     st = path.stat()  # file size and modification time
     try:  # footers can be unreadable
         meta = pq.read_metadata(path)  # footer only, a few KB

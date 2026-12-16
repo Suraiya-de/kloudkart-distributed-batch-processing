@@ -6,6 +6,7 @@ from kloudkart import transform as X  # month_bounds gives the start and end of 
 
 
 def _rows(spark, table: str, snapshot: int, col: str | None, month: str) -> DataFrame:  # rows of one table at one snapshot
+    """Returns a table's rows at one snapshot without run-lineage columns, limited to one month if col is given."""
     # Run lineage (which run wrote / corrected a row) differs by design; the
     # data must not.
     df = (spark.read.option("versionAsOf", snapshot).table(table)  # time-travels to the snapshot
@@ -17,6 +18,7 @@ def _rows(spark, table: str, snapshot: int, col: str | None, month: str) -> Data
 
 
 def _other_month_files(spark, table: str, snapshot: int, col: str, month: str) -> set[str]:  # data files holding other months
+    """Returns the data files at a snapshot whose earliest time value lies outside the given month."""
     start, end = X.month_bounds(month)  # the month's half-open time range
     files = spark.sql(f"SELECT * FROM {table}.files VERSION AS OF {snapshot}")  # the data files at that snapshot
     # lower/upper bounds of the time column tell which month a file holds

@@ -16,6 +16,7 @@ from .write import write_events  # throw-away write
 
 
 def main(description: str) -> int:  # runs the test and returns the exit code
+    """Runs the scale test (read, scan, optional write, record) and returns 0, or 2 if disk space is too low."""
     ns = parse_args(description)  # command-line options
     if free_gb() < MIN_FREE_GB:  # not enough disk to start safely
         print(f"only {free_gb():.1f} GB free; need {MIN_FREE_GB} GB to start", file=sys.stderr)  # explain why

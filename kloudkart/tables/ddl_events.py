@@ -10,6 +10,7 @@ from .ddl_events_head import events_part1  # part 1 lives in its own small modul
 # events: hash-clustered by partition, no sort within files (measured
 # in ADR-002: the sort cost 43 % of write time and bought no pruning).
 def events_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE statement for events
+    """Returns the second half of the events CREATE TABLE text: lineage columns, partitioning and properties."""
     return (  # one SQL string made of the pieces below
         "          order_id          STRING             COMMENT 'Set on purchase events only; joins to "  # SQL line continues below
         "order_lines.order_id',\n"  # column order_id (STRING)
@@ -37,4 +38,5 @@ def events_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE stateme
 
 
 def events_sql(s: Settings) -> str:  # the whole CREATE TABLE statement for events
+    """Returns the full CREATE TABLE text for the events table by joining its two halves."""
     return events_part1(s) + events_part2(s)  # the parts joined in order

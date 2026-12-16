@@ -6,6 +6,7 @@ D0 = Decimal("0.00")  # a zero amount with two decimals, reused to fill unused m
 
 
 def _hour(spark, rows):  # builds an hourly activity frame from short (hour, category, views, orders, net) rows
+    """Builds an hourly activity DataFrame from short rows, filling the other measure columns with zeros."""
     cols = ["hour_start", "category", "views", "searches", "cart_adds", "wishlists",  # identity and event counters
             "purchase_events", "orders", "bulk_orders", "units", "gross_ghs", "discount_ghs",  # order counters and money
             "net_ghs", "bulk_net_ghs", "returned_net_ghs", "pending_net_ghs"]  # remaining money columns
@@ -20,6 +21,7 @@ def _hour(spark, rows):  # builds an hourly activity frame from short (hour, cat
 
 
 def _perf(spark, rows):  # promo_performance rows with only what grade_promotions reads
+    """Builds a promotion-performance DataFrame from short tuples for the grading tests."""
     schema = ("promo_code string, baseline_days int, retail_net_ghs decimal(38,2), "  # promotion id, baseline length, revenue
               "net_ghs decimal(38,2), bulk_net_ghs decimal(38,2), "  # total and bulk revenue
               "base_retail_net_ghs double, base_retail_net_sd double, "  # baseline mean and spread

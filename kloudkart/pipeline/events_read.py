@@ -12,6 +12,7 @@ from .scope import CONTRACT_BY_KEY, _files_in_arrival_window, _union  # scope he
 
 def read_and_check(spark: SparkSession, ctx: RunContext, files: list[contracts.SourceFile],  # run inputs
                    products: DataFrame, scope: str | None):  # product table and month scope -> (files, checked, cond)
+    """Reads clickstream files in the arrival window, labels rejects and months; returns files, rows, scope filter."""
     files = _files_in_arrival_window(files, scope)  # only the folders that can hold the scope's events
     ctx.facts["event_files_read"] = len(files)  # record how many files were read
     attrs = X.file_attributes(spark, [(f.path, f.partition) for f in files])  # per-file info (partition) for each row

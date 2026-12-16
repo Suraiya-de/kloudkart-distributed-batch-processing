@@ -1,5 +1,7 @@
 # Commands that install test dependencies into .pylibs and run the unit tests inside the Spark container.
 
+# .SYNOPSIS
+# Runs the typed command if it is a test or dependency command (test, test-deps, baseline-deps) and marks it handled.
 function Invoke-KkTest {  # runs the command if it is one of this group, and marks it as handled
     switch ($Command) {  # picks the branch that matches the typed command
         "test-deps" {  # install pytest once

@@ -13,6 +13,7 @@ from kloudkart.spark import build_session  # noqa: E402  # builds the Spark sess
 
 
 def main() -> int:  # computes every table, writes and prints them
+    """Builds the summary tables quoted in the docs from three marts, saves them to a text file and prints them."""
     s = C.load_settings()  # loads the project settings
     spark = build_session("kk-facts", "default")  # starts Spark with the default profile
     out: list[str] = []  # the formatted tables, in order

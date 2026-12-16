@@ -6,6 +6,7 @@ from ..config import Settings  # the settings object that knows the table names
 
 
 def order_lines_part1(s: Settings) -> str:  # part 1 of 2 of the CREATE TABLE statement for order_lines
+    """Returns the first half of the order_lines CREATE TABLE text: key, time, customer and money columns."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('order_lines')} (\n"  # opens CREATE TABLE for order_lines

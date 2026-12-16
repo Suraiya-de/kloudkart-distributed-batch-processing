@@ -18,11 +18,13 @@ class Contract:  # one accepted physical layout of a raw export
 
     @property  # exposed as an attribute, not a call
     def key(self) -> str:  # identifier such as "orders/legacy"
+        """Returns the contract's identifier, its source and version joined by a slash, such as orders/legacy."""
         return f"{self.source}/{self.version}"  # source and version joined by a slash
 
 
 def _contract(source: str, version: str, description: str,  # identity and description of the contract
               cols: list[tuple[str, pa.DataType, T.DataType]]) -> Contract:  # (name, Arrow type, Spark type) columns
+    """Builds a Contract from one list of (name, Arrow type, Spark type) columns, creating both schemas."""
     return Contract(  # build both schemas from one column list
         source=source,  # which export this describes
         version=version,  # which layout version

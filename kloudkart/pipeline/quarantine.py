@@ -9,6 +9,7 @@ from ..runtime import RunContext  # the run context
 
 def _write_quarantine(ctx: RunContext, source: str, rejected: DataFrame,  # run, source name, rejected rows
                       scope: str | None, has_rows: bool) -> None:  # month scope, whether there is anything to write
+    """Writes rejected rows as JSON with their reason to the staged quarantine table, replacing this source's scope."""
     cond = F.col("source") == source  # replace only this source's quarantine rows ...
     if scope is not None:  # ... and for a single-month run ...
         cond = cond & (F.col("period_month") == scope)  # ... only that month's rows

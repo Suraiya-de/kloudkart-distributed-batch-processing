@@ -6,6 +6,7 @@ from ..runtime import RunContext  # the run context
 
 
 def check_accounting(ctx: RunContext, files: list[contracts.SourceFile], acct: list) -> None:  # raises if rows are lost
+    """Raises DataQualityFailure if rows are from unknown files or the rows read differ from the file footers."""
     # Every row read is accounted for, before anything is written.
     unmatched = [r for r in acct if r["reject_reason"] == "unknown_source_file"]  # rows from an unknown file
     if unmatched:  # the file list and the rows disagree

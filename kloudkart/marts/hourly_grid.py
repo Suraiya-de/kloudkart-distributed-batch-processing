@@ -9,6 +9,7 @@ from .consts import CATEGORIES_ALL  # label of the whole-site row
 
 
 def _hour_grid(events: DataFrame, order_lines: DataFrame, scope: str | None) -> DataFrame:  # every hour x every category
+    """Returns every hour in the scope crossed with every category plus ALL, so quiet hours are not missing."""
     if scope is None:  # full rebuild: the whole history
         g_start = dt.datetime.combine(C.EARLIEST_PLAUSIBLE, dt.time())  # midnight on the first day of history
         g_end = dt.datetime.combine(C.HISTORY_END + dt.timedelta(days=1), dt.time())  # midnight after the last day of history

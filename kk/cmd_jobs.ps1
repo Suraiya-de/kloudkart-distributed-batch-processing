@@ -1,5 +1,7 @@
 # Commands that build data through Spark: package, rebuild, month, verify-month and rollback.
 
+# .SYNOPSIS
+# Runs the typed command if it is a pipeline job (package, rebuild, month, verify-month, rollback) and marks it handled.
 function Invoke-KkJobs {  # runs the command if it is one of this group, and marks it as handled
     switch ($Command) {  # picks the branch that matches the typed command
         "package" { Build-Package; $script:Handled = $true }  # only builds dist/kloudkart.zip

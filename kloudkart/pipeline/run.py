@@ -15,6 +15,7 @@ from .reference import load_reference  # step 2: reference tables
 
 # One code path for both scopes (scope None = every month, scope "YYYY-MM" = one month); all writes go to staging.
 def run(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:  # runs the build for the scope
+    """Runs the whole curated build in phases from migrations to publish, for every month or one month."""
     s = ctx.s  # the settings object
     with ctx.phase("schema_migrations"):  # phase 0: bring the tables up to date
         # Tables and code move together: a build always runs against the

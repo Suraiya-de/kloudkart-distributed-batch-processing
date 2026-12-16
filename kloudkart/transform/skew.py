@@ -10,6 +10,7 @@ from .. import config as C  # project configuration (skew channel, end date, siz
 # affected day (an hour ahead) or a just-after-midnight order from the first fixed day. The export cannot tell; the order's own
 # purchase events can: they precede the real order time by 5-60 seconds. Only these few orders (69 in cohort_1) are looked up.
 def resolve_skew_boundary(orders: DataFrame, purchases: DataFrame) -> DataFrame:  # fixes the ambiguous hour from purchase events
+    """Decides the ambiguous hour after the clock-skew period using each order's purchase events, fixing order_ts."""
     lo = dt.datetime.combine(C.GATEWAY_SKEW_UNTIL + dt.timedelta(days=1), dt.time())  # start of the ambiguous hour
     hi = lo + dt.timedelta(seconds=C.GATEWAY_SKEW_SECONDS)  # end of the ambiguous hour (exclusive)
     amb = ((F.col("channel") == C.GATEWAY_SKEW_CHANNEL)  # only the affected channel ...

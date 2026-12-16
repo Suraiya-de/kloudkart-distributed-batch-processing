@@ -6,6 +6,7 @@ from .ratio import _ratio  # safe ratio
 
 
 def quarantine_checks(ctx: RunContext, check) -> None:  # one check per source
+    """Records one check per source that its share of quarantined raw rows stays at or below 0.1 percent."""
     # -- quarantine rates from the reconciliation
     for source, st in ctx.facts["reconciliation_totals"].items():  # per-source totals from the reconciliation
         q = sum(v for k, v in st.items() if k.startswith("quarantined_"))  # rows quarantined for any reason

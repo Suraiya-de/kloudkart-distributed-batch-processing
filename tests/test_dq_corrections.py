@@ -7,6 +7,7 @@ from kloudkart import dq  # the data-quality functions under test
 
 
 def test_corrections_every_awkward_row_gets_an_outcome(spark):  # each kind of bad row maps to its outcome
+    """Proves each Finance correction row gets one outcome: applied, duplicate, unmatched, conflicting or invalid."""
     raw = spark.createDataFrame([  # the raw correction file rows
         ("KK-1", "1", "10.00", "promo discount not recorded on app orders", "2026-09-18", 2),  # a good correction
         ("KK-1", "1", "10.00", "promo discount not recorded on app orders", "2026-09-18", 3),  # dup

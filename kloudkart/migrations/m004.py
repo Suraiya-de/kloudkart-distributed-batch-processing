@@ -10,6 +10,7 @@ from .helpers import _publish  # publishes staging as main
 
 
 def m004_fill_daily_from_hourly(spark: SparkSession, s: Settings, run_id: str) -> dict:  # back-fills the daily mart
+    """Fills the daily mart for all history by summing the hourly mart; returns row count and snapshot."""
     from ..marts import daily_category_activity   # marts imports runtime; keep this lazy
     t = s.table("daily_category_activity")  # the table to fill
     daily = daily_category_activity(spark.table(s.table("hourly_activity")),  # sum the hours of each day

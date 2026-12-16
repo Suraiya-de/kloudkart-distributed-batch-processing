@@ -6,6 +6,7 @@ from ..config import Settings  # the settings object that knows the table names
 
 
 def dq_results_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for dq_results
+    """Returns the CREATE TABLE text for the audit table holding data-quality check results."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('dq_results')} (\n"  # opens CREATE TABLE for dq_results
@@ -23,6 +24,7 @@ def dq_results_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for
 
 
 def runs_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for runs
+    """Returns the CREATE TABLE text for the audit table that logs each run's start and end."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('runs')} (\n"  # opens CREATE TABLE for runs

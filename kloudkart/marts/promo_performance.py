@@ -9,6 +9,7 @@ from .promo_windows import METRICS, _baseline, _shift, _window_sum  # window sum
 
 def promo_performance(spark: SparkSession, promos: DataFrame, hourly: DataFrame,  # returns (performance, baseline days)
                       run_id: str) -> tuple[DataFrame, DataFrame]:  # run id stamped on every row
+    """Builds the promotion mart and the baseline-days table; returns both, with each promotion graded for trust."""
     p = _promo_frame(promos)  # promotions with start day and hours
     cand = _baseline_candidates(spark, promos, p)  # comparable ordinary days per promotion
     baseline_days = cand.select("promo_code", "baseline_date",  # the promo_baseline_days table: which days were used ...

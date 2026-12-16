@@ -3,6 +3,7 @@ from pyspark.sql import functions as F  # column functions
 
 
 def queries(df, q90, promo) -> dict:  # name -> function that runs the query on df and collects the result
+    """Returns three benchmark queries (90-day, 2-hour promotion, full scan) as functions that run and collect."""
     return {  # three entries
         "adwoa_90d": lambda: df.filter(F.col("event_ts") >= F.lit(q90))  # last 90 days
         .groupBy(F.to_date("event_ts").alias("d"), "category")  # per day and category

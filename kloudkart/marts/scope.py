@@ -5,6 +5,7 @@ from .. import transform as X  # cleaning rules package, used here for month_bou
 
 
 def _scope(col: str, scope: str | None):  # builds the row filter for a month-scoped rebuild
+    """Returns a filter keeping rows whose timestamp column falls in the month, or all rows when scope is None."""
     if scope is None:  # no scope means a full rebuild
         return F.lit(True)  # keep every row
     start, end = X.month_bounds(scope)  # first instant of the month and of the next one

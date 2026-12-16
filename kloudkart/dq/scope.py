@@ -7,6 +7,7 @@ from pyspark.sql import functions as F  # Spark column functions
 
 
 def _in_month(col: str, scope: str | None):  # predicate for one month, or everything when scope is None
+    """Returns a column filter for one 'YYYY-MM' month as a half-open range Iceberg can prune; no scope keeps all."""
     # Scope predicate Iceberg can push down (prunes partitions and files);
     # date_format(col) = 'YYYY-MM' could not, and scanned whole tables.
     if scope is None:  # no scope means every row

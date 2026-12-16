@@ -15,6 +15,7 @@ from .scope import CONTRACT_BY_KEY, _scope_filter, _union  # scope helpers
 # then rows are scoped by the (corrected) order month.
 def build_order_lines(spark: SparkSession, ctx: RunContext, files: list[contracts.SourceFile],  # run inputs
                       products: DataFrame, scope: str | None) -> None:  # product table and month scope
+    """Reads raw order exports, validates, de-duplicates, checks row counts and writes order lines and quarantine."""
     s = ctx.s  # the settings object
     raw = _union([X.read_orders(spark, CONTRACT_BY_KEY[k], contracts.files_for(files, k))  # read each export format
                   for k in ("orders/legacy", "orders/platform") if contracts.files_for(files, k)])  # that has files

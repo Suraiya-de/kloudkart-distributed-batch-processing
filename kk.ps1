@@ -32,6 +32,7 @@ $Rest = @()  # the words after the command (stays empty when there are none)
 if ($args.Count -ge 2) { $Rest = @($args[1..($args.Count - 1)] | ForEach-Object { [string]$_ }) }  # keeps the rest as plain strings
 
 . "$PSScriptRoot\kk\core.ps1"  # Fail, Read-DotEnv and Invoke-Compose
+. "$PSScriptRoot\kk\compose_file.ps1"  # Invoke-ComposeToFile: compose with output written to a log file
 . "$PSScriptRoot\kk\spark.ps1"  # Build-Package and Invoke-Submit
 . "$PSScriptRoot\kk\args.ps1"  # Get-Month and Get-Extra
 . "$PSScriptRoot\kk\startup.ps1"  # Invoke-KkStartup: help text, then the .env checks

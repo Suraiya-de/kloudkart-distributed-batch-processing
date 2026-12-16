@@ -5,6 +5,7 @@ from .summary import summarise  # per-variant lift summaries
 
 
 def build_report(rows: list[dict]) -> dict:  # assembles the report from the promotion rows
+    """Returns the impact report dict from the promotion rows: variant effects, event findings and ranking overlap."""
     # Funnel: platform-era promotions where the old event name sees no views at all.
     no_views = [r["promo_code"] for r in rows if r["views"] and not r["views_old_name"]]  # promotions with views but none under the old name
     resent = [{"promo_code": r["promo_code"],  # promotions whose purchase events were re-sent

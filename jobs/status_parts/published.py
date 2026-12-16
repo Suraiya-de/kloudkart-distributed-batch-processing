@@ -6,6 +6,7 @@ from kloudkart.tables import PUBLISHED_TABLES  # the short names of every publis
 
 
 def print_published(spark, s) -> None:  # shows main vs staging per table
+    """Prints, for each published table, main's latest snapshot and whether main is in sync with the staging branch."""
     print("== Published (main) vs staging, per table")  # section heading
     rows = []  # one tuple per table
     for name in PUBLISHED_TABLES:  # every table the pipeline publishes

@@ -3,7 +3,9 @@ from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F
 
 
 def _assemble(p: DataFrame, inside: DataFrame, after: DataFrame, base: DataFrame, run_id: str) -> DataFrame:  # one row per promotion
+    """Joins each promotion with its window sums and baseline means, and derives lifts, increments and conversions."""
     def lift(a, b):  # relative change of column a against column b
+        """Returns column a divided by column b minus 1, or NULL when b is not positive."""
         return F.when(F.col(b) > 0, F.col(a).cast("double") / F.col(b) - 1)  # (a / b) - 1, NULL when the baseline is not positive
 
     return (p.join(inside, "promo_code", "left").join(after, "promo_code", "left")  # attach in-window and next-24-hour sums

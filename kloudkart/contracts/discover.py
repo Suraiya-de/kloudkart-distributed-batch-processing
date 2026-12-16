@@ -9,6 +9,7 @@ from .records import SchemaContractViolation, SourceFile  # failure type and fil
 
 
 def discover(root: Path, source: str, threads: int = 16) -> list[SourceFile]:  # list and validate every Parquet file of one source
+    """Finds and validates every Parquet file of a source in parallel; returns records or raises listing offenders."""
     # Raises SchemaContractViolation listing *all* offending files (not just the first),
     # so whoever is on call sees the whole extent of the change.
     files = sorted(p for p in root.rglob("*") if p.is_file())  # every file under the source folder

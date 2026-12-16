@@ -9,6 +9,7 @@ from .profiles import PROFILES  # named tuning profiles
 
 def build_session(app_name: str, profile: str = "tuned",  # app name and profile choice
                   overrides: dict[str, str] | None = None) -> SparkSession:  # optional per-run settings
+    """Builds or reuses a SparkSession from correctness settings, a profile and overrides; rejects unknown profiles."""
     if profile not in PROFILES:  # reject unknown profile names early
         raise ValueError(f"unknown profile {profile!r}; choose from {sorted(PROFILES)}")  # list the valid ones
     builder = SparkSession.builder.appName(app_name)  # start the builder with the app name

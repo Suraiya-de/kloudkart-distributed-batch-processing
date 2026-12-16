@@ -7,6 +7,8 @@
 . "$PSScriptRoot\sched_install.ps1"  # Invoke-ScheduleInstall
 . "$PSScriptRoot\sched_info.ps1"  # status, run and remove
 
+# .SYNOPSIS
+# Runs the typed command if it is a scheduling command (nightly, schedule-install...) and marks it handled.
 function Invoke-KkSched {  # runs the command if it is one of this group, and marks it as handled
     switch ($Command) {  # picks the branch that matches the typed command
         "nightly" { Invoke-Nightly $Rest; $script:Handled = $true }  # the unattended rebuild

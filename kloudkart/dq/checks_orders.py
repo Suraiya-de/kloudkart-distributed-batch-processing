@@ -7,6 +7,7 @@ from .ratio import _ratio  # safe ratio
 
 
 def order_checks(ol, products, check) -> None:  # runs the order-line checks against the staged lines in scope
+    """Records checks on staged order lines: unit price matches catalogue, no negative net, bounded pending share."""
     # -- order lines
     o = ol.join(F.broadcast(products.select("product_id", "list_price_ghs")),  # attach list prices (small table)
                 "product_id", "left").agg(  # keep lines without a product

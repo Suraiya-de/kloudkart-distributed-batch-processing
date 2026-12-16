@@ -3,6 +3,7 @@ from .stats import table_stats  # measures the table after compaction
 
 
 def compact(spark, t: str, steps: dict) -> None:  # adds rewrite_data_files, after_compaction and rewrite_manifests to steps
+    """Compacts small data files towards 128 MB, then rewrites manifests, storing each result in the steps dict."""
     # Bin-pack data files: needs at least 2 inputs, aims at 128 MiB files, and commits progress in parts.
     r = spark.sql(f"""CALL lake.system.rewrite_data_files(
                             table => '{t}', strategy => 'binpack',

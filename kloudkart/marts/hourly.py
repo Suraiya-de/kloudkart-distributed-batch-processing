@@ -8,6 +8,7 @@ from .hourly_orders import _orders_hourly  # order metrics per hour and category
 
 def hourly_activity(events: DataFrame, order_lines: DataFrame, bulk: DataFrame,  # builds the hourly mart for the scope
                     scope: str | None, run_id: str) -> DataFrame:  # scope = month (yyyy-MM) or None for everything
+    """Builds the hourly mart: event and order metrics per hour and category on a full grid, zeros for quiet hours."""
     e = _events_hourly(events, scope)  # event side of the mart
     o = _orders_hourly(order_lines, bulk, scope)  # order side of the mart
     # Complete grid: every hour x category, so quiet hours are zeros, not gaps.

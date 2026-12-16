@@ -8,6 +8,7 @@ from kloudkart import contracts, schemas  # the contract checks and the known sc
 
 
 def test_platform_and_legacy_files_match_their_contracts():  # the unchanged platform schema matches its contract
+    """Proves a schema equal to the platform orders contract matches it with no differences."""
     c, diff = contracts.match_contract("orders", schemas.ORDERS_PLATFORM.arrow)  # looks up the matching contract
     assert c.key == "orders/platform" and diff == []  # found the platform contract with no differences
 
@@ -22,6 +23,7 @@ def test_platform_and_legacy_files_match_their_contracts():  # the unchanged pla
 
 
 def test_changed_export_stops_loudly(tmp_path, mutate, expect):  # every drift raises a contract violation
+    """Proves a renamed, retyped or extra column makes discover raise a clear contract violation."""
     schema = mutate(schemas.ORDERS_PLATFORM.arrow)  # the platform schema after the drift
     d = tmp_path / "orders" / "export_date=2026-10-02"  # a correctly named arrival folder
     d.mkdir(parents=True)  # creates the folder
@@ -31,6 +33,7 @@ def test_changed_export_stops_loudly(tmp_path, mutate, expect):  # every drift r
 
 
 def test_file_outside_known_folder_layout_is_refused(tmp_path):  # a file in an unknown folder is refused
+    """Proves a Parquet file outside a recognised arrival folder is refused with an error."""
     d = tmp_path / "orders" / "new_drop"  # a folder name that is not an arrival folder
     d.mkdir(parents=True)  # creates the folder
     pq.write_table(schemas.ORDERS_PLATFORM.arrow.empty_table(), d / "x.parquet")  # writes a valid but misplaced file

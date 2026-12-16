@@ -19,6 +19,7 @@ class Settings(NamespacesMixin, TableNamesMixin, SourcesMixin):  # everything th
 
 
 def load_settings() -> Settings:  # builds Settings from env vars each time it is called
+    """Reads KK_DATA_ROOT, KK_ENV and KK_EVIDENCE_DIR (with defaults) and returns a frozen Settings object."""
     return Settings(  # one immutable settings object
         data_root=Path(os.environ.get("KK_DATA_ROOT", "/home/jovyan/data/history")),  # raw data folder
         env=os.environ.get("KK_ENV", "prod"),  # environment label, prod by default

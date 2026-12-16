@@ -3,6 +3,7 @@ from kloudkart import config as C  # project constants (earliest plausible times
 
 
 def curated(ns) -> str:  # COPY of the curated events
+    """Builds SQL that drops duplicate, unknown-type and implausibly old events and writes them as Parquet by month."""
     return (  # the SQL is the concatenation of the lines below
         "\n        COPY (\n"  # writes the curated events as Parquet
         "          SELECT e.*, p.category,"  # selects every column plus category and copies received

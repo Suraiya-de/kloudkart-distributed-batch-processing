@@ -10,6 +10,7 @@ from .errors import DiskSpaceGuard  # raised when there is too little disk to st
 
 class LifecycleMixin:  # adds the `with RunContext(...)` entry and exit to RunContext
     def __enter__(self) -> "RunContext":  # begins the run
+        """Starts a run: checks free disk, takes the lock, starts the disk watchdog, logs 'running' and returns self."""
         free = free_gb()  # free disk space now, in GB
         if free < self.min_free_to_start:  # too little space to start safely
             raise DiskSpaceGuard(  # refuse to start
@@ -25,6 +26,7 @@ class LifecycleMixin:  # adds the `with RunContext(...)` entry and exit to RunCo
         return self  # the object bound by `as ctx`
 
     def __exit__(self, exc_type, exc, tb) -> bool:  # ends the run, whatever happened
+        """Ends a run: logs the final status, writes evidence, releases the lock, and never swallows the exception."""
         status = "succeeded" if exc is None else "failed"  # final status
         msg = None if exc is None else f"{exc_type.__name__}: {str(exc)[:2000]}"  # error text, trimmed
         if exc is not None:  # a failure: show the traceback in the log

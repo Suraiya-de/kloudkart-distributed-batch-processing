@@ -6,6 +6,7 @@ from pathlib import Path  # type of the folder options
 
 
 def parse_args():  # reads and returns the command-line options
+    """Reads the command line (data, out, memory limit, threads, spill cap, replicas) and returns the options."""
     ap = argparse.ArgumentParser()  # parser without a description
     ap.add_argument("--data", required=True, type=Path)  # folder holding the generated history
     ap.add_argument("--out", required=True, type=Path)  # output folder (emptied first)

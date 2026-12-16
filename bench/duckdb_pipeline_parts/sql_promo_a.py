@@ -3,6 +3,7 @@ from kloudkart import config as C  # project constants (dark days and history bo
 
 
 def promo_a() -> str:  # excluded days, season macro and windows
+    """Builds SQL for excluded days, a season macro, and each promotion's window plus weekly baseline windows."""
     dark = ", ".join(f"DATE '{d}'" for d in C.DARK_DAYS)  # SQL list of the dark days
     return (  # the SQL is the concatenation of the lines below
         "\n        CREATE TABLE excluded AS\n"  # creates the days excluded from baselines

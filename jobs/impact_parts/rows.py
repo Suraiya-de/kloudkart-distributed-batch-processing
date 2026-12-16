@@ -6,6 +6,7 @@ from .window import window_figures  # per-promotion window sums
 
 
 def promo_rows(spark, s) -> list[dict]:  # one dict per promotion, ordered by start time
+    """Returns one dict per promotion, in start order, with each variant's in-window figure and baseline-day mean."""
     lines = spark.table(s.table("order_lines"))  # corrected order lines
     events = spark.table(s.table("events"))  # curated events
     perf = spark.table(s.table("promo_performance"))  # published promotion figures

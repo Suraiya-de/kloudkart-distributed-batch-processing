@@ -9,6 +9,7 @@ from ..config import Settings  # settings type
 
 
 def m003_hash_distribution(spark: SparkSession, s: Settings, run_id: str) -> dict:  # switches write distribution to hash
+    """Switches events and order_lines to hash write distribution and returns the settings now in force."""
     ev, ol = s.table("events"), s.table("order_lines")  # the two big curated tables
     spark.sql(f"ALTER TABLE {ev} WRITE UNORDERED")  # events: no sort within files
     spark.sql(f"ALTER TABLE {ev} SET TBLPROPERTIES ('write.distribution-mode' = 'hash')")  # events: hash distribution

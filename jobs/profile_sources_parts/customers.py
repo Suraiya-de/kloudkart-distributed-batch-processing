@@ -5,6 +5,7 @@ from .results import record, rows  # result store
 
 
 def customers(orders, products):  # records customer findings and returns the de-duplicated order lines
+    """Records customer, gift, price and city findings and returns the order lines with duplicates removed."""
     record("customer_id_format_by_export_system", rows(  # customer id format per platform
         orders.groupBy("source_system").agg(F.min("customer_id"), F.max("customer_id"),  # smallest and largest id
                                             F.count("*"))))  # lines

@@ -5,6 +5,7 @@ from .results import record, rows  # result store
 
 
 def prices_and_skew(ev, products) -> None:  # records anonymous, price and skew findings
+    """Records anonymous-event counts, event prices against list prices, top products and events missing a product."""
     record("anonymous_marker", rows(  # events with no customer after id mapping
         ev.groupBy("source_system").agg(  # per platform
             F.sum(F.col("customer_id").isNull().cast("int")).alias("anonymous_after_mapping"),  # anonymous events

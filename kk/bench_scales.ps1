@@ -1,5 +1,7 @@
 # kk generate-scales: extra copies of the same cohort at other scales (same cohort and scale give the same bytes).
 
+# .SYNOPSIS
+# Creates one smaller copy of the raw data per scale given (for example 0.01), skipping copies that already exist.
 function Invoke-GenerateScales([string[]]$Scales) {  # makes one copy per scale given, e.g. 0.01 0.03 0.05 0.1
     if ($Scales.Count -eq 0) { Fail "usage: kk generate-scales 0.01 0.03 0.05 0.1" }  # at least one scale is needed
     foreach ($sc in $Scales) {  # one generated copy per scale

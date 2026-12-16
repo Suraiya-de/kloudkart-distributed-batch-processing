@@ -5,10 +5,12 @@ RESULTS: dict[str, object] = {}  # every recorded result by key; written to prof
 
 
 def rows(df: DataFrame, limit: int = 200) -> list[dict]:  # collects up to `limit` rows of a frame as plain dicts
+    """Returns up to limit rows of a DataFrame as a list of plain dicts."""
     return [r.asDict(recursive=True) for r in df.limit(limit).collect()]  # nested rows become nested dicts
 
 
 def record(key: str, value, show: bool = True):  # stores a result under `key` and (optionally) prints it
+    """Stores a result under key in RESULTS and, unless show is False, prints a readable preview of it."""
     RESULTS[key] = value  # keeps it for profile.json
     if show:  # printing can be switched off
         print(f"\n### {key}")  # heading for this result

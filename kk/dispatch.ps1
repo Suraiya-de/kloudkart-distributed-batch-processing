@@ -1,5 +1,7 @@
 # Finds the command group that knows the typed command and runs it; reports an unknown command otherwise.
 
+# .SYNOPSIS
+# Offers the typed command to each command group in turn and reports an unknown command if none handles it.
 function Invoke-KkDispatch {  # called once from kk.ps1 after the start-up checks
     $script:Handled = $false  # becomes true once one of the groups has run the command
     foreach ($group in @("Invoke-KkInfra", "Invoke-KkJobs", "Invoke-KkAdmin", "Invoke-KkTest", "Invoke-KkBench", "Invoke-KkSched")) {  # the command groups, in order

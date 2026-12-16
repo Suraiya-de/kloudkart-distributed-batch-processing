@@ -10,6 +10,7 @@ from ..runtime import RunContext  # run bookkeeping (run id, table names)
 
 # ============================================================ source ledger
 def record_source_files(spark: SparkSession, ctx: RunContext, files: list[SourceFile]) -> None:  # appends one row per raw file
+    """Appends one row per discovered raw file (path, contract, rows, size, partition, run id) to source_files."""
     rows = [(f.path, f.source, f.contract, f.num_rows, f.size_bytes, f.partition, ctx.run_id)  # one tuple per file
             for f in files]  # over every discovered file
     schema = ("path string, source string, contract string, num_rows bigint, "  # column list, part 1

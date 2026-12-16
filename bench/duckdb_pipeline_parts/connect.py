@@ -5,6 +5,7 @@ import duckdb  # the single-machine engine
 
 
 def connect(ns, spill):  # returns a configured in-memory DuckDB connection
+    """Opens an in-memory DuckDB connection with the run's memory cap, threads, spill folder and UTC time zone set."""
     con = duckdb.connect()  # a fresh in-memory database
     con.execute(f"SET memory_limit = '{ns.memory_limit}'")  # cap on memory use
     con.execute(f"SET threads = {ns.threads}")  # number of worker threads

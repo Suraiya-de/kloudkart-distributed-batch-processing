@@ -1,5 +1,7 @@
 # Commands that manage the containers and the data files: up, down, ps, shell, history-ui, generate-dev, generate.
 
+# .SYNOPSIS
+# Runs the typed command if it is an infrastructure command (up, down, ps, shell, generate...) and marks it handled.
 function Invoke-KkInfra {  # runs the command if it is one of this group, and marks it as handled
     switch ($Command) {  # picks the branch that matches the typed command
         "up" { Invoke-Compose @("up", "-d"); Invoke-Compose @("ps"); $script:Handled = $true }  # start containers, then list them

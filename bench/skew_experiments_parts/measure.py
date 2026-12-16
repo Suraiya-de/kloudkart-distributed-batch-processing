@@ -6,6 +6,7 @@ from .ui_api import group_stages  # stages of a job group
 
 
 def run_variants(spark, app_id, variants) -> list:  # returns one result dict per variant
+    """Runs each variant with a warm-up then a timed run, and returns a list of result dicts with join-stage figures."""
     results = []  # filled below
     for name, build, conf in variants:  # every variant in turn
         saved = {k: spark.conf.get(k, None) for k in conf}  # current values, to restore afterwards

@@ -3,6 +3,7 @@ from pyspark.sql import functions as F  # column helpers for the audit queries
 
 
 def print_audit(spark, s, runs, by_month: bool) -> None:  # tags first, then the last good run's results
+    """Prints audit tags on order_lines, then the last successful run's quality checks and reconciliation totals."""
     tags = spark.table(f"{s.table('order_lines')}.refs").filter("type = 'TAG'")  # tags on order_lines
     print("== Audit tags on order_lines (time travel: VERSION AS OF '<tag>')")  # section heading
     tags.select("name", "snapshot_id", "max_reference_age_in_ms").show(truncate=False)  # prints the tags

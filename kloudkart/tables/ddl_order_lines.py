@@ -8,6 +8,7 @@ from .ddl_order_lines_head import order_lines_part1  # part 1 lives in its own s
 
 
 def order_lines_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE statement for order_lines
+    """Returns the second half of the order_lines CREATE TABLE text: remaining columns, partitioning, properties."""
     return (  # one SQL string made of the pieces below
         "          promo_code            STRING                 COMMENT 'FREEGIFT marks a zero-priced gift "  # SQL line continues below
         "line',\n"  # column promo_code (STRING)
@@ -38,4 +39,5 @@ def order_lines_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE st
 
 
 def order_lines_sql(s: Settings) -> str:  # the whole CREATE TABLE statement for order_lines
+    """Returns the full CREATE TABLE text for the order_lines table by joining its two halves."""
     return order_lines_part1(s) + order_lines_part2(s)  # the parts joined in order

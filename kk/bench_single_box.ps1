@@ -1,5 +1,7 @@
 # Chooses the container for the DuckDB run: "laptop" is the 2 CPU / 2 GB pandas service, anything else the 4 CPU / 6 GB Spark one.
 
+# .SYNOPSIS
+# Returns the memory cap, thread count and docker arguments for starting bash in the laptop or the spark box.
 function Get-SingleBox([string]$Box) {  # returns the memory cap, thread count and docker arguments that start a bash in that box
     $mem = $env:KK_DUCKDB_MEM  # the optional override for DuckDB's memory cap
     if ($Box -eq "laptop") {  # the 2 CPU / 2 GB container

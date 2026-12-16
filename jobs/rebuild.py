@@ -10,6 +10,7 @@ DESCRIPTION = "Full rebuild of the curated history and marts from the raw export
 
 
 def main() -> int:  # runs the whole-history rebuild and returns the process exit code
+    """Rebuilds the whole curated history and marts from the raw exports under the pipeline lock and returns 0."""
     ns = cli.parser(DESCRIPTION).parse_args()  # builds the standard argument parser and reads the command line
     spark, _, ctx = cli.start("rebuild", ns)  # starts the Spark session and the run context (lock, run record)
     with ctx:  # holds the pipeline lock and records the run's end status on exit

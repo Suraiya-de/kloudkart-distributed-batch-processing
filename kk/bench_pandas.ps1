@@ -1,6 +1,8 @@
 # kk pandas-baseline: the analyst's Pandas script on the 2 GB / 2 CPU laptop container, at increasing scales of the same cohort.
 # Each run is wrapped by bench/mem_probe.py (peak memory and OOM flag). Results: evidence/baseline/pandas.jsonl
 
+# .SYNOPSIS
+# Runs Adwoa's Pandas script on each dataset in a fresh 2 GB container and records peak memory in pandas.jsonl.
 function Invoke-PandasBaseline([string[]]$Datasets) {  # datasets are folders under /home/jovyan/data; "history" is the full scale
     if ($Datasets.Count -eq 0) { $Datasets = @("scale_0.01", "dev", "scale_0.03", "scale_0.05", "scale_0.1", "history") }  # the default ladder
     $out = "/home/jovyan/work/evidence/baseline/pandas.jsonl"  # results file, as seen inside the container

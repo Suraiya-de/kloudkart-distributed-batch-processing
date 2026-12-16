@@ -9,6 +9,7 @@ from .helpers import _publish  # publishes staging as main
 
 
 def m002_correction_reason(spark: SparkSession, s: Settings, run_id: str) -> dict:  # adds and back-fills the reason columns
+    """Adds correction reason columns to order_lines and back-fills them from applied corrections; returns details."""
     t = s.table("order_lines")  # the table that gains columns
     cols = {f.name for f in spark.table(t).schema.fields}  # columns it has today
     if "correction_reason" not in cols:  # add the columns only once

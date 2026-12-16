@@ -8,6 +8,7 @@ TIMINGS: list[dict] = []  # one {"step", "seconds"} entry per step, written to r
 
 
 def step(con, name: str, sql: str):  # runs one SQL script, times it and prints the timing line
+    """Runs one SQL script on the DuckDB connection, records its seconds in TIMINGS and prints a timing line."""
     t = time.time()  # start of this step
     con.execute(sql)  # run the SQL on the DuckDB connection
     TIMINGS.append({"step": name, "seconds": round(time.time() - t, 2)})  # remember the duration for run.json
@@ -15,4 +16,5 @@ def step(con, name: str, sql: str):  # runs one SQL script, times it and prints 
 
 
 def lst(paths: list[str]) -> str:  # formats file paths as a DuckDB list literal
+    """Turns a list of file paths into a DuckDB list literal like ['a','b'] so SQL can read many files at once."""
     return "[" + ",".join(f"'{p}'" for p in paths) + "]"  # ['a','b',...] with quoted paths

@@ -5,4 +5,5 @@ import datetime as dt  # date and time types
 
 
 def today() -> dt.date:  # the current date in UTC
+    """Returns the current date in UTC."""
     return dt.datetime.now(dt.timezone.utc).date()  # now in UTC, cut down to the date

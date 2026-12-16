@@ -7,6 +7,7 @@ from .season import season  # retail season of a date
 
 
 def _promo_frame(promos: DataFrame) -> DataFrame:  # promotions with their start day and duration in hours
+    """Selects each promotion's details and adds its start date and length in whole hours."""
     return promos.select("promo_code", "promo_name", "category", "kind", "discount_pct",  # identity and type columns
                          "starts_at", "ends_at",  # the promotion window
                          F.to_date("starts_at").alias("promo_date"),  # day the promotion starts
@@ -15,6 +16,7 @@ def _promo_frame(promos: DataFrame) -> DataFrame:  # promotions with their start
 
 
 def _baseline_candidates(spark: SparkSession, promos: DataFrame, p: DataFrame) -> DataFrame:  # (promo, baseline day, offset) rows
+    """Lists same-weekday, same-season ordinary days near each promotion (no promo or dark days) as baselines."""
     # Days touched by any promotion are never "ordinary".
     promo_days = promos.select(F.explode(F.sequence(  # every day any promotion touches ...
         F.to_date("starts_at"), F.to_date(F.col("ends_at") - F.expr("INTERVAL 1 SECOND"))))  # ... from start day to last day

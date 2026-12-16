@@ -11,6 +11,7 @@ from ..tables import ensure_tables  # creates missing tables
 
 def start(job: str, ns: argparse.Namespace, take_lock: bool = True,  # job name, parsed args, lock choice
           min_free_to_start_gb: float | None = None):  # optional disk threshold to start
+    """Opens a job: builds its Spark session, creates missing tables, starts the run context; returns all three."""
     # Build the session, make sure the tables exist, open the run context.
     settings = C.load_settings()  # read the environment settings now
     spark = build_session(f"kk-{job}", ns.profile, parse_overrides(ns.conf))  # session for this job and profile

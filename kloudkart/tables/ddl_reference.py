@@ -7,6 +7,7 @@ from .props import _props  # shared TBLPROPERTIES text, used inside the f-string
 
 
 def products_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for products
+    """Returns the CREATE TABLE text for the products reference table (the product catalogue)."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('products')} (\n"  # opens CREATE TABLE for products
@@ -26,6 +27,7 @@ def products_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for p
 
 
 def promotions_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for promotions
+    """Returns the CREATE TABLE text for the promotions reference table (the marketing calendar)."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('promotions')} (\n"  # opens CREATE TABLE for promotions

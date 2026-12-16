@@ -7,6 +7,7 @@ from .settings import OUT  # results file path
 
 
 def record(spark, ns, files, read_rows, n_dups, written, total_s, scan_s, write_s, seen) -> int:  # stores one run, returns 0
+    """Prints one run's result row, appends it to the results file, stops Spark and returns 0."""
     row = {"replicas": ns.replicas, "scope": ns.scope or "full", "scan_only": ns.scan_only,  # what was run
            "app_id": spark.sparkContext.applicationId,  # Spark application id, for the history server
            "files": len(files), "raw_rows_read": read_rows, "duplicate_ids": n_dups,  # input and duplicates

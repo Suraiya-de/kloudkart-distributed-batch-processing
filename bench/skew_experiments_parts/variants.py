@@ -5,6 +5,7 @@ from .settings import SKEW_CONF, WIDE  # skew settings and the wide column list
 
 
 def joined(events, products, hint):  # events joined to products with an optional join hint, reduced to three aggregates
+    """Joins events to products with an optional join hint; returns a query of row count, price sum and row width."""
     p = products.hint(hint) if hint else products  # apply the hint to the small side
     # Every column is used (via the row width), so none is pruned before the shuffle.
     width = F.length(F.concat_ws("|", *[F.col(c).cast("string") for c in WIDE]))  # forces every column to be read
@@ -14,6 +15,7 @@ def joined(events, products, hint):  # events joined to products with an optiona
 
 
 def build_variants(events, products):  # list of (name, query builder, Spark settings)
+    """Returns the four variants as (name, query builder, Spark settings) tuples for the skew experiment."""
     return [  # one entry per variant
         ("smj_no_aqe", lambda: joined(events, products, "merge"),  # sort-merge join ...
          {"spark.sql.adaptive.enabled": "false"}),  # ... with adaptive execution off

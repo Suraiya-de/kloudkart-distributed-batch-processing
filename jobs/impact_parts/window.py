@@ -5,11 +5,13 @@ from pyspark.sql import functions as F  # column helpers
 
 def window_figures(spark: SparkSession, hourly: DataFrame, metrics: list[str],  # In-window sum and baseline-day mean per promotion
                    perf: DataFrame, baseline_days: DataFrame) -> DataFrame:  # promotions and their baseline days
+    """Returns one row per promotion with each metric's in-window sum and its mean over the baseline days."""
     p = perf.select("promo_code", F.col("category").alias("scope_category"), "starts_at",  # promotion code, scope and start
                     "ends_at", F.to_date("starts_at").alias("promo_date"))  # end and calendar day
     h = hourly.select("hour_start", F.col("category").alias("h_cat"), *metrics)  # hourly figures with a distinct category name
 
     def sums(frame, start, end, key):  # sums every metric over each row's time window
+        """Sums every metric over the hours inside each row's start-to-end window for its category."""
         j = frame.join(h, (h.h_cat == frame.scope_category)  # same category as the promotion
                        & (h.hour_start >= start) & (h.hour_start < end))  # hours inside the window
         return j.groupBy(*key).agg(*[F.sum(m).alias(m) for m in metrics])  # one sum per metric

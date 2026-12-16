@@ -7,6 +7,7 @@ from .paths import relative_source  # relative path of the raw file
 
 
 def read_orders(spark: SparkSession, contract: Contract, files: list[str]) -> DataFrame:  # reads and unifies one order export version
+    """Reads one order-export version into a unified shape, fixing customer ids and the gateway one-hour clock skew."""
     raw = (spark.read.schema(contract.spark).parquet(*files)  # read the files with the explicit contract schema
            .withColumn("source_file", relative_source(F.col("_metadata.file_path"))))  # lineage: relative raw file path
     if contract.version == "legacy":  # legacy export conventions

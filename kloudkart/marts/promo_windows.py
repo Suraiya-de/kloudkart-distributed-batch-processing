@@ -7,16 +7,19 @@ METRICS = ["views", "cart_adds", "purchase_events", "orders", "bulk_orders", "un
 
 
 def _shift(c, days):  # moves a timestamp column by a number of days (a column or literal)
+    """Returns a timestamp column moved forward by a number of days (a column or a literal)."""
     return c + F.make_dt_interval(days=days)  # timestamp plus a day interval
 
 
 def _window_sum(h: DataFrame, frame: DataFrame, start, end, key: list[str], suffix=""):  # sums hourly metrics inside a window
+    """Sums the hourly metrics of each row's category for hours inside [start, end), grouped by the given key."""
     j = frame.join(h, (h.category == frame.scope_category)  # hourly rows of the promotion's category ...
                    & (h.hour_start >= start) & (h.hour_start < end))  # ... that start inside [start, end)
     return j.groupBy(*key).agg(*[F.sum(m).alias(m + suffix) for m in METRICS])  # one sum per metric, per key
 
 
 def _baseline(h: DataFrame, pp: DataFrame, cand: DataFrame) -> DataFrame:  # per promotion: mean over its baseline days
+    """Averages the same clock window across each promotion's baseline days and returns means and spread."""
     bd = (pp.join(cand, "promo_code").withColumn("b_start", _shift(F.col("starts_at"), F.col("off")))  # window start on each baseline day
           .withColumn("b_end", _shift(F.col("ends_at"), F.col("off"))))  # window end on each baseline day
     b_in = _window_sum(h, bd, bd.b_start, bd.b_end, ["promo_code", "baseline_date"])  # the same clock window on each baseline day

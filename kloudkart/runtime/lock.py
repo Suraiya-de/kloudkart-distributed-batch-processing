@@ -9,6 +9,7 @@ from .errors import PipelineLocked  # raised when another run holds the lock
 
 class LockMixin:  # adds lock acquire/release to RunContext
     def _acquire_lock(self) -> None:  # takes the lock or raises PipelineLocked
+        """Takes the single-writer file lock or raises PipelineLocked naming the current holder."""
         self.s.lock_file.parent.mkdir(parents=True, exist_ok=True)  # make sure the lock folder exists
         fh = open(self.s.lock_file, "a+")  # open (or create) the lock file without truncating it
         try:  # try to take an exclusive, non-blocking lock
@@ -28,6 +29,7 @@ class LockMixin:  # adds lock acquire/release to RunContext
         self._lock_fh = fh  # keep the handle open: closing it would release the lock
 
     def _release_lock(self) -> None:  # releases the lock if this run holds it
+        """Unlocks and closes the lock file if this run holds it; safe to call twice."""
         if self._lock_fh:  # only if a lock was taken
             fcntl.flock(self._lock_fh, fcntl.LOCK_UN)  # unlock the file
             self._lock_fh.close()  # close the handle

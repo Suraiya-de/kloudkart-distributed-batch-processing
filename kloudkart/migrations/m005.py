@@ -10,6 +10,7 @@ from .helpers import _publish  # publishes staging as main
 
 
 def m005_promotion_confidence(spark: SparkSession, s: Settings, run_id: str) -> dict:  # adds the lift range and trust grade
+    """Adds lift-range and trust-grade columns to promo_performance, recomputes it; returns grade counts."""
     # Add the lift range and trust grade to promo_performance and fill them. The table is recomputed whole from
     # hourly_activity on every build (74 rows), so the fill is the marts-phase computation, written to staging.
     from ..marts import promo_performance   # marts imports runtime; keep this lazy

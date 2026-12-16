@@ -6,6 +6,7 @@ from .consts import CHANNELS, ORDER_STATUSES  # valid sales channels and order s
 
 
 def order_reject_reason(df: DataFrame, products: DataFrame) -> DataFrame:  # tags each order line with category and reject reason
+    """Adds the product category and the first failing reject reason to each order line (NULL means keep)."""
     cat = F.broadcast(products.select("product_id", F.col("category").alias("_cat"),  # small catalogue sent to every executor
                                       F.lit(True).alias("_known")))  # marker column: NULL after the join = unknown product
     j = df.join(cat, "product_id", "left")  # keep every line, attach category and marker where the product exists

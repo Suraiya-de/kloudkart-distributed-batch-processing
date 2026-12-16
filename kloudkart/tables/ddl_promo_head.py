@@ -6,6 +6,7 @@ from ..config import Settings  # the settings object that knows the table names
 
 
 def promo_performance_part1(s: Settings) -> str:  # part 1 of 2 of the CREATE TABLE statement for promo_performance
+    """Returns the first half of the promo_performance CREATE TABLE text: identity, window and activity columns."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('promo_performance')} (\n"  # opens CREATE TABLE for promo_performance

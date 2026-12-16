@@ -1,5 +1,7 @@
 # kk schedule-install [HH:mm] [--dry-run]: creates (or replaces) the daily task that runs "kk nightly". Default time: 02:00.
 
+# .SYNOPSIS
+# Registers the nightly task for the current user at the given time (default 02:00); --dry-run only shows it.
 function Invoke-ScheduleInstall([string[]]$Words) {  # registers the task for the current user; --dry-run only shows it
     $time = $Words | Where-Object { $_ -match '^\d{1,2}:\d{2}$' } | Select-Object -First 1  # the first word that looks like a time
     if (-not $time) { $time = "02:00" }  # no time given: two in the morning

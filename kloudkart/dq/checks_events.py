@@ -8,6 +8,7 @@ from .ratio import _ratio  # safe ratio
 
 
 def event_checks(ev, products, check) -> None:  # runs the event checks against the staged events in scope
+    """Records checks on staged events: arrival lateness, share of views, and price within the list-price band."""
     # -- one pass over events in scope
     e = ev.join(F.broadcast(products.select("product_id", "list_price_ghs")),  # attach list prices (small table)
                 "product_id", "left").agg(  # keep events without a product

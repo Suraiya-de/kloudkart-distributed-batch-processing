@@ -3,6 +3,7 @@ from kloudkart import cli  # standard parser shared by all jobs
 
 
 def parse_args(description: str):  # builds the parser, reads the command line and validates the combination
+    """Reads the rollback command line (--to-run or --tag, tables, dry run) and exits with an error if invalid."""
     ap = cli.parser(description)  # standard parser with the common options
     src = ap.add_mutually_exclusive_group(required=True)  # exactly one of --to-run or --tag is needed
     src.add_argument("--to-run", help="run id whose published snapshots to restore")  # restore everything one run published

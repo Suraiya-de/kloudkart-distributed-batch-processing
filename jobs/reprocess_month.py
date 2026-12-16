@@ -10,6 +10,7 @@ DESCRIPTION = "Reprocess one month of the curated history without touching the o
 
 
 def main() -> int:  # reprocesses the requested month and returns the process exit code
+    """Reprocesses only the month given by --month under the pipeline lock and returns 0."""
     ap = cli.parser(DESCRIPTION)  # builds the standard argument parser
     ap.add_argument("--month", required=True, type=cli.month_arg, help="YYYY-MM")  # the month to reprocess, validated by month_arg
     ns = ap.parse_args()  # reads the command line

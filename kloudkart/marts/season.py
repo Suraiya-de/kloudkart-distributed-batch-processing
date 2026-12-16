@@ -3,6 +3,7 @@ from pyspark.sql import Column, functions as F  # Column type hint; F is Spark's
 
 
 def season(d: Column) -> Column:  # maps a date column to december_peak, january_lull or normal
+    """Maps a date column to december_peak (Dec 1-24), january_lull (Jan 1-10) or normal."""
     m, day = F.month(d), F.dayofmonth(d)  # month number and day of month
     return (F.when((m == 12) & (day <= 24), "december_peak")  # December 1-24 is the peak
             .when((m == 1) & (day <= 10), "january_lull")  # January 1-10 is the lull

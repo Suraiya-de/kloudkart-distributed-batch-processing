@@ -10,6 +10,7 @@ from .replace_scope import _replace_scope  # scope-aware replace on staging
 
 
 def build(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:  # builds every mart for the scope
+    """Builds the hourly, daily and promotion marts from staged tables for one scope and writes them to staging."""
     s = ctx.s  # schema/table naming helper
     events = spark.table(ctx.staging(s.table("events")))  # curated events as staged by this run
     lines = spark.table(ctx.staging(s.table("order_lines")))  # curated order lines as staged by this run

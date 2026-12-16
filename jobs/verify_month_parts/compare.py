@@ -4,11 +4,13 @@ from .readers import _other_month_files, _rows  # row and file readers
 
 
 def main_snapshots(spark, tables: dict) -> dict:  # snapshot id that main points at, per table
+    """Returns the snapshot id that the main branch points at for each table in the dict."""
     return {k: spark.sql(f"SELECT snapshot_id FROM {t}.refs WHERE name = 'main'").first()[0]  # reads the refs metadata
             for k, t in tables.items()}  # for every checked table
 
 
 def compare_all(spark, tables: dict, ref: dict, new: dict, month: str, report: dict) -> bool:  # True when nothing differs
+    """Compares each table's rows before and after the reprocess, fills the report and returns True if all match."""
     ok = True  # stays True until a difference is found
     for k, col in CHECKS.items():  # each table in turn
         a = _rows(spark, tables[k], ref[k], col, month)  # reference rows (the full rebuild)

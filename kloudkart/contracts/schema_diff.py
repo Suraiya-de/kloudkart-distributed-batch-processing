@@ -7,10 +7,12 @@ from ..schemas import CONTRACTS, Contract  # accepted contract versions
 
 
 def _fields(schema: pa.Schema) -> dict[str, pa.DataType]:  # column name -> Arrow type
+    """Returns a dictionary mapping each column name of an Arrow schema to its data type."""
     return {f.name: f.type for f in schema}  # one entry per column
 
 
 def _diff(found: pa.Schema, want: pa.Schema) -> list[str]:  # human-readable list of differences between two schemas
+    """Compares two schemas and returns plain-English messages for missing, mistyped and unexpected columns."""
     f, w = _fields(found), _fields(want)  # columns of the file and of the contract
     out = []  # collected difference messages
     for name in w:  # every column the contract expects
@@ -25,6 +27,7 @@ def _diff(found: pa.Schema, want: pa.Schema) -> list[str]:  # human-readable lis
 
 
 def match_contract(source: str, schema: pa.Schema) -> tuple[Contract | None, list[str]]:  # contract satisfied, or closest diff
+    """Finds the contract a schema satisfies exactly, or returns None with the diff of the closest contract."""
     # Matching is by column name and Arrow type, ignoring column order and nullability. An *extra* column is a
     # violation too: it can change the meaning of an old one (a currency or unit column), and a loud stop beats
     # silently wrong numbers. Accepting a new layout is a deliberate act: add a contract version in schemas.

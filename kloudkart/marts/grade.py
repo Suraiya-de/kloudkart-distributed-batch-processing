@@ -2,7 +2,8 @@
 from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
 
 from .consts import MAX_FIRM_PENDING_SHARE, MIN_FIRM_BASELINE_DAYS  # trust thresholds
-from .grade_parts import _pending, _range, _reasons  # range, pending share and reasons builders
+from .grade_parts import _pending, _range  # range and pending share builders
+from .grade_reasons import _reasons  # plain-word reasons builder
 
 
 # retail_net_lift_low / _high: 95 % range of the retail lift from how much the comparable ordinary days disagree (baseline mean
@@ -10,6 +11,7 @@ from .grade_parts import _pending, _range, _reasons  # range, pending share and 
 # settled, range above zero), provisional (lift clear but over a quarter of revenue pending), weak (under 4 comparable days or the
 # range includes "no effect"), not_measurable (no comparable day). confidence_reasons: every reason that applies, in plain words.
 def grade_promotions(perf: DataFrame) -> DataFrame:  # adds range, confidence and reasons to the promotion table
+    """Adds a 95 percent lift range, a confidence grade and plain-word reasons to each promotion row."""
     n, low, high = _range()  # baseline days and the two ends of the lift range
     pending = _pending()  # share of the window's revenue still pending
     reasons = _reasons(n, low)  # plain-word reasons

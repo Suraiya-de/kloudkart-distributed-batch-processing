@@ -1,5 +1,6 @@
 # SQL text for the first half of the order-lines step: raw lines, last purchase per order, Finance corrections.
 def orders_raw(ns, s, rid, reps, oleg, oplat, lo) -> str:  # raw order lines and their helper tables
+    """Builds SQL that loads raw order lines from both formats, finds last purchases and loads Finance corrections."""
     return (  # the SQL is the concatenation of the lines below
         "\n        CREATE TABLE ol_raw AS\n"  # creates the raw order lines from both export formats
         f"        SELECT order_id || {rid} order_id,"  # selects the legacy columns, with replica-suffixed order id

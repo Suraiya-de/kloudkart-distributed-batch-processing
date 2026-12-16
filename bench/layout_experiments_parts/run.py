@@ -14,6 +14,7 @@ from .variant_tables import run_variants  # per-variant tables
 
 
 def main() -> int:  # runs the experiment and returns the exit code
+    """Runs the layout experiment: measures raw exports and each variant, drops tables, writes results, returns 0."""
     only = parse_only()  # selected variants, or None for all
     s = C.load_settings()  # environment settings
     spark = build_session("kk-layout-experiments", "tuned")  # tuned Spark session

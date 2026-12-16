@@ -1,6 +1,8 @@
 # Pre-flight checks for the nightly run: 0 means it is safe to start, anything else is the exit code to stop with.
 # Exit codes: 3 = a notebook kernel is running (it could starve Spark of memory), 4 = Docker or the Spark container is not usable.
 
+# .SYNOPSIS
+# Checks Docker and the Spark container (and, unless Force is set, that no notebook is running); returns 0, 3 or 4.
 function Test-NightlyReady([bool]$Force) {  # $Force skips the notebook check
     cmd /c "docker info >nul 2>&1"  # asks Docker for its status, hiding the output
     if ($LASTEXITCODE -ne 0) { Write-NightlyLog "Docker Desktop is not running; nothing was started."; return 4 }  # no engine, no run

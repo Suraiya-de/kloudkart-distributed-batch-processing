@@ -1,5 +1,7 @@
 # Commands that look after the tables and report on them, plus the benchmarks, installs and unit tests.
 
+# .SYNOPSIS
+# Runs the typed command if it is an admin command (maintain, migrate, status, profile...) and marks it handled.
 function Invoke-KkAdmin {  # runs the command if it is one of this group, and marks it as handled
     switch ($Command) {  # picks the branch that matches the typed command
         "maintain" { Invoke-Submit "jobs/maintenance.py" (Get-Extra 0); $script:Handled = $true }  # compaction and clean-up

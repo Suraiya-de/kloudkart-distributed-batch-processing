@@ -10,6 +10,7 @@ from ..runtime import RunContext  # run context: staging table names and the sta
 # staging and are published together.
 def _replace_scope(ctx: RunContext, df: DataFrame, table: str, col: str,  # replaces one scope of a mart
                    scope: str | None) -> None:  # scope = month (yyyy-MM) or None for the whole table
+    """Replaces a mart's rows for the scope on staging: full overwrite, or delete the month then append."""
     if scope is None:  # full rebuild
         ctx.stage(df, table).overwrite(F.lit(True))  # overwrite everything
         return  # nothing more to do

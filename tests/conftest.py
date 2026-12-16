@@ -9,6 +9,7 @@ sys.path.insert(0, "/home/jovyan/work")  # lets the tests import the kloudkart p
 
 @pytest.fixture(scope="session")  # one Spark session is shared by every test in the run
 def spark():  # builds, yields and finally stops the shared local Spark session
+    """Provides one small local Spark session for the whole test run and stops it afterwards."""
     from pyspark.sql import SparkSession  # imported lazily so plain-Python tests do not need Spark at import time
 
     from kloudkart.spark import CORRECTNESS  # the same correctness settings the real jobs use

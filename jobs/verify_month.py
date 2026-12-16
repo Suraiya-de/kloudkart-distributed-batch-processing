@@ -13,6 +13,7 @@ DESCRIPTION = "Prove that reprocessing one month equals the full rebuild, and to
 
 
 def main() -> int:  # reprocesses the month, compares it with the reference and reports
+    """Reprocesses a month, compares it with the full-rebuild snapshots, writes evidence; exits 1 on any difference."""
     ap = cli.parser(DESCRIPTION)  # standard argument parser
     ap.add_argument("--month", required=True, type=cli.month_arg)  # the month to verify
     ns = ap.parse_args()  # reads the command line

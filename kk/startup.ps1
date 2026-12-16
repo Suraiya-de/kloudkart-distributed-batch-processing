@@ -1,5 +1,7 @@
 # Start-up checks: print the help text when asked, then require a usable .env file with WORK_DIR set to "..".
 
+# .SYNOPSIS
+# Runs once before any command: prints the help text, or checks that .env exists and has the settings needed.
 function Invoke-KkStartup {  # called once from kk.ps1 before any command runs (exit must happen in a function, not a dot-sourced script)
     if ($Command -eq "help") {  # the help command needs neither Docker nor .env
         Get-Content -LiteralPath $KkScript -TotalCount 21 | Select-Object -Skip 1  # prints the usage block at the top of kk.ps1

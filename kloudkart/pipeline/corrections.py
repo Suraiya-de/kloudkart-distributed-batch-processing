@@ -15,6 +15,7 @@ from .scope import _scope_filter  # the row filter for the scope
 # `applied` rows change anything. The table is tagged before and after the merge so an auditor can time-travel
 # between the two figures (ADR-003).
 def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:  # runs the correction step
+    """Classifies Finance's corrections, stages every outcome and merges applied ones into order_lines with tags."""
     s = ctx.s  # the settings object
     contracts.check_csv_header(s.corrections_file, schemas.CORRECTIONS_CSV.fieldNames())  # header must match the contract
     lines_t = ctx.staging(s.table("order_lines"))  # staging branch of order_lines

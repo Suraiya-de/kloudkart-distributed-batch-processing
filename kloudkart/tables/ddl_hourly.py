@@ -7,6 +7,7 @@ from .props import _props  # shared TBLPROPERTIES text, used inside the f-string
 
 
 def hourly_activity_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for hourly_activity
+    """Returns the CREATE TABLE text for the hourly activity mart, partitioned by year."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('hourly_activity')} (\n"  # opens CREATE TABLE for hourly_activity

@@ -7,6 +7,7 @@ from .variants import EVENT_VARIANTS  # names of the event variants
 
 
 def hourly_event_variants(events: DataFrame) -> DataFrame:  # hourly view and purchase counts per variant
+    """Returns hourly view and purchase event counts per category (and whole site) under each event variant."""
     t = F.col("event_type")  # shorthand for the event type column
     ev = events.withColumn("hour_start", F.date_trunc("hour", "event_ts")).select(  # hour of each event
         "hour_start", "category",  # grouping columns

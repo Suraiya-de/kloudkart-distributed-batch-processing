@@ -6,6 +6,7 @@ from pyspark.sql import functions as F  # Spark column functions
 
 
 def parse_corrections(raw: DataFrame) -> DataFrame:  # typed view of the raw corrections
+    """Returns the raw corrections with trimmed text and typed id, line, amount and date; bad values become NULL."""
     return raw.select(  # keep the six columns the classifier needs
         F.trim("order_id").alias("order_id"),  # order id without stray spaces
         F.expr("try_cast(trim(line_no) AS INT)").alias("line_no"),  # line number, NULL if unreadable

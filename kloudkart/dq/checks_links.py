@@ -7,6 +7,7 @@ from .ratio import _ratio  # safe ratio
 
 
 def link_checks(ev, ol, check) -> None:  # runs the order-to-event checks
+    """Records checks that orders have a purchase event and that order time is within 2 minutes of that event."""
     # -- orders agree with their own purchase events (validates the clock fix)
     buys = ev.filter("event_type = 'purchase'").groupBy("order_id").agg(  # purchase events per order
         F.max("event_ts").alias("last_buy"))  # latest purchase time

@@ -8,6 +8,7 @@ from .results import record, rows  # result store
 
 
 def promotions(spark, s):  # records calendar findings and returns the promotions DataFrame
+    """Records promotion counts and overlapping pairs from the calendar CSV and returns the parsed promotions."""
     promos = X.parse_promotions(spark.read.schema(schemas.PROMOTIONS_CSV)  # parses the promotions CSV
                                 .option("header", True).csv(str(s.promotions_file)))  # with a header row
     record("promotions", rows(promos.groupBy("kind", "category").count()))  # promotions per kind and category

@@ -1,5 +1,7 @@
 # One rung of the tuning ladder: a full rebuild with a given profile, logged, timed, recorded, then a stage report.
 
+# .SYNOPSIS
+# Runs one full rebuild with the given Spark profile and extra options, logs and times it, then writes a stage report.
 function Invoke-LadderStep([string]$Step, [string]$SparkProf, [string[]]$Extra) {  # step name, Spark profile, extra rebuild arguments
     Write-Host "=== $Step (profile=$SparkProf $Extra)"  # announces the step
     $t0 = Get-Date  # start time

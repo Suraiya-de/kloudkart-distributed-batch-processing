@@ -7,6 +7,7 @@ from ..runtime import RunContext  # the run context
 
 
 def merge_corrections(spark: SparkSession, ctx: RunContext, lines_t: str, to_apply: DataFrame) -> None:  # merge into lines_t
+    """Merges the applied corrections into staged order_lines, resetting discount, net revenue and correction notes."""
     # Materialise the (small) list: MERGE needs a deterministic source, and
     # the classification read the very table being merged into.
     cols = ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"]  # the columns the MERGE needs

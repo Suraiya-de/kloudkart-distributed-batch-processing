@@ -9,6 +9,7 @@ from kloudkart import transform as X  # the cleaning functions under test
 
 
 def test_legacy_and_platform_map_to_one_vocabulary(spark, tmp_path):  # both sources must end up with the same event words
+    """Proves legacy and platform clickstream files map to the same event names, prices, customer ids and partitions."""
     ts = dt.datetime(2025, 3, 1, 12, 0)  # a naive legacy timestamp
     leg = _write(tmp_path, "clickstream/year=2025/month=03", schemas.CLICKSTREAM_LEGACY, [  # writes two legacy events
         _ev(event_id="E1", event_type="page_view", event_ts=ts, price_ghs=10.5),  # legacy view, price in cedis

@@ -11,6 +11,7 @@ from ..runtime import RunContext  # the run context
 
 # ================================================================ reference
 def load_reference(spark: SparkSession, ctx: RunContext) -> tuple[DataFrame, DataFrame]:  # stages products and promotions
+    """Validates and stages the product and promotion files, raising on bad windows, and returns both DataFrames."""
     s = ctx.s  # the settings object
     contracts.check_parquet_schema(s.products_file, schemas.PRODUCTS_ARROW)  # the catalogue file must match its contract
     contracts.check_csv_header(s.promotions_file, schemas.PROMOTIONS_CSV.fieldNames())  # so must the calendar header

@@ -9,6 +9,7 @@ from .curated_counts import curated_by_month  # curated aggregates
 
 
 def reconcile_curated(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:  # writes the reconciliation table
+    """Checks raw rows equal curated plus duplicates plus quarantined, writes the table, raises if any row is lost."""
     s = ctx.s  # settings, for table names
     curated = curated_by_month(spark, ctx, scope)  # curated rows and duplicates per source
     out, problems = [], []  # rows to write and months that do not add up

@@ -6,6 +6,7 @@ from ..runtime import RunContext  # run bookkeeping holding the facts dictionary
 
 # =========================================================== reconciliation
 def record_reconciliation_counts(ctx: RunContext, source: str, acct: list, scope: str | None):  # stores raw counts in ctx.facts
+    """Totals raw rows per month and reject reason into ctx.facts; rows from other months are counted separately."""
     # Keep raw counts per month and reject reason until the curated side is known.
     raw: dict[str, dict[str, int]] = {}  # month -> stage -> row count
     out_of_scope = 0  # rows read but belonging to other months

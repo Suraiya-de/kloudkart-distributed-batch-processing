@@ -14,6 +14,7 @@ DESCRIPTION = "Roll published tables back to a known-good state."  # first line 
 
 
 def main() -> int:  # builds, shows and (unless dry run) applies the rollback plan
+    """Builds and shows a rollback plan, then applies it unless --dry-run was given, and returns 0."""
     ns = parse_args(DESCRIPTION)  # reads and validates the command line
     spark, s, ctx = cli.start("rollback", ns)  # starts the Spark session, the settings and the run context
     with ctx:  # holds the pipeline lock and records the run's end status on exit

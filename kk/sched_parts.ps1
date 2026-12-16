@@ -2,6 +2,8 @@
 
 $KkTaskName = "KloudKart nightly rebuild"  # the name shown in Task Scheduler
 
+# .SYNOPSIS
+# Returns the action, trigger, settings and principal that define the nightly scheduled task.
 function Get-SchedulePieces([datetime]$At) {  # returns the action, trigger, settings and principal as a hashtable
     $root = (Get-Location).Path  # the project folder, where kk.cmd lives
     $action = New-ScheduledTaskAction -Execute "$root\kk.cmd" -Argument "nightly" -WorkingDirectory $root  # runs: kk nightly

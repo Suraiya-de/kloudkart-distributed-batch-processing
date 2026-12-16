@@ -4,6 +4,7 @@ from kloudkart.config import STAGING_BRANCH  # name of the staging branch
 
 # A build writes to staging then fast-forwards main; the leftover ref pins old files after compaction, so drop it once published.
 def drop_published_staging(spark, table: str, runs_table: str) -> str:  # returns what was done, for the report
+    """Drops the staging branch if its snapshot is already published, and returns a text saying what happened."""
     refs = {r["name"]: r["snapshot_id"]  # branch/tag name -> snapshot id
             for r in spark.sql(f"SELECT name, snapshot_id FROM {table}.refs").collect()}  # read from the refs metadata table
     if STAGING_BRANCH not in refs:  # no staging branch exists

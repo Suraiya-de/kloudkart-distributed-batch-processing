@@ -7,6 +7,7 @@ from .settings import SAMPLE_MONTHS  # how many months to sample
 
 
 def load_sample(spark, s):  # returns first_month, end, sample, q90 and promo
+    """Picks the latest months of events as the sample; returns first month, end, sample, 90-day start, a promotion."""
     events = spark.table(s.table("events"))  # the curated events table of this environment
     end = events.agg(F.max("event_ts")).first()[0]  # newest event timestamp
     first_month = ((end.replace(day=1) - dt.timedelta(days=31 * (SAMPLE_MONTHS - 1)))  # about six months back

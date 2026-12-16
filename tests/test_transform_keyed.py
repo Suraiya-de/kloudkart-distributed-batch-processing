@@ -10,6 +10,7 @@ from kloudkart import transform as X  # the cleaning functions under test
 
 
 def test_keyed_dedupe_matches_window_dedupe(spark):  # both methods must give the same answer
+    """Proves key-based de-duplication returns the same rows and copy counts as window de-duplication."""
     ts = dt.datetime(2026, 2, 10, 10)  # one shared event time
     row = ("ev1", ts, "view", "s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None)  # first eleven columns
     df = _dedupe_input(spark, [  # two copies of ev1 plus one ev2
@@ -29,6 +30,7 @@ def test_keyed_dedupe_matches_window_dedupe(spark):  # both methods must give th
 
 
 def test_keyed_dedupe_refuses_conflicting_copies(spark):  # conflicting copies must stop the job
+    """Proves finding duplicates raises an error when copies of one event disagree on their content."""
     ts = dt.datetime(2026, 2, 10, 10)  # one shared event time
     a = ("ev1", ts, "view", "s-1", None, 1, Decimal("1.00"), "ios", "Accra", "direct", None,  # first copy, price 1.00
          "2026-02-10", "f1", 0)  # arrival day, file and file sequence of the first copy

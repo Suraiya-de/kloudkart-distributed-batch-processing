@@ -7,7 +7,9 @@ from ..runtime import RunContext  # run bookkeeping (run id)
 
 
 def make_check(ctx: RunContext, results: list):  # returns a check() function that appends to results
+    """Returns a check() function that appends each quality-check result to the given results list."""
     def check(name, severity, observed, threshold, passed, detail=""):  # records one check outcome
+        """Stores one check result (name, severity, verdict, values, UTC time) and prints an ok, warn or FAIL line."""
         results.append((ctx.run_id, name, severity, bool(passed),  # run, check, severity and verdict
                         None if observed is None else float(observed),  # measured value, if any
                         None if threshold is None else float(threshold), detail,  # limit and explanation

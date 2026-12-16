@@ -1,5 +1,6 @@
 # SQL text for the second half of the promotion report: sums per window, baselines and the CSV export.
 def promo_b(ns) -> str:  # per-window sums and the final promotion table
+    """Builds SQL that sums events and orders per window, compares to baselines and writes promo_performance.csv."""
     return (  # the SQL is the concatenation of the lines below
         "        CREATE TABLE w_sum AS\n"  # creates the event sums per window
         "          SELECT w.promo_code, w.off,\n"  # promo and offset, then views

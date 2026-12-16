@@ -24,5 +24,6 @@ COMMON_PROPS = {  # property name -> value, applied to every table unless overri
 
 
 def _props(extra: dict[str, str] | None = None) -> str:  # renders the properties (plus extras) as SQL
+    """Renders the shared Iceberg table properties, plus any extras, as quoted key = value SQL text."""
     p = {**COMMON_PROPS, **(extra or {})}  # shared defaults, overridden or extended by the extras
     return ",\n  ".join(f"'{k}' = '{v}'" for k, v in p.items())  # one quoted 'key' = 'value' pair per line

@@ -9,6 +9,7 @@ from .scope import _scope  # month filter
 # so order counts add up exactly).
 def daily_category_activity(hourly: DataFrame, promos: DataFrame, scope: str | None,  # rolls the hourly mart up to days
                             run_id: str) -> DataFrame:  # run id stamped on every row
+    """Sums the hourly mart into day x category rows, adds retail net and a had_promotion flag, and returns them."""
     day = F.to_date("hour_start")  # the calendar day of each hour
     sums = ["views", "searches", "cart_adds", "wishlists", "purchase_events", "orders",  # columns that add up across hours ...
             "bulk_orders", "units", "gross_ghs", "discount_ghs", "net_ghs", "bulk_net_ghs",  # ... counts and money ...

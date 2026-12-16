@@ -8,6 +8,7 @@ from kloudkart import transform as X  # the cleaning functions under test
 
 
 def test_relative_source_paths():  # absolute paths are cut down to the dataset-relative part
+    """Proves full file paths are shortened to start at the clickstream or orders folder."""
     assert X.relative_path("file:/home/jovyan/data/history/clickstream/year=2025/month=03/"  # a file: URI, first half
                            "part-00000.parquet") == "clickstream/year=2025/month=03/part-00000.parquet"  # second half, result
     assert (X.relative_path("/x/orders/export_date=2026-01-05/part-00000.parquet") ==  # a plain absolute path
@@ -15,6 +16,7 @@ def test_relative_source_paths():  # absolute paths are cut down to the dataset-
 
 
 def test_file_attributes_join_matches_path_derivation(spark, tmp_path):  # both ways of finding the source agree
+    """Proves joining file attributes gives the same source file and partition as deriving them from the path."""
     files = _write(tmp_path, "clickstream/ingest_date=2025-08-01", schemas.CLICKSTREAM_PLATFORM, [  # one platform event
         _ev(event_id="ev1", event_type="view", customer_id=1,  # a valid event
             event_ts=dt.datetime(2025, 8, 1, 9, tzinfo=dt.timezone.utc),  # a normal timestamp

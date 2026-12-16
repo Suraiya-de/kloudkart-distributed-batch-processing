@@ -11,6 +11,7 @@ from .totals import phase_totals  # totals per phase
 
 
 def main(root) -> int:  # root is the repository folder, computed by the entry script
+    """Reads one application from the history server, writes its JSON and markdown reports, prints them, returns 0."""
     ap = argparse.ArgumentParser()  # parser for the report options
     ap.add_argument("app_id")  # application id, or "latest"
     ap.add_argument("--label")  # name of the output files (defaults to the app id)

@@ -1,5 +1,6 @@
 # SQL text for the unified raw events view (legacy and platform exports as one vocabulary).
 def raw_view(rid, reps, leg, plat, arrival) -> str:  # view over both clickstream exports
+    """Builds SQL for a view merging legacy and platform clickstream files into one set of columns and event names."""
     return (  # the SQL is the concatenation of the lines below
         "\n        CREATE VIEW events_raw AS\n"  # creates the unified raw events view
         f"        SELECT event_id || {rid} event_id,"  # selects the legacy columns: event id with replica suffix, parsed timestamp

@@ -8,6 +8,7 @@ from ..runtime import RunContext  # the run context
 
 
 def dedupe(spark: SparkSession, ctx: RunContext, checked: DataFrame, scope_cond, valid: DataFrame):  # -> (acct, deduped)
+    """Returns row accounting and de-duplicated valid events, using the keyed or window strategy per Spark config."""
     strategy = spark.conf.get("spark.kk.dedupe", "keyed")  # which design to use; `keyed` unless overridden
     ctx.facts["dedupe_strategy"] = strategy  # record the choice
     if strategy == "window":  # the earlier design

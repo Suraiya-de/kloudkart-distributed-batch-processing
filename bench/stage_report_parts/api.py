@@ -10,9 +10,11 @@ CORES = 4   # local[4]: the Spark container's pinned CPU limit
 
 
 def get(path: str):  # fetches one API path and returns the decoded JSON
+    """Fetches a path from the Spark history server API and returns the decoded JSON."""
     with urllib.request.urlopen(f"{API}{path}", timeout=60) as r:  # open the URL with a 60 s timeout
         return json.load(r)  # parse the response body
 
 
 def mb(b) -> str:  # formats a byte count as whole megabytes with thousands separators
+    """Formats a byte count as whole megabytes with thousands separators, treating None as zero."""
     return f"{(b or 0) / 1e6:,.0f}"  # None counts as zero

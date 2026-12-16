@@ -3,6 +3,7 @@ from pyspark.sql import functions as F  # column helpers for the run log queries
 
 
 def print_runs(runs, limit: int) -> None:  # shows the last `limit` runs with their outcome
+    """Prints the newest runs with their outcome, flagging runs that have no end record (killed or still running)."""
     ends = runs.filter("status != 'running'").select(  # the end records: one per finished run
         "ingest_run_id", F.col("status").alias("end_status"), "finished_at", "seconds",  # identifying and outcome columns
         F.col("message").alias("end_message"))  # the end message, renamed to avoid clashing with the start row

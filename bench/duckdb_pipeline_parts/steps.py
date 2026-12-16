@@ -17,6 +17,7 @@ from .sql_reference import ARRIVAL, dup_keys, reference  # reference tables, dup
 
 
 def run_steps(con, s, ns, rid, reps, lists):  # runs every step; lists = (legacy, platform, legacy orders, platform orders)
+    """Runs every timed SQL step in order: reference, raw view, duplicates, events, orders, hourly, promotions."""
     leg, plat, oleg, oplat = lists  # the four file lists as SQL literals
     step(con, "reference", reference(s))  # products and promotions lookups
     step(con, "events_raw_view", raw_view(rid, reps, leg, plat, ARRIVAL))  # unified raw events view

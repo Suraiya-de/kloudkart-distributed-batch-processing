@@ -6,6 +6,7 @@ from .results import record, rows  # result store
 
 
 def order_exports(orders) -> None:  # records re-export and pending-status findings
+    """Records re-export findings: export sizes, line copies, status changes between copies and pending share by day."""
     record("order_lines_per_export", rows(  # size and pending share of each export
         orders.groupBy("export_date", "source_system").agg(  # per export date and platform
             F.count("*").alias("lines"),  # lines in the export

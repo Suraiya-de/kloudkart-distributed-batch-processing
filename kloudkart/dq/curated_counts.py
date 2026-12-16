@@ -9,6 +9,7 @@ from .scope import _in_month  # month predicate
 
 
 def curated_by_month(spark: SparkSession, ctx: RunContext, scope: str | None) -> dict:  # source -> grouped DataFrame
+    """Returns, per source, a DataFrame of curated rows and duplicates removed per month from the staged tables."""
     s = ctx.s  # settings, for table names
     ev = spark.table(ctx.staging(s.table("events"))).filter(_in_month("event_ts", scope))  # staged events in scope
     ol = spark.table(ctx.staging(s.table("order_lines"))).filter(_in_month("order_ts", scope))  # staged lines in scope

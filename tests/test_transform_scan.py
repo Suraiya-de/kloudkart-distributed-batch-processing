@@ -10,6 +10,7 @@ from kloudkart import transform as X  # the cleaning functions under test
 
 # scan_event_keys = find_duplicates + per-month/reason accounting, in one pass
 def test_single_scan_gives_same_duplicates_and_counts_every_row(spark):  # one scan matches find_duplicates and counts all rows
+    """Proves the single event-key scan finds the same duplicates as find_duplicates and counts every input row."""
     ts = dt.datetime(2026, 2, 10, 10)  # one shared event time
     cols = ("event_id string, event_ts timestamp, event_type string, session_id string, "  # event identity columns
             "customer_id bigint, product_id int, price_ghs decimal(12,2), device string, "  # customer, product and price

@@ -7,6 +7,7 @@ from .shape import table_shape  # file count and size
 
 
 def create_table(spark, s, t, part, order, codec, mb) -> None:  # creates an empty variant table with the layout's properties
+    """Creates an empty Iceberg table with one variant's partitioning, compression, file size and write order."""
     # CREATE TABLE statement as single-line pieces.
     spark.sql(f"CREATE TABLE {t} USING iceberg {part}\n"  # table name, format and partition clause
               "                TBLPROPERTIES ('format-version'='2',\n"  # start of the property list
@@ -19,6 +20,7 @@ def create_table(spark, s, t, part, order, codec, mb) -> None:  # creates an emp
 
 
 def run_variants(spark, s, app_id, only, report, sample, q90, promo) -> None:  # fills report["variants"]
+    """Builds, fills, measures and drops each selected layout variant table, adding its results to the report."""
     for name, (part, order, codec, mb, desc) in VARIANTS.items():  # every layout variant
         if only is not None and name not in only:  # not selected with --only
             continue  # skip it

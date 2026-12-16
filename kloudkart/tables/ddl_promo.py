@@ -8,6 +8,7 @@ from .ddl_promo_head import promo_performance_part1  # part 1 lives in its own s
 
 
 def promo_performance_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE statement for promo_performance
+    """Returns the second half of the promo_performance CREATE TABLE text: lift, grade and pending columns."""
     return (  # one SQL string made of the pieces below
         "          views_lift                 DOUBLE COMMENT 'views / base_views - 1',\n"  # column views_lift (DOUBLE)
         "          orders_lift                DOUBLE,\n"  # column orders_lift (DOUBLE)
@@ -37,4 +38,5 @@ def promo_performance_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TA
 
 
 def promo_performance_sql(s: Settings) -> str:  # the whole CREATE TABLE statement for promo_performance
+    """Returns the full CREATE TABLE text for promo_performance by joining its two halves."""
     return promo_performance_part1(s) + promo_performance_part2(s)  # the parts joined in order

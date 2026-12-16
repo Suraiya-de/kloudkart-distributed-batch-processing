@@ -4,6 +4,7 @@ import datetime as dt  # timestamps for the age cut-off
 
 # The SQL procedure refuses ages under 24 h; the pipeline lock means no write is in flight, so shorter ages use the Action API.
 def remove_orphans(spark, table: str, older_than: dt.datetime) -> int:  # returns the number of files removed
+    """Deletes files no snapshot references that are older than the cut-off and returns how many were removed."""
     if older_than <= dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(hours=24):  # at least 24 h old: SQL is allowed
         # The SQL procedure call below deletes the orphans older than the cut-off and returns one row per deleted file.
         return spark.sql(f"""CALL lake.system.remove_orphan_files(

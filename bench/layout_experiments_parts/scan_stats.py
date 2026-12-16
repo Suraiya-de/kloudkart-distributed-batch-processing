@@ -3,6 +3,7 @@ from .ui_api import rest  # live UI API reader
 
 
 def _metric_value(v: str) -> int:  # '1,234', '12.3 MiB' or 'total (min, med, max)\n12.3 MiB (...)' -> int
+    """Converts Spark UI metric text like '1,234' or '12.3 MiB' to a whole number of bytes or count, else 0."""
     first = str(v).strip().splitlines()[-1] if "total" in str(v) else str(v).strip()  # the line that holds the total
     num, *unit = first.replace(",", "").split()[:2]  # number and optional unit
     mult = {"B": 1, "KiB": 1024, "MiB": 1024 ** 2, "GiB": 1024 ** 3}.get(unit[0] if unit else "B", 1)  # bytes per unit
@@ -13,6 +14,7 @@ def _metric_value(v: str) -> int:  # '1,234', '12.3 MiB' or 'total (min, med, ma
 
 
 def scan_stats(app_id: str, group: str) -> dict:  # bytes and files read by every job in a job group (from the live UI API)
+    """Reads the Spark UI API; returns files read and skipped, bytes, rows and tasks for one job group's scans."""
     jobs = [j for j in rest(f"/applications/{app_id}/jobs") if j.get("jobGroup") == group]  # the group's jobs
     stage_ids = {s for j in jobs for s in j["stageIds"]}  # their stage ids
     stages = [s for s in rest(f"/applications/{app_id}/stages") if s["stageId"] in stage_ids]  # their stages

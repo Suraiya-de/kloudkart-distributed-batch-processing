@@ -6,6 +6,7 @@ from .scope import _scope  # month filter
 
 
 def _events_hourly(events: DataFrame, scope: str | None) -> DataFrame:  # event counts per (hour, category) for the scope
+    """Counts views, searches, cart adds, wishlists and purchases per hour and category, plus an ALL row."""
     ev = events.filter(_scope("event_ts", scope)).withColumn(  # only events inside the scope ...
         "hour_start", F.date_trunc("hour", "event_ts"))  # ... tagged with the hour they happened in
     t = F.col("event_type")  # shorthand for the event type column

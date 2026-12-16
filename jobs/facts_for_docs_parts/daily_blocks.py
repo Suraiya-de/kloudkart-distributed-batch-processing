@@ -8,6 +8,7 @@ from .block import block  # formats a DataFrame as a pipe table
 
 
 def add_daily_blocks(out: list[str], daily) -> None:  # appends the daily-activity tables to the output list
+    """Appends four tables to out: ordinary-day revenue by season, weekday and quarter, plus one July week."""
     ordinary = (daily.filter((F.col("category") == "ALL") & ~F.col("had_promotion")  # whole-site days without a promotion
                              & ~F.col("activity_date").isin(*[str(d) for d in C.DARK_DAYS]))  # excluding days with no data
                 .withColumn("season", season(F.col("activity_date")))  # season of each day

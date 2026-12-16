@@ -1,5 +1,7 @@
 # kk nightly [--force]: the unattended rebuild that the Windows scheduled task runs. Logs go to logs\nightly\ (14 days are kept).
 
+# .SYNOPSIS
+# Runs the nightly rebuild: checks readiness, rebuilds, logs the result, trims old logs and exits with the outcome code.
 function Invoke-Nightly([string[]]$Words) {  # logs, checks, rebuilds, logs again; the exit code says how the night went
     $stamp = Get-Date -Format "yyyyMMdd_HHmmss"  # names this night's files
     New-Item -ItemType Directory -Force -Path "logs\nightly" | Out-Null  # makes sure the log folder exists

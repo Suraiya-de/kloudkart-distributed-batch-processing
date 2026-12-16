@@ -7,6 +7,7 @@ from .results import record, rows  # result store
 
 
 def vocab_and_dark_days(spark, ev, orders) -> None:  # records vocabulary, platform eras and dark days
+    """Records event names by platform, platform active periods, and days with no events or no orders."""
     record("event_types_by_platform", rows(  # which event names each platform uses
         ev.groupBy("source_system", "source_event_type").count()  # counts per platform and name
           .orderBy("source_system", "source_event_type")))  # stable ordering

@@ -11,6 +11,7 @@ DESCRIPTION = "Apply pending schema/layout migrations to the existing tables."  
 
 
 def main() -> int:  # applies pending migrations and returns the process exit code
+    """Applies any pending schema or layout migrations under the pipeline lock, prints the results and returns 0."""
     ns = cli.parser(DESCRIPTION).parse_args()  # builds the standard argument parser and reads the command line
     spark, s, ctx = cli.start("migrate", ns)  # starts the Spark session, the settings and the run context
     with ctx:  # holds the pipeline lock and records the run's end status on exit

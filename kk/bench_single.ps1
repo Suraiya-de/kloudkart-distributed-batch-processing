@@ -1,6 +1,8 @@
 # kk single-machine [laptop|spark] [replicas] [dataset]: the DuckDB alternative under bench/mem_probe.py, limits untouched.
 # Never run while a Spark job runs (shared memory). Results: evidence/baseline/single_machine.jsonl. Needs: kk baseline-deps
 
+# .SYNOPSIS
+# Runs the DuckDB single-machine alternative in the chosen box (laptop or spark) on the chosen dataset and replicas.
 function Invoke-SingleMachine([string[]]$Words) {  # words: box (default laptop), replicas (default 1), dataset (default history)
     $box = if ($Words.Count -ge 1) { $Words[0] } else { "laptop" }  # which container
     $reps = if ($Words.Count -ge 2) { $Words[1] } else { "1" }  # how many times the history is read

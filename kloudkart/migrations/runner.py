@@ -12,16 +12,19 @@ from .registry import MIGRATIONS  # the ordered list
 
 
 def applied(spark: SparkSession, s: Settings) -> set[str]:  # ids of migrations already applied
+    """Returns the set of migration ids already recorded in the migration log table."""
     t = _ensure_log(spark, s)  # make sure the log table exists
     return {r[0] for r in spark.table(t).select("id").collect()}  # ids recorded in the log
 
 
 def pending(spark: SparkSession, s: Settings) -> list[Migration]:  # migrations still to run
+    """Returns the registered migrations not yet applied, in their registry order."""
     done = applied(spark, s)  # ids already applied
     return [m for m in MIGRATIONS if m.id not in done]  # keep registry order
 
 
 def apply_pending(spark: SparkSession, s: Settings, run_id: str) -> list[dict]:  # applies and logs every pending migration
+    """Runs each pending migration in order, logs it in the migration table and returns a summary per migration."""
     import json  # only needed here, to store details as text
     t = _ensure_log(spark, s)  # make sure the log table exists
     results = []  # one summary per applied migration

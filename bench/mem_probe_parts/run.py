@@ -12,6 +12,7 @@ from .sampler import Sampler  # background memory sampler
 
 
 def main() -> int:  # runs the probe and returns the child's exit code
+    """Runs a command while sampling its memory, saves the result record, and returns the command's exit code."""
     ap = argparse.ArgumentParser()  # parser for the probe's own options
     ap.add_argument("--label", required=True)  # name stored in the result
     ap.add_argument("--out", required=True, type=Path)  # JSON-lines file the result is appended to

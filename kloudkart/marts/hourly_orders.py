@@ -6,6 +6,7 @@ from .scope import _scope  # month filter
 
 
 def _orders_hourly(order_lines: DataFrame, bulk: DataFrame, scope: str | None) -> DataFrame:  # order metrics per (hour, category)
+    """Totals orders, units and money per hour and category (plus ALL) from order lines, split by status and bulk."""
     ol = (order_lines.filter(_scope("order_ts", scope))  # only lines inside the scope ...
           .join(F.broadcast(bulk), "customer_id", "left")  # ... flagged when the customer is a bulk buyer ...
           .withColumn("hour_start", F.date_trunc("hour", "order_ts")))  # ... tagged with the hour they were placed in

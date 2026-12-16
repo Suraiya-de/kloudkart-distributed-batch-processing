@@ -9,6 +9,7 @@ from .consts import _EVENT_PAYLOAD  # the columns whose hash identifies the cont
 # the copy to keep, the number of copies. A single aggregate with two grouping sets decodes the raw files once instead of twice
 # (the dominant cost of a rebuild; runtime_report.md); the result is small (~430 k ids + accounting rows): checkpoint it once.
 def scan_event_keys(checked: DataFrame, in_scope: Column) -> DataFrame:  # combined accounting and duplicate scan
+    """Makes one pass producing row-accounting counts and the duplicated event ids; raises if copies differ."""
     h = F.xxhash64(*_EVENT_PAYLOAD)  # content hash of an event's payload columns
     key = F.when(F.col("reject_reason").isNull() & in_scope, F.col("event_id"))  # id only for valid in-scope rows, else NULL
     narrow = checked.select(key.alias("k_id"), h.alias("_h"), "file_seq",  # narrow frame: key, hash, file number ...

@@ -10,6 +10,7 @@ from .runs_schema import _RUNS_SCHEMA  # the schema of one audit.runs row
 
 class RunLogMixin:  # adds _log_run to RunContext
     def _log_run(self, status: str, message: str | None = None) -> None:  # writes one audit.runs row
+        """Appends one row for this run to the runs audit table; skips if missing and only warns if logging fails."""
         try:  # logging must never mask the real error
             if not self.spark.catalog.tableExists(self.s.table("runs")):  # the table may not exist yet
                 return          # first ever run, before ensure_tables

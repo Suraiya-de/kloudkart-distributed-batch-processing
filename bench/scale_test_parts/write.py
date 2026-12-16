@@ -9,6 +9,7 @@ from .settings import TABLE  # name of the throw-away table
 
 
 def write_events(spark, ns, valid, dups):  # returns (rows written, write seconds)
+    """Writes deduplicated events into a fresh throw-away Iceberg table; returns rows written and seconds."""
     props = {k: v for k, v in COMMON_PROPS.items() if k != "write.wap.enabled"}  # production properties minus WAP
     plist = ", ".join(f"'{k}'='{v}'" for k, v in props.items())  # the properties as SQL 'k'='v' pairs
     spark.sql("CREATE NAMESPACE IF NOT EXISTS lake.bench")  # namespace for benchmark tables

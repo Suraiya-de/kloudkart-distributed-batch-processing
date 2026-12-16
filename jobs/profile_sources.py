@@ -15,6 +15,7 @@ from kloudkart.spark import build_session  # noqa: E402  # builds the Spark sess
 
 
 def main() -> int:  # runs every check group in order, then writes profile.json
+    """Runs every raw-data check group in order and writes all results to profile.json in the findings folder."""
     s = C.load_settings()  # loads the project settings
     t0 = time.time()  # start time
     spark = build_session("kk-profile-sources")  # starts Spark

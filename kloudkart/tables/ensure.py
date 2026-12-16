@@ -9,6 +9,7 @@ from .lists import PUBLISHED_TABLES  # the tables that need a first snapshot
 
 
 def ensure_tables(spark: SparkSession, s: Settings) -> None:  # creates all tables and their first snapshots
+    """Creates every table if missing and commits an empty first snapshot to published tables that have none."""
     for stmt in ddl(s):  # run every CREATE/ALTER statement in order
         spark.sql(stmt)  # idempotent: IF NOT EXISTS makes a second run a no-op
     # A branch can only be created on a table that has a snapshot, so give

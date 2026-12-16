@@ -5,6 +5,7 @@ from .consts import BULK_MEDIAN_QTY  # median line quantity from which a custome
 
 
 def bulk_buyers(order_lines: DataFrame) -> DataFrame:  # one row per bulk buyer, flagged is_bulk
+    """Returns customers whose median line quantity reaches the bulk threshold, with an is_bulk flag."""
     return (order_lines.groupBy("customer_id")  # one group per customer
             .agg(F.expr("percentile(quantity, 0.5)").alias("median_qty"))  # median line quantity of the customer
             .filter(F.col("median_qty") >= BULK_MEDIAN_QTY)  # keep customers at or above the threshold

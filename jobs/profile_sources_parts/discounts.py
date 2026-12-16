@@ -7,6 +7,7 @@ from .results import record, rows  # result store
 
 
 def discounts(promos, dd, products) -> None:  # records the discount-share findings
+    """Records, per promotion, the share of discounted lines on each channel to spot channels that lost discounts."""
     # Lines in each promotion's window and category: what share carry a discount,
     # per channel? A channel far below the others had its discounts lost.
     p = promos.select(F.col("promo_code").alias("p_code"), "starts_at", "ends_at",  # promotion code, start and end

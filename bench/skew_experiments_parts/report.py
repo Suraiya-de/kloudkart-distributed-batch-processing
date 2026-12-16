@@ -7,6 +7,7 @@ from .settings import OUT  # output folder
 
 
 def write_report(app_id, since, total, hot, results) -> None:  # saves results to evidence/skew
+    """Writes the experiment's results as a JSON file and a markdown table file in the evidence folder."""
     os.makedirs(OUT, exist_ok=True)  # make sure the output folder exists
     meta = {"app_id": app_id, "sample_since": str(since.date()), "events": total,  # run identity and sample size
             "hot_product": hot["product_id"], "hot_share": round(hot["count"] / total, 4),  # the hottest product and its share

@@ -7,6 +7,7 @@ import time  # elapsed seconds
 
 
 def _git_sha() -> str:  # short git commit id of the work folder, or "unknown"
+    """Returns the short git commit id of the work folder, or 'unknown' if git fails."""
     try:  # git may be missing or the folder may not be a repository
         return subprocess.check_output(  # run git and capture its output
             ["git", "-C", "/home/jovyan/work", "rev-parse", "--short", "HEAD"],  # the git command line
@@ -17,6 +18,7 @@ def _git_sha() -> str:  # short git commit id of the work folder, or "unknown"
 
 class EvidenceMixin:  # adds _write_evidence to RunContext
     def _write_evidence(self, status: str, message: str | None) -> None:  # saves the run's JSON evidence file
+        """Writes the run's JSON evidence file (status, phases, facts, snapshots, Spark settings) under evidence/runs."""
         out = self.s.evidence_dir / "runs" / self.s.env  # evidence folder for this environment
         out.mkdir(parents=True, exist_ok=True)  # create it if missing
         conf = {k: v for k, v in self.spark.sparkContext.getConf().getAll()  # every Spark setting ...

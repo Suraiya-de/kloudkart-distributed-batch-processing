@@ -14,6 +14,7 @@ from .steps import run_steps  # the SQL steps
 
 
 def main() -> int:  # runs the whole pipeline and returns the exit code
+    """Runs the DuckDB pipeline: resets the output folder, runs the SQL steps, writes run.json, returns 0."""
     ns = parse_args()  # command-line options
     if ns.out.exists():  # a previous run's output would be mixed with this one
         shutil.rmtree(ns.out)  # remove it

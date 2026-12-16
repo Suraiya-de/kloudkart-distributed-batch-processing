@@ -3,6 +3,7 @@ from pyspark.sql import functions as F  # column functions
 
 
 def replicate(raw, n: int):  # every row n times; copies > 0 get '#<copy>' on their ids
+    """Returns the data frame with every row repeated n times, adding '#copy' to ids of copies after the first."""
     if n == 1:  # nothing to multiply
         return raw  # the data is used as it is
     spark = raw.sparkSession  # session that owns the data frame

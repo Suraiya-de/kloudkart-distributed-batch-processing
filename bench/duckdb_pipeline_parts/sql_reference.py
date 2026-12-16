@@ -9,6 +9,7 @@ ARRIVAL = """CASE WHEN filename LIKE '%ingest_date=%'
 
 
 def reference(s) -> str:  # products and promotions lookup tables
+    """Builds SQL that creates the products table from Parquet and the promotions table from CSV with typed columns."""
     return (  # the SQL is the concatenation of the lines below
         "\n        CREATE TABLE products AS SELECT"  # creates the products lookup: id, category and list price typed
         " product_id::INT product_id, category,\n"  # rest of the same SQL line
@@ -25,6 +26,7 @@ def reference(s) -> str:  # products and promotions lookup tables
 
 
 def dup_keys() -> str:  # table of event ids received more than once
+    """Builds SQL listing event ids received more than once, with the copy to keep and the copy count."""
     return (  # the SQL is the concatenation of the lines below
         "\n        CREATE TABLE dup AS\n"  # creates the table of event ids that appear more than once
         "        SELECT event_id, min(arrival_partition || '|' ||"  # keeps the first-arriving copy per id as its key

@@ -15,6 +15,7 @@ from .scope import _in_month  # month predicate
 
 
 def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:  # the data-quality gate
+    """Runs all quality checks, saves them to dq_results and raises DataQualityFailure if an error check failed."""
     s = ctx.s  # settings, for table names
     ev = spark.table(ctx.staging(s.table("events"))).filter(_in_month("event_ts", scope))  # staged events in scope
     ol = spark.table(ctx.staging(s.table("order_lines"))).filter(_in_month("order_ts", scope))  # staged lines in scope

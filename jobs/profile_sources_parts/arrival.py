@@ -7,6 +7,7 @@ from .results import record, rows  # result store
 
 
 def arrival_lag(ev) -> None:  # records arrival lag findings
+    """Records how late events land in their arrival folders and how many are filed in a different month."""
     lag = ev.withColumn("lag_h", (F.unix_timestamp(X._arrival_upper_bound(F.col("arrival_partition")))  # latest arrival time of the folder
                                   - F.unix_timestamp("event_ts")) / 3600)  # minus event time, in hours
     plat = lag.filter("source_system = 'platform'").withColumn(  # platform events only

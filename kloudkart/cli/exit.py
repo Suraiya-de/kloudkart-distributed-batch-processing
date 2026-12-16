@@ -5,6 +5,7 @@ import sys  # exit codes and stderr
 
 
 def exit_code(fn) -> None:  # run main(); any exception exits non-zero so schedulers see the failure
+    """Runs a job's main function and exits with its code; any unexpected error prints FAILED and exits with 1."""
     try:  # guard the whole job
         sys.exit(fn())  # exit with whatever main() returns
     except SystemExit:  # a deliberate exit passes straight through

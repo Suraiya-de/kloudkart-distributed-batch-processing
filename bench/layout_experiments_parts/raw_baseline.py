@@ -5,6 +5,7 @@ from kloudkart import contracts, schemas  # file discovery and explicit schemas
 
 
 def raw_baseline(spark, s, first_month):  # returns the raw files, their paths and the data frame over them
+    """Reads the raw platform exports for the sample months; returns the file list, paths and a data frame."""
     files = [f for f in contracts.discover(s.clickstream_dir, "clickstream")  # every clickstream file
              if f.contract == "clickstream/platform" and f.partition >= f"{first_month:%Y-%m}"]  # platform files from the sample months
     if not files:  # nothing to measure

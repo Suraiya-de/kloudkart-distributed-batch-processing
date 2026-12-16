@@ -9,6 +9,7 @@ from .. import config as C  # history window and dark days
 
 
 def correction_checks(spark, ctx, ol, check) -> None:  # runs the corrections checks
+    """Records two checks: applied corrections must show in order lines (error), unresolved rows get a warning."""
     # -- corrections
     fc = spark.table(ctx.staging(ctx.s.table("finance_corrections")))  # staged corrections with outcomes
     applied = fc.filter("outcome = 'applied'").join(  # corrections that were applied
@@ -21,6 +22,7 @@ def correction_checks(spark, ctx, ol, check) -> None:  # runs the corrections ch
 
 
 def calendar_check(ev, scope, check) -> None:  # warns about days without events that nothing explains
+    """Warns about days in scope (or all history) with no events and no known dark-day excuse; lists up to ten."""
     # -- calendar completeness
     if scope is None:  # whole history
         start, end = C.HISTORY_START, C.HISTORY_END  # use the history bounds

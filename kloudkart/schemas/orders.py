@@ -9,6 +9,7 @@ from .contract import _contract  # builds a Contract from a column list
 
 # -------------------------------------------------------------------- orders
 def _order_cols(customer: tuple[pa.DataType, T.DataType]):  # order columns; only customer_id differs by version
+    """Returns the order-line column list, where only the customer_id type is supplied by the caller per version."""
     return [  # the shared column list
         ("order_id", pa.string(), T.StringType()),  # order identifier
         ("line_no", pa.int32(), T.IntegerType()),  # line number within the order

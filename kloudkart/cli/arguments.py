@@ -9,6 +9,7 @@ from ..spark import PROFILES  # profile names offered by --profile
 
 
 def parser(description: str) -> argparse.ArgumentParser:  # builds the parser every job starts from
+    """Builds the argparse parser every job starts from, with --profile (Spark tuning) and repeatable --conf options."""
     ap = argparse.ArgumentParser(description=description)  # parser carrying the job's description
     ap.add_argument("--profile", default="tuned", choices=sorted(PROFILES),  # which Spark tuning profile to use
                     help="Spark tuning profile (kloudkart/spark.py); default: tuned")  # text shown by --help
@@ -18,6 +19,7 @@ def parser(description: str) -> argparse.ArgumentParser:  # builds the parser ev
 
 
 def month_arg(value: str) -> str:  # a month inside the exported history, as YYYY-MM (anything else is a typo)
+    """Checks a YYYY-MM string is well formed and inside the exported history, returning it or raising an error."""
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):  # must look like YYYY-MM with a real month
         raise argparse.ArgumentTypeError(f"expected YYYY-MM, got {value!r}")  # reject malformed text
     first, last = C.HISTORY_START.strftime("%Y-%m"), C.HISTORY_END.strftime("%Y-%m")  # bounds of the history

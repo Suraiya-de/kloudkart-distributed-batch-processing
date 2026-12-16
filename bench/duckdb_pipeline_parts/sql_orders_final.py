@@ -3,6 +3,7 @@ from kloudkart import config as C  # project constants (gateway clock-skew setti
 
 
 def orders_final(ns, lo) -> str:  # curated order lines and their Parquet export
+    """Builds SQL that fixes gateway clock skew, keeps each line's latest export, applies corrections, writes Parquet"""
     return (  # the SQL is the concatenation of the lines below
         "        CREATE TABLE order_lines AS\n"  # creates the curated order lines
         "        WITH o AS (\n"  # CTE o: raw lines with the gateway clock correction

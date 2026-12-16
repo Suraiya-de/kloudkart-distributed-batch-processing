@@ -3,6 +3,7 @@ from pyspark.sql import functions as F  # aggregate helpers for the files metada
 
 
 def table_stats(spark, t: str) -> dict:  # returns a dict of size and count figures for table t
+    """Returns a dict of file counts, sizes, snapshot and manifest counts, and real disk use for one Iceberg table."""
     f = spark.table(f"{t}.files").agg(  # aggregates over the table's current data files
         F.count("*").alias("data_files"),  # number of data files
         F.coalesce(F.sum("file_size_in_bytes"), F.lit(0)).alias("bytes"),  # total bytes, 0 for an empty table

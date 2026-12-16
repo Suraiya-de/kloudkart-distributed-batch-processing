@@ -5,6 +5,7 @@ import os  # folder creation and path joining
 
 
 def write_report(s, report: dict, rows: list[dict]) -> None:  # saves the JSON and CSV and prints the JSON
+    """Writes impact.json and impact_by_promo.csv to the findings folder and prints the JSON report."""
     out_dir = os.path.join(s.evidence_dir, "findings", s.env)  # evidence folder for this environment
     os.makedirs(out_dir, exist_ok=True)  # creates it if needed
     with open(os.path.join(out_dir, "impact.json"), "w") as f:  # the report file

@@ -5,6 +5,7 @@ from .block import block  # formats a DataFrame as a pipe table
 
 
 def add_order_blocks(out: list[str], lines) -> None:  # appends the order_lines tables to the output list
+    """Appends two tables to out from order lines: lines per channel and clock correction, and the status mix."""
     out.append(block(lines.groupBy("channel", "ts_correction_seconds").agg(  # lines per channel and clock correction
         F.count("*").alias("lines"), F.countDistinct("order_id").alias("orders"),  # line and order counts
         F.min("order_ts").alias("first"), F.max("order_ts").alias("last"))  # first and last order time

@@ -6,6 +6,7 @@ from ..config import Settings  # the settings object that knows the table names
 
 
 def events_part1(s: Settings) -> str:  # part 1 of 2 of the CREATE TABLE statement for events
+    """Returns the first half of the events CREATE TABLE text: the core event columns."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('events')} (\n"  # opens CREATE TABLE for events

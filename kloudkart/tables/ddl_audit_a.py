@@ -6,6 +6,7 @@ from ..config import Settings  # the settings object that knows the table names
 
 
 def source_files_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for source_files
+    """Returns the CREATE TABLE text for the audit table listing every raw file a run read."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('source_files')} (\n"  # opens CREATE TABLE for source_files
@@ -22,6 +23,7 @@ def source_files_sql(s: Settings) -> str:  # builds the CREATE TABLE statement f
 
 
 def reconciliation_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for reconciliation
+    """Returns the CREATE TABLE text for the audit table that accounts for raw rows against curated rows."""
     return (  # one SQL string made of the pieces below
         "\n"  # starts the statement with a newline
         f"        CREATE TABLE IF NOT EXISTS {s.table('reconciliation')} (\n"  # opens CREATE TABLE for reconciliation

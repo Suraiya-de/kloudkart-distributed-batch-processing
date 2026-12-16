@@ -8,6 +8,7 @@ from .results import record, rows  # result store
 
 
 def duplicates(ev) -> None:  # records duplicate-event findings
+    """Records how many copies each duplicated event id has, whether copies differ, and when they occurred."""
     w = Window.partitionBy("event_id")  # all copies of one event id
     dup = (ev.withColumn("n", F.count(F.lit(1)).over(w))  # copies per event id
              .withColumn("h", F.xxhash64(*X._EVENT_PAYLOAD))  # hash of the payload

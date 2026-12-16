@@ -6,6 +6,7 @@ from .helpers import stage_groups, stage_seconds, task_spread  # per-stage helpe
 
 
 def stage_row(base, st, stage_group) -> dict:  # builds the report row of one completed stage
+    """Builds one report row dict for a completed stage: volumes, spill, task spread and share of cores busy."""
     sid, att = st["stageId"], st["attemptId"]  # stage id and attempt number
     skew, p50, pmax = task_spread(base, sid, att)  # task time spread of the stage
     dur = stage_seconds(st)  # stage wall time
@@ -29,5 +30,6 @@ def stage_row(base, st, stage_group) -> dict:  # builds the report row of one co
 
 
 def stage_rows(base, jobs, stages) -> list:  # rows for every completed stage
+    """Returns a report row for every completed stage, skipping unfinished ones."""
     stage_group = stage_groups(jobs)  # phase of each stage
     return [stage_row(base, st, stage_group) for st in stages if st["status"] == "COMPLETE"]  # skip unfinished stages

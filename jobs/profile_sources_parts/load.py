@@ -6,6 +6,7 @@ from kloudkart import transform as X  # the readers that apply the contracts
 
 
 def load_sources(spark, s, ev_files, or_files):  # returns products, events and orders as DataFrames
+    """Returns the products, events and orders DataFrames read from the raw files with their contracts applied."""
     products = spark.read.schema(schemas.PRODUCTS).parquet(str(s.products_file))  # product catalogue
     by_c = {c.key: c for cs in schemas.CONTRACTS.values() for c in cs}  # contracts by key
     ev = None  # events, built up from the two platforms

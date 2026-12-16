@@ -9,6 +9,7 @@ from .common import TIMINGS, lst  # timing log and list formatter
 
 
 def discover_inputs(s):  # returns the DuckDB list literals: legacy and platform events, legacy and platform orders
+    """Finds raw clickstream and order files; returns SQL file lists for legacy and platform events and orders."""
     t = time.time()  # start of the discovery
     ev_files = contracts.discover(s.clickstream_dir, "clickstream")  # all clickstream files
     or_files = contracts.discover(s.orders_dir, "orders")  # all order files

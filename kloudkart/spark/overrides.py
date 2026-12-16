@@ -3,6 +3,7 @@ from __future__ import annotations  # lets annotations be written as plain text 
 
 
 def parse_overrides(pairs: list[str] | None) -> dict[str, str]:  # --conf key=value pairs from the command line
+    """Turns key=value strings from --conf into a dictionary, raising ValueError on a malformed pair."""
     out = {}  # collected settings
     for p in pairs or []:  # no pairs means nothing to parse
         k, _, v = p.partition("=")  # split at the first equals sign

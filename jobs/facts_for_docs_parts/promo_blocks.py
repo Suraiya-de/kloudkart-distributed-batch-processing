@@ -5,6 +5,7 @@ from .block import block  # formats a DataFrame as a pipe table
 
 
 def add_promo_blocks(out: list[str], perf) -> None:  # appends the promotion tables to the output list
+    """Appends promotion tables to out: next-day dip, lift by kind and category, flash discounts, and totals."""
     p = perf.filter(F.col("retail_net_lift").isNotNull())  # promotions that have a baseline
     after = (p.filter(F.col("base_next_24h_net_ghs") > 0)  # with a positive next-24h baseline
              .withColumn("chg", F.col("next_24h_net_ghs") / F.col("base_next_24h_net_ghs") - 1))  # relative change after the promotion
