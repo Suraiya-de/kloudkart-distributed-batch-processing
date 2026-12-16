@@ -73,7 +73,7 @@ leaves `main` exactly as it was; re-running the same command recovers.
 ## Running it
 
 The project runs on Windows with Docker Desktop only (no WSL distribution, no
-extra tools): see [WINDOWS.md](WINDOWS.md) for the one-time setup. Every command
+extra tools); the one-time setup is the first lines of the block below. Every command
 below goes through the `kk` launcher (`kk.cmd`; type `.\kk.cmd` in PowerShell).
 
 ```
@@ -98,7 +98,7 @@ kk generate-scales 0.05 0.1        # extra copies of the cohort at other scales 
 kk pandas-baseline                 # the analyst's script on the 2 GB laptop -> evidence/baseline
 kk single-machine spark 1          # DuckDB alternative -> evidence/baseline
 kk tuning-ladder                   # tuning before/after rows -> evidence/tuning
-kk schedule-install 02:00           # rebuild every night through Windows Task Scheduler (see WINDOWS.md)
+kk schedule-install 02:00           # rebuild every night through Windows Task Scheduler (kk schedule-status shows the result)
 kk test                            # unit tests (kk test-deps once)
 kk baseline-deps                   # DuckDB 1.4.1 for bench/duckdb_pipeline.py (once)
 ```
@@ -148,7 +148,7 @@ docs/             querying.md: how to query the published tables
 conf/             log4j2.properties for the Spark driver
 resources/        provided starter kit: docker-compose.yml, generator, .env.example
 evidence/         run logs, stage metrics, profiles: the numbers quoted in the reports
-kk.cmd, kk.ps1    the Windows launcher (see WINDOWS.md); its command groups live in kk/*.ps1
+kk.cmd, kk.ps1    the Windows launcher (`kk help` lists the commands); its command groups live in kk/*.ps1
 ```
 
 ## Versions

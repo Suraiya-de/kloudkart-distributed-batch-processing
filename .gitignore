@@ -29,5 +29,8 @@ derby.log
 # Built artefacts
 dist/
 
+# Local-only Windows setup notes, kept out of the repository on purpose
+WINDOWS.md
+
 # Logs written by the nightly scheduled rebuild
 logs/

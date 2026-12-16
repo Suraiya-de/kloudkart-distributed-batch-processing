@@ -7,7 +7,7 @@ function Fail([string]$Message) {  # prints a red error message and ends the lau
 
 function Read-DotEnv {  # reads KEY=VALUE pairs from .env into a hashtable
     if (-not (Test-Path -LiteralPath ".env")) {  # the .env file must exist
-        Fail ".env not found. Copy resources\.env.example to .env in this folder and fill in COHORT and JUPYTER_TOKEN (see WINDOWS.md)."  # tells the user how to create it
+        Fail ".env not found. Copy resources\.env.example to .env in this folder and fill in COHORT and JUPYTER_TOKEN (see README.md)."  # tells the user how to create it
     }  # end of the missing-file check
     $values = @{}  # the table of settings found so far
     foreach ($line in Get-Content -LiteralPath ".env") {  # looks at every line of the file

@@ -2,8 +2,8 @@
 
 For whoever is on call when a Kloud Kart history job fails. You do not need to
 know how the pipeline works inside. Every command runs from the repository root
-on the host; `kk` runs the job inside the Spark container (see WINDOWS.md;
-type `.\kk.cmd` in PowerShell).
+on the host; `kk` runs the job inside the Spark container
+(type `.\kk.cmd` in PowerShell).
 
 **The one fact that makes this easy:** jobs never write to what readers see.
 Every write goes to a `staging` branch of each table; readers (Adwoa, the
