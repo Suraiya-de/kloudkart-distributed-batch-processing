@@ -1,5 +1,7 @@
 # Finance-corrections checks and the calendar-completeness check (every day has events unless explained).
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import datetime as dt  # calendar arithmetic
 

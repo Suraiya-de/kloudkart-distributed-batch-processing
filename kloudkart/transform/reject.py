@@ -1,8 +1,13 @@
 # Event validation rules: attaches the catalogue category and the first failing reject reason (NULL = keep the row).
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 from .. import config as C  # project configuration (earliest plausible date)
-from .arrival import _arrival_upper_bound  # latest moment an event in an arrival folder can have happened
+from .arrival import (
+    _arrival_upper_bound,  # latest moment an event in an arrival folder can have happened
+)
 
 
 # Adds `category` (from the catalogue) and `reject_reason` (NULL = keep). The first failing rule wins. Rules are cheap row-level

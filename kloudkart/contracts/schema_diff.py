@@ -1,5 +1,7 @@
 # Compares a file's Arrow schema with the accepted contracts and describes every difference in words.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import pyarrow as pa  # Arrow schema and type classes
 

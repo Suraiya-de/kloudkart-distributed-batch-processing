@@ -1,5 +1,7 @@
 # Opens a job: builds the Spark session, makes sure the tables exist and starts the run context.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import argparse  # type of the parsed arguments
 

@@ -1,7 +1,9 @@
 # M001 (Adwoa, 2026-12): new mart daily_category_activity, one row per day and category (~16 k rows for two years).
 # Rejected alternative: daily partitions for events/order_lines; measured 1.83 s daily vs 1.53 s monthly with 17x the
 # files and a 75 % slower full scan (evidence/layout/, runtime_report.md); Iceberg rebuilds use the current spec anyway.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 

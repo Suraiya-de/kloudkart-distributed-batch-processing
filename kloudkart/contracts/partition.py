@@ -1,5 +1,7 @@
 # Reads the arrival partition (day or legacy month) from a raw file's folder name.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import re  # folder-name patterns
 

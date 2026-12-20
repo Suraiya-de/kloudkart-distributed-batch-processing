@@ -1,6 +1,8 @@
 # Gives every row of Finance's corrections list exactly one outcome (F-09).
 # Outcomes: invalid, duplicate_in_file, conflicting_amounts, no_matching_order_line, applied.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import DataFrame, Window  # DataFrame type and window specs
 from pyspark.sql import functions as F  # Spark column functions

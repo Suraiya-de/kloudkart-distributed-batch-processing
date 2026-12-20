@@ -7,4 +7,4 @@ from .m004 import m004_fill_daily_from_hourly  # M004
 from .m005 import m005_promotion_confidence  # M005
 from .record import Migration  # migration record type
 from .registry import MIGRATIONS  # ordered list of migrations
-from .runner import apply_pending, applied, pending  # runner functions
+from .runner import applied, apply_pending, pending  # runner functions

@@ -3,7 +3,9 @@ import json  # decodes the published_snapshots JSON stored in audit.runs
 
 from pyspark.sql import functions as F  # column helpers for filtering the runs table
 
-from kloudkart.tables import PUBLISHED_TABLES  # the short names of every published table
+from kloudkart.tables import (
+    PUBLISHED_TABLES,  # the short names of every published table
+)
 
 
 def plan_from_run(spark, s, run_id: str) -> dict[str, int]:  # snapshots that a successful run published, per table

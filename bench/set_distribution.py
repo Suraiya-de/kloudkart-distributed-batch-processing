@@ -5,8 +5,10 @@ import sys  # command-line arguments and exit
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the job import the kloudkart package from the work folder
 
-from kloudkart import config as C  # noqa: E402  # settings loader (which environment, which tables)
-from kloudkart.spark import build_session  # noqa: E402  # builds the Spark session with the project's settings
+from kloudkart import config as C  # settings loader (which environment, which tables)
+from kloudkart.spark import (
+    build_session,  # builds the Spark session with the project's settings
+)
 
 mode = sys.argv[1]  # "range" for the old layout, anything else means the current hash layout
 s = C.load_settings()  # reads KK_ENV, KK_DATA_ROOT and friends from the environment

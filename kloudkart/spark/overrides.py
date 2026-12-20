@@ -1,5 +1,7 @@
 # Parses the --conf key=value pairs given on the command line into a settings dictionary.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 
 def parse_overrides(pairs: list[str] | None) -> dict[str, str]:  # --conf key=value pairs from the command line

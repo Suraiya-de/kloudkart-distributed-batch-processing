@@ -11,7 +11,7 @@ class LockMixin:  # adds lock acquire/release to RunContext
     def _acquire_lock(self) -> None:  # takes the lock or raises PipelineLocked
         """Takes the single-writer file lock or raises PipelineLocked naming the current holder."""
         self.s.lock_file.parent.mkdir(parents=True, exist_ok=True)  # make sure the lock folder exists
-        fh = open(self.s.lock_file, "a+")  # open (or create) the lock file without truncating it
+        fh = open(self.s.lock_file, "a+")  # noqa: SIM115  open (or create) the lock file without truncating it; it stays open to hold the lock
         try:  # try to take an exclusive, non-blocking lock
             fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)  # fails at once if another process holds it
         except BlockingIOError:  # somebody else holds the lock

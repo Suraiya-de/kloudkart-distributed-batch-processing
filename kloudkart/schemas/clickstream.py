@@ -1,5 +1,7 @@
 # Contract versions for the clickstream export: the legacy storefront and the new platform.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import pyarrow as pa  # Arrow types for footer checks
 from pyspark.sql import types as T  # Spark types for reading

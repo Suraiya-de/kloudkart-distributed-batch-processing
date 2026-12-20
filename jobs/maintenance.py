@@ -6,9 +6,12 @@ import sys  # gives access to the module search path
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from jobs.maintenance_parts.report import parse_args, print_change  # noqa: E402  # arguments and the summary line
-from jobs.maintenance_parts.table_steps import maintain_table  # noqa: E402  # all steps for one table
-from kloudkart import cli  # noqa: E402  # run context and exit-code helpers
+from jobs.maintenance_parts.report import (  # arguments and the summary line
+    parse_args,
+    print_change,
+)
+from jobs.maintenance_parts.table_steps import maintain_table  # all steps for one table
+from kloudkart import cli  # run context and exit-code helpers
 
 DESCRIPTION = "Table maintenance: compaction, manifest rewrite, snapshot expiry, orphan clean-up."  # first line of the old docstring, used for --help
 
@@ -18,7 +21,7 @@ def main() -> int:  # maintains every requested table and writes the evidence re
     ns = parse_args(DESCRIPTION)  # reads the command line
     # Maintenance frees space, so it may start with little of it.
     spark, s, ctx = cli.start("maintenance", ns, min_free_to_start_gb=2)  # session, settings and run context
-    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)  # one reference time (naive UTC) for all tables
+    now = dt.datetime.now(dt.UTC).replace(tzinfo=None)  # one reference time (naive UTC) for all tables
     report = {}  # table name -> step results
     with ctx:  # holds the pipeline lock and records the run's end status on exit
         for name in ns.tables:  # each requested table in turn

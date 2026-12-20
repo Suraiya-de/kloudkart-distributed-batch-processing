@@ -4,7 +4,10 @@ import sys  # gives access to the module search path
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from kloudkart import cli, pipeline  # noqa: E402  # command-line helpers and the pipeline that does the work
+from kloudkart import (  # command-line helpers and the pipeline that does the work
+    cli,
+    pipeline,
+)
 
 DESCRIPTION = "Reprocess one month of the curated history without touching the others."  # first line of the old docstring, used for --help
 

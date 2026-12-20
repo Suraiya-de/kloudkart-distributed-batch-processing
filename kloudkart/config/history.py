@@ -1,5 +1,7 @@
 # Warehouse location, the exported history window and the arrival-lateness margin.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import datetime as dt  # date arithmetic for the history window
 import os  # reads the KK_LAKE_DIR environment variable

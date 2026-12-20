@@ -1,5 +1,7 @@
 # Event checks: arrival lateness within the reprocess window, view share, and price inside the list-price band.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import functions as F  # Spark column functions
 

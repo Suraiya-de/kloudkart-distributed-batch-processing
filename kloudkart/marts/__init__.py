@@ -1,7 +1,14 @@
 # Analytical marts built from the curated tables (staging branch), split into small modules; re-exports every name used elsewhere.
 from .build import build  # marts phase entry point
 from .bulk import bulk_buyers  # bulk-buyer detection
-from .consts import BASELINE_WEEKS, BULK_MEDIAN_QTY, CATEGORIES_ALL, MAX_FIRM_PENDING_SHARE, MIN_FIRM_BASELINE_DAYS, T95  # constants
+from .consts import (  # constants
+    BASELINE_WEEKS,
+    BULK_MEDIAN_QTY,
+    CATEGORIES_ALL,
+    MAX_FIRM_PENDING_SHARE,
+    MIN_FIRM_BASELINE_DAYS,
+    T95,
+)
 from .daily import daily_category_activity  # daily category mart
 from .grade import grade_promotions  # promotion confidence grading
 from .hourly import hourly_activity  # hourly mart

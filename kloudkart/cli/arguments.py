@@ -1,5 +1,7 @@
 # Shared argparse pieces for the batch jobs: the common parser and the YYYY-MM month validator.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import argparse  # command-line parsing
 import re  # pattern check for the month format

@@ -1,5 +1,7 @@
 # The ordered list of migrations; a fresh environment applies all of them after the v1 tables from kloudkart/tables/.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from .m001 import m001_daily_category_activity  # M001 function
 from .m002 import m002_correction_reason  # M002 function

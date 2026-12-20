@@ -9,7 +9,7 @@ import sys  # exit codes and the import path
 
 sys.path.insert(0, "/home/jovyan/work")  # the work folder holds the bench package (also mounted in the pandas container)
 
-from bench.mem_probe_parts.run import main  # noqa: E402  # the probe's entry function
+from bench.mem_probe_parts.run import main  # the probe's entry function
 
 if __name__ == "__main__":  # only when run as a script
     sys.exit(main())  # exit with the measured command's exit code

@@ -1,5 +1,7 @@
 # Inspects one Parquet file: reads only its footer, matches a contract and builds the SourceFile record.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pathlib import Path  # typed filesystem paths
 
@@ -16,7 +18,7 @@ def _inspect(source: str, path: Path) -> tuple[SourceFile | None, str | None]:  
     try:  # footers can be unreadable
         meta = pq.read_metadata(path)  # footer only, a few KB
         schema = meta.schema.to_arrow_schema()  # the file's declared schema
-    except Exception as exc:  # unreadable or truncated file
+    except Exception as exc:  # noqa: BLE001 - unreadable or truncated file
         return None, f"{path}: cannot read Parquet footer ({exc})"  # report the unreadable file
     contract, diff = match_contract(source, schema)  # which contract, if any, the schema satisfies
     if contract is None:  # no contract matches

@@ -1,5 +1,7 @@
 # Small helpers: pick the file paths of one contract, and choose a thread count from the CPU count.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import os  # CPU count
 

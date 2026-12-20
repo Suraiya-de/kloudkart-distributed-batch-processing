@@ -5,11 +5,13 @@ import sys  # module search path and exit code
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from jobs.status_parts.published import print_published  # noqa: E402  # main vs staging report
-from jobs.status_parts.quality import print_audit  # noqa: E402  # tags, quality and reconciliation report
-from jobs.status_parts.runs import print_runs  # noqa: E402  # recent runs report
-from kloudkart import config as C  # noqa: E402  # settings loader
-from kloudkart.spark import build_session  # noqa: E402  # builds the Spark session
+from jobs.status_parts.published import print_published  # main vs staging report
+from jobs.status_parts.quality import (
+    print_audit,  # tags, quality and reconciliation report
+)
+from jobs.status_parts.runs import print_runs  # recent runs report
+from kloudkart import config as C  # settings loader
+from kloudkart.spark import build_session  # builds the Spark session
 
 DESCRIPTION = "Answer the on-call questions: did the last run finish, and what is published?"  # first line of the old docstring, used for --help
 

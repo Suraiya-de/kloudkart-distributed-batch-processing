@@ -1,7 +1,13 @@
 # Reads one clickstream contract version with its explicit schema and maps it to the unified, pre-validation event shape.
-from __future__ import annotations  # lets annotations such as DataFrame | None be written without evaluating them
+from __future__ import (
+    annotations,  # lets annotations such as DataFrame | None be written without evaluating them
+)
 
-from pyspark.sql import DataFrame, SparkSession, functions as F  # DataFrame/SparkSession types; F is Spark's function library
+from pyspark.sql import (  # DataFrame/SparkSession types; F is Spark's function library
+    DataFrame,
+    SparkSession,
+)
+from pyspark.sql import functions as F
 
 from ..schemas import Contract  # the contract object: version, Spark schema
 from .arrival import _arrival_partition  # arrival folder derived from the file path

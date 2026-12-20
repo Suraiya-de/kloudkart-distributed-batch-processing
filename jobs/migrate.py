@@ -5,7 +5,10 @@ import sys  # gives access to the module search path
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from kloudkart import cli, migrations  # noqa: E402  # command-line helpers and the migration definitions
+from kloudkart import (  # command-line helpers and the migration definitions
+    cli,
+    migrations,
+)
 
 DESCRIPTION = "Apply pending schema/layout migrations to the existing tables."  # first line of the old docstring, used for --help
 

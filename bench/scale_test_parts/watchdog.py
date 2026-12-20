@@ -1,7 +1,10 @@
 # Disk watchdog thread: cancels every Spark job if the free disk space falls below the floor.
 import threading  # the watchdog runs in a background thread
 
-from kloudkart.runtime import MIN_FREE_WHILE_RUNNING_GB, free_gb  # the floor and the free-space probe
+from kloudkart.runtime import (  # the floor and the free-space probe
+    MIN_FREE_WHILE_RUNNING_GB,
+    free_gb,
+)
 
 
 def disk_watchdog(spark, seen: dict) -> threading.Event:  # as RunContext's: cancel every job if free disk falls below the floor

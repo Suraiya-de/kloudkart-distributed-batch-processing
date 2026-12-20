@@ -1,5 +1,8 @@
 # Helpers that turn a raw file path into the lineage value stored on rows, plus a dict-to-Spark-map helper.
-from pyspark.sql import Column, functions as F  # Column is the type hint; F is Spark's built-in function library
+from pyspark.sql import (  # Column is the type hint; F is Spark's built-in function library
+    Column,
+)
+from pyspark.sql import functions as F
 
 
 def _map(d: dict[str, str]) -> Column:  # builds a literal Spark map column from a Python dict (used for event-name lookup)

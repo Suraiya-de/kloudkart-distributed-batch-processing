@@ -1,6 +1,8 @@
 # M002 (Finance): every corrected line must say why. Adds correction_reason, correction_raised_on, corrected_in_run
 # to order_lines (metadata only), back-fills them by a MERGE through staging; later corrections merges fill them.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 

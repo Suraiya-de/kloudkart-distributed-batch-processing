@@ -1,0 +1,3 @@
+# Package __init__ files re-export their submodules on purpose.
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]

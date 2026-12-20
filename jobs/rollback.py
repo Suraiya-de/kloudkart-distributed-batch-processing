@@ -4,11 +4,20 @@ import sys  # gives access to the module search path
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from jobs.rollback_parts.apply import apply_plan  # noqa: E402  # moves each table to its planned snapshot
-from jobs.rollback_parts.args import parse_args  # noqa: E402  # command-line definition and validation
-from jobs.rollback_parts.plans import plan_from_run, plan_from_tag  # noqa: E402  # builds the plan from a run or a tag
-from jobs.rollback_parts.show import print_plan  # noqa: E402  # prints the plan and checks the snapshots still exist
-from kloudkart import cli  # noqa: E402  # run context and exit-code helpers
+from jobs.rollback_parts.apply import (
+    apply_plan,  # moves each table to its planned snapshot
+)
+from jobs.rollback_parts.args import (
+    parse_args,  # command-line definition and validation
+)
+from jobs.rollback_parts.plans import (  # builds the plan from a run or a tag
+    plan_from_run,
+    plan_from_tag,
+)
+from jobs.rollback_parts.show import (
+    print_plan,  # prints the plan and checks the snapshots still exist
+)
+from kloudkart import cli  # run context and exit-code helpers
 
 DESCRIPTION = "Roll published tables back to a known-good state."  # first line of the old docstring, used for --help
 

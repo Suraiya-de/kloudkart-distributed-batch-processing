@@ -4,9 +4,16 @@ from __future__ import annotations  # annotations are not evaluated at import ti
 from pyspark.sql import SparkSession  # the Spark session type
 from pyspark.sql import functions as F  # Spark column functions
 
-from .. import contracts, dq, marts, migrations  # sources, checks, marts, schema migrations
+from .. import (  # sources, checks, marts, schema migrations
+    contracts,
+    dq,
+    marts,
+    migrations,
+)
 from ..runtime import RunContext  # the run context
-from ..tables import PUBLISHED_TABLES  # the tables that get a staging branch and are published
+from ..tables import (
+    PUBLISHED_TABLES,  # the tables that get a staging branch and are published
+)
 from .corrections import apply_corrections  # step 5: Finance corrections
 from .events import build_events  # step 3: events
 from .orders import build_order_lines  # step 4: order lines

@@ -1,7 +1,13 @@
 # One pass over the raw events that yields both row accounting and the duplicate list, using two grouping sets.
-from pyspark.sql import Column, DataFrame, functions as F  # Column/DataFrame type hints; F is Spark's built-in function library
+from pyspark.sql import (  # Column/DataFrame type hints; F is Spark's built-in function library
+    Column,
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
-from .consts import _EVENT_PAYLOAD  # the columns whose hash identifies the content of an event
+from .consts import (
+    _EVENT_PAYLOAD,  # the columns whose hash identifies the content of an event
+)
 
 
 # One row per accounting group (_acct = 1) and per duplicated id (_acct = 0). Accounting: rows per (period_month, reject_reason),

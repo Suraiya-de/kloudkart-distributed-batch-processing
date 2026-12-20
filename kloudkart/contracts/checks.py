@@ -1,5 +1,7 @@
 # Validates the reference files: the CSV header must match exactly and the products footer must match its schema.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pathlib import Path  # typed filesystem paths
 

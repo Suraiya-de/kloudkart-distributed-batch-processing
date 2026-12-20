@@ -3,6 +3,7 @@
 import datetime as dt  # builds event timestamps
 
 from helpers_transform import _ev, _write  # event builder and parquet writer
+
 from kloudkart import schemas  # the platform clickstream contract
 from kloudkart import transform as X  # the cleaning functions under test
 
@@ -19,7 +20,7 @@ def test_file_attributes_join_matches_path_derivation(spark, tmp_path):  # both 
     """Proves joining file attributes gives the same source file and partition as deriving them from the path."""
     files = _write(tmp_path, "clickstream/ingest_date=2025-08-01", schemas.CLICKSTREAM_PLATFORM, [  # one platform event
         _ev(event_id="ev1", event_type="view", customer_id=1,  # a valid event
-            event_ts=dt.datetime(2025, 8, 1, 9, tzinfo=dt.timezone.utc),  # a normal timestamp
+            event_ts=dt.datetime(2025, 8, 1, 9, tzinfo=dt.UTC),  # a normal timestamp
             price_pesewas=100, app_version=None)])  # price and no app version
     attrs = X.file_attributes(spark, [(files[0], "2025-08-01")])  # file attributes for the single file
     a = X.read_clickstream(spark, schemas.CLICKSTREAM_PLATFORM, files, attrs).first()  # read using the attributes join

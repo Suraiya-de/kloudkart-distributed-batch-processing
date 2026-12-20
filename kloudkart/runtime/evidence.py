@@ -12,7 +12,7 @@ def _git_sha() -> str:  # short git commit id of the work folder, or "unknown"
         return subprocess.check_output(  # run git and capture its output
             ["git", "-C", "/home/jovyan/work", "rev-parse", "--short", "HEAD"],  # the git command line
             stderr=subprocess.DEVNULL, text=True).strip()  # hide git's errors; return text without the newline
-    except Exception:  # any failure at all
+    except Exception:  # noqa: BLE001 - any failure at all
         return "unknown"  # the evidence file is still written
 
 

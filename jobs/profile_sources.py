@@ -6,12 +6,23 @@ import time  # timing of the whole job
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from jobs.profile_sources_parts import (arrival, clock_skew, corrections, customers, discounts,  # noqa: E402  # check groups, part 1
-                                        duplicates, exports, inventory, load, prices_skew,  # noqa: E402  # check groups, part 2
-                                        promotions, vocab_dark)  # noqa: E402  # check groups, part 3
-from jobs.profile_sources_parts.results import RESULTS  # noqa: E402  # every recorded result
-from kloudkart import config as C  # noqa: E402  # settings loader
-from kloudkart.spark import build_session  # noqa: E402  # builds the Spark session
+from jobs.profile_sources_parts import (  # check groups, part 1
+    arrival,
+    clock_skew,
+    corrections,
+    customers,
+    discounts,
+    duplicates,  # check groups, part 2
+    exports,
+    inventory,
+    load,
+    prices_skew,
+    promotions,  # check groups, part 3
+    vocab_dark,
+)
+from jobs.profile_sources_parts.results import RESULTS  # every recorded result
+from kloudkart import config as C  # settings loader
+from kloudkart.spark import build_session  # builds the Spark session
 
 
 def main() -> int:  # runs every check group in order, then writes profile.json

@@ -1,5 +1,7 @@
 # Parses the raw text columns of Finance's corrections list into typed columns (bad values become NULL).
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import DataFrame  # Spark DataFrame type
 from pyspark.sql import functions as F  # Spark column functions

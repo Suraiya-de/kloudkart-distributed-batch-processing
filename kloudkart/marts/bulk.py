@@ -1,7 +1,12 @@
 # Finds bulk buyers: customers whose median line quantity reaches the bulk threshold (one reseller account).
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
-from .consts import BULK_MEDIAN_QTY  # median line quantity from which a customer counts as a bulk buyer
+from .consts import (
+    BULK_MEDIAN_QTY,  # median line quantity from which a customer counts as a bulk buyer
+)
 
 
 def bulk_buyers(order_lines: DataFrame) -> DataFrame:  # one row per bulk buyer, flagged is_bulk

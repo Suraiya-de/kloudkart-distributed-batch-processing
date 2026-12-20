@@ -1,5 +1,7 @@
 # Tiny helper: a safe ratio that treats an empty denominator as perfect (1.0).
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 
 def _ratio(num, den) -> float:  # numerator over denominator

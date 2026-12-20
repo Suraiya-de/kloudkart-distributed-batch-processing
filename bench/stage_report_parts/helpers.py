@@ -20,7 +20,7 @@ def task_spread(base, sid, att):  # median and max task time of a stage, and the
         rt = q["executorRunTime"]  # [median, p95, max] in ms
         skew = (rt[2] / rt[0]) if rt[0] else None  # max over median, None if the median is zero
         p50, pmax = rt[0], rt[2]  # median and max task time
-    except Exception:  # any API or shape problem
+    except Exception:  # noqa: BLE001 - any API or shape problem
         skew, p50, pmax = None, None, None  # report the stage without task figures
     return skew, p50, pmax  # the three values the row needs
 

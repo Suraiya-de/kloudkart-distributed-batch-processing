@@ -1,5 +1,8 @@
 # Retail season of a date, as seen in the daily series (data_findings.md F-14).
-from pyspark.sql import Column, functions as F  # Column type hint; F is Spark's built-in function library
+from pyspark.sql import (  # Column type hint; F is Spark's built-in function library
+    Column,
+)
+from pyspark.sql import functions as F
 
 
 def season(d: Column) -> Column:  # maps a date column to december_peak, january_lull or normal

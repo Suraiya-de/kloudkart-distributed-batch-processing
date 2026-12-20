@@ -1,6 +1,8 @@
 # The Settings dataclass (paths and environment label) and the loader that reads env vars at call time.
 # Env vars: KK_DATA_ROOT (raw data), KK_ENV (prod or a label such as dev), KK_EVIDENCE_DIR (run logs).
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import os  # reads environment variables
 from dataclasses import dataclass  # builds the immutable Settings record

@@ -10,8 +10,8 @@ import sys  # exit code and import path
 
 sys.path.insert(0, "/home/jovyan/work")  # the work folder holds the kloudkart and bench packages
 
-from bench.duckdb_pipeline_parts.common import T0, TIMINGS, lst, step  # noqa: E402,F401  # kept so the old names still import
-from bench.duckdb_pipeline_parts.run import main  # noqa: E402  # the pipeline's entry function
+from bench.duckdb_pipeline_parts.common import T0, TIMINGS, lst, step  # noqa: F401  # kept so the old names still import
+from bench.duckdb_pipeline_parts.run import main  # the pipeline's entry function
 
 if __name__ == "__main__":  # only when run as a script
     sys.exit(main())  # exit with the pipeline's status code

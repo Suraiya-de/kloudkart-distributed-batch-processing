@@ -5,9 +5,15 @@ import sys  # gives access to the module search path
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from jobs.verify_month_parts.checks import CHECKS  # noqa: E402  # tables to compare
-from jobs.verify_month_parts.compare import compare_all, main_snapshots  # noqa: E402  # comparison and snapshot lookup
-from kloudkart import cli, pipeline  # noqa: E402  # run context and the pipeline that does the reprocess
+from jobs.verify_month_parts.checks import CHECKS  # tables to compare
+from jobs.verify_month_parts.compare import (  # comparison and snapshot lookup
+    compare_all,
+    main_snapshots,
+)
+from kloudkart import (  # run context and the pipeline that does the reprocess
+    cli,
+    pipeline,
+)
 
 DESCRIPTION = "Prove that reprocessing one month equals the full rebuild, and touches"  # first line of the old docstring, used for --help
 

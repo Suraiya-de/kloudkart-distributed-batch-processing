@@ -1,6 +1,8 @@
 # The exception raised when a raw export breaks its contract, and the record describing one validated file.
 # A raw export that matches no accepted contract stops the run (the guard against a changed export becoming NULLs).
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from dataclasses import dataclass  # builds the immutable SourceFile record
 

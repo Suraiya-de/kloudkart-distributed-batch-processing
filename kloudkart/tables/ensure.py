@@ -1,7 +1,9 @@
 # ensure_tables: creates every table (idempotent) and gives each new empty table a first snapshot.
 from __future__ import annotations  # annotations are not evaluated at import time
 
-from pyspark.sql import SparkSession  # the Spark session type used for SQL and catalog calls
+from pyspark.sql import (
+    SparkSession,  # the Spark session type used for SQL and catalog calls
+)
 
 from ..config import Settings  # the settings object that knows the table names
 from .ddl import ddl  # builds the list of CREATE statements

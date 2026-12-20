@@ -1,5 +1,8 @@
 # Summarises, per variant, how far the lift moves from the correct one across promotions.
-from .variants import MATERIAL_PP, REVENUE_VARIANTS  # variant names and the materiality threshold
+from .variants import (  # variant names and the materiality threshold
+    MATERIAL_PP,
+    REVENUE_VARIANTS,
+)
 
 
 def summarise(rows: list[dict]) -> dict:  # one summary dict per non-correct revenue variant

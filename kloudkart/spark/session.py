@@ -1,5 +1,7 @@
 # Builds a SparkSession from the always-on correctness settings plus a named profile and overrides.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # the session class being built
 

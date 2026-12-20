@@ -1,5 +1,8 @@
 # Order-line validation rules: attaches the catalogue category and the first failing reject reason (NULL = keep the line).
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 from .. import config as C  # project configuration (earliest plausible date)
 from .consts import CHANNELS, ORDER_STATUSES  # valid sales channels and order statuses

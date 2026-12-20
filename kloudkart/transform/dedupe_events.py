@@ -1,7 +1,13 @@
 # One row per event_id, window-based: keeps the first-arriving copy and stops the job on conflicting duplicates (F-04).
-from pyspark.sql import DataFrame, Window, functions as F  # DataFrame hint, Window for per-id grouping, F for built-ins
+from pyspark.sql import (  # DataFrame hint, Window for per-id grouping, F for built-ins
+    DataFrame,
+    Window,
+)
+from pyspark.sql import functions as F
 
-from .consts import _EVENT_PAYLOAD  # the columns whose hash identifies the content of an event
+from .consts import (
+    _EVENT_PAYLOAD,  # the columns whose hash identifies the content of an event
+)
 
 
 # One row per event_id (F-04: the platform re-sent three days of events). The copy that arrived first is kept, deterministically

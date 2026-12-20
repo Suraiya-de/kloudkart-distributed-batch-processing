@@ -1,6 +1,8 @@
 # Compares raw and curated row counts per source and month; any unexplained row stops the run.
 # raw_rows = curated_rows + duplicates_removed + quarantined_<reason>..., measured independently.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 

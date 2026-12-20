@@ -10,7 +10,7 @@ from pathlib import Path  # used to locate the repository root
 ROOT = Path(__file__).resolve().parent.parent  # repository root: this file lives in <root>/bench/
 sys.path.insert(0, str(ROOT))  # lets `bench.stage_report_parts` be imported when run from any folder
 
-from bench.stage_report_parts.run import main  # noqa: E402  # the report's entry function
+from bench.stage_report_parts.run import main  # the report's entry function
 
 if __name__ == "__main__":  # only when run as a script
     sys.exit(main(ROOT))  # exit with the report's status code

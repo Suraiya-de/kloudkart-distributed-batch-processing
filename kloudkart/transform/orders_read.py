@@ -1,5 +1,9 @@
 # Reads one order-export contract version and maps it to the unified order-line shape, correcting the gateway clock skew (F-03).
-from pyspark.sql import DataFrame, SparkSession, functions as F  # DataFrame/SparkSession types; F is Spark's function library
+from pyspark.sql import (  # DataFrame/SparkSession types; F is Spark's function library
+    DataFrame,
+    SparkSession,
+)
+from pyspark.sql import functions as F
 
 from .. import config as C  # project configuration (skew channel, period and size)
 from ..schemas import Contract  # the contract object: version, Spark schema

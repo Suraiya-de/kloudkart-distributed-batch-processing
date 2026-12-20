@@ -1,5 +1,7 @@
 # Lists every Parquet file of one source, validates each footer in parallel and reports all offenders at once.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from concurrent.futures import ThreadPoolExecutor  # footers are read concurrently
 from pathlib import Path  # typed filesystem paths

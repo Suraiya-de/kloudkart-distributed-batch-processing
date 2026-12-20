@@ -1,5 +1,7 @@
 # Explicit schemas for the reference files: the products catalogue, the promotions CSV and the corrections CSV.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import pyarrow as pa  # Arrow types for the footer check of products.parquet
 from pyspark.sql import types as T  # Spark types for reading

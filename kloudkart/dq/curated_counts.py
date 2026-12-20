@@ -1,5 +1,7 @@
 # Reads the curated side of the reconciliation: rows kept and duplicates removed per month, from the staging branch.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 from pyspark.sql import functions as F  # Spark column functions

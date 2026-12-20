@@ -5,5 +5,12 @@ from .events import build_events  # events step
 from .orders import build_order_lines  # order lines step
 from .quarantine import _write_quarantine  # rejected rows -> quarantine table
 from .reference import load_reference  # reference tables step
-from .run import run  # the whole build (used by jobs/rebuild.py, reprocess_month.py, verify_month.py)
-from .scope import CONTRACT_BY_KEY, _files_in_arrival_window, _scope_filter, _union  # scope helpers (used by bench/scale_test.py)
+from .run import (
+    run,  # the whole build (used by jobs/rebuild.py, reprocess_month.py, verify_month.py)
+)
+from .scope import (  # scope helpers (used by bench/scale_test.py)
+    CONTRACT_BY_KEY,
+    _files_in_arrival_window,
+    _scope_filter,
+    _union,
+)

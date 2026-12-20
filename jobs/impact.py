@@ -5,11 +5,11 @@ import sys  # module search path and exit code
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from jobs.impact_parts.report import build_report  # noqa: E402  # assembles the report
-from jobs.impact_parts.rows import promo_rows  # noqa: E402  # per-promotion figures for every variant
-from jobs.impact_parts.writer import write_report  # noqa: E402  # saves the JSON and CSV
-from kloudkart import config as C  # noqa: E402  # settings loader
-from kloudkart.spark import build_session  # noqa: E402  # builds the Spark session
+from jobs.impact_parts.report import build_report  # assembles the report
+from jobs.impact_parts.rows import promo_rows  # per-promotion figures for every variant
+from jobs.impact_parts.writer import write_report  # saves the JSON and CSV
+from kloudkart import config as C  # settings loader
+from kloudkart.spark import build_session  # builds the Spark session
 
 DESCRIPTION = "What each data problem would do to the promotion numbers if left uncaught."  # first line of the old docstring, used for --help
 

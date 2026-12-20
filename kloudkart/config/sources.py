@@ -1,5 +1,7 @@
 # Settings mixin that locates the raw source folders, reference files and the writer lock.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pathlib import Path  # typed filesystem paths
 

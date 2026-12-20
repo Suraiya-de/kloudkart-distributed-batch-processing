@@ -1,6 +1,8 @@
 # Records every raw file the run discovered (path, contract, rows, size, partition) in the audit.source_files table.
 # Nana's rule: every raw row is accounted for, from the exports to the curated tables.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 

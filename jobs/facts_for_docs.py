@@ -4,12 +4,14 @@ import sys  # module search path and exit code
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
 
-from jobs.facts_for_docs_parts.daily_blocks import add_daily_blocks  # noqa: E402  # daily-activity tables
-from jobs.facts_for_docs_parts.order_blocks import add_order_blocks  # noqa: E402  # order-line tables
-from jobs.facts_for_docs_parts.promo_blocks import add_promo_blocks  # noqa: E402  # promotion tables
-from jobs.facts_for_docs_parts.writer import write_facts  # noqa: E402  # saves the text file
-from kloudkart import config as C  # noqa: E402  # settings loader
-from kloudkart.spark import build_session  # noqa: E402  # builds the Spark session
+from jobs.facts_for_docs_parts.daily_blocks import (
+    add_daily_blocks,  # daily-activity tables
+)
+from jobs.facts_for_docs_parts.order_blocks import add_order_blocks  # order-line tables
+from jobs.facts_for_docs_parts.promo_blocks import add_promo_blocks  # promotion tables
+from jobs.facts_for_docs_parts.writer import write_facts  # saves the text file
+from kloudkart import config as C  # settings loader
+from kloudkart.spark import build_session  # builds the Spark session
 
 
 def main() -> int:  # computes every table, writes and prints them

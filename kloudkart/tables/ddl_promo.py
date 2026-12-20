@@ -3,8 +3,12 @@
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
-from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
-from .ddl_promo_head import promo_performance_part1  # part 1 lives in its own small module
+from .ddl_promo_head import (
+    promo_performance_part1,  # part 1 lives in its own small module
+)
+from .props import (
+    _props,  # shared TBLPROPERTIES text, used inside the f-string pieces below
+)
 
 
 def promo_performance_part2(s: Settings) -> str:  # part 2 of 2 of the CREATE TABLE statement for promo_performance

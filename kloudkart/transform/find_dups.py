@@ -1,7 +1,12 @@
 # Finds duplicated event ids with a narrow aggregate: which copy to keep and how many arrived (cheap alternative to a window).
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
-from .consts import _EVENT_PAYLOAD  # the columns whose hash identifies the content of an event
+from .consts import (
+    _EVENT_PAYLOAD,  # the columns whose hash identifies the content of an event
+)
 
 
 # Event ids that arrived more than once, the copy to keep, and how many came. Only event_id, a payload hash and a file number

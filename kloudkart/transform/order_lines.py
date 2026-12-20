@@ -1,5 +1,9 @@
 # Order-line de-duplication (latest export wins, F-08) and the final curated column selection with Finance's correction columns.
-from pyspark.sql import DataFrame, Window, functions as F  # DataFrame hint, Window for per-line grouping, F for built-ins
+from pyspark.sql import (  # DataFrame hint, Window for per-line grouping, F for built-ins
+    DataFrame,
+    Window,
+)
+from pyspark.sql import functions as F
 
 
 # One row per (order_id, line_no): the most recent export wins (F-08). November 2025 was exported twice and the second export

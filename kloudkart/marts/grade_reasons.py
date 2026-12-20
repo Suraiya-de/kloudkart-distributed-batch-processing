@@ -1,5 +1,8 @@
 # The plain-word reasons a promotion figure is less trustworthy (little baseline, pending revenue, corrections, bulk buyer).
-from pyspark.sql import Column, functions as F  # Column type hint; F is Spark's built-in function library
+from pyspark.sql import (  # Column type hint; F is Spark's built-in function library
+    Column,
+)
+from pyspark.sql import functions as F
 
 from .consts import MAX_FIRM_PENDING_SHARE, MIN_FIRM_BASELINE_DAYS  # trust thresholds
 from .grade_parts import _pending  # share of revenue still pending

@@ -3,7 +3,9 @@
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
-from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
+from .props import (
+    _props,  # shared TBLPROPERTIES text, used inside the f-string pieces below
+)
 
 
 def products_sql(s: Settings) -> str:  # builds the CREATE TABLE statement for products

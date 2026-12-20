@@ -1,5 +1,8 @@
 # Derives a row's arrival folder (day or month) from its file path and the latest moment an event in that folder can have happened.
-from pyspark.sql import Column, functions as F  # Column is the type hint; F is Spark's built-in function library
+from pyspark.sql import (  # Column is the type hint; F is Spark's built-in function library
+    Column,
+)
+from pyspark.sql import functions as F
 
 
 # '2025-11-03' for ingest_date=2025-11-03, '2025-03' for year=2025/month=03.

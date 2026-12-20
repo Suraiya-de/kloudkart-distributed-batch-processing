@@ -1,5 +1,7 @@
 # Finds which migrations are pending and applies them in order, recording each one in the log table.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import datetime as dt  # timestamp for the log rows
 
@@ -32,7 +34,7 @@ def apply_pending(spark: SparkSession, s: Settings, run_id: str) -> list[dict]: 
         print(f"  applying {m.id}: {m.description}", flush=True)  # progress line
         details = m.apply(spark, s, run_id)  # do the work
         spark.createDataFrame(  # log row for this migration
-            [(m.id, m.description, dt.datetime.now(dt.timezone.utc).replace(tzinfo=None),  # id, text, naive UTC time
+            [(m.id, m.description, dt.datetime.now(dt.UTC).replace(tzinfo=None),  # id, text, naive UTC time
               run_id, json.dumps(details, default=str))],  # run and details as JSON text
             "id string, description string, applied_at timestamp, run_id string, details string"  # log table columns
         ).writeTo(t).append()  # append to the log

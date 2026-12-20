@@ -1,5 +1,8 @@
 # Daily category mart (migration M001, for Adwoa): day x category roll-up of the hourly mart, flagged with promotion days.
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 from .consts import CATEGORIES_ALL  # label of the whole-site row
 from .scope import _scope  # month filter

@@ -1,5 +1,8 @@
 # Hourly activity mart: events and order revenue per hour and category, on a complete grid with zeros for quiet hours.
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 from .hourly_events import _events_hourly  # event counts per hour and category
 from .hourly_grid import _hour_grid  # complete hour x category grid

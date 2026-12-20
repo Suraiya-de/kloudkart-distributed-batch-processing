@@ -1,5 +1,7 @@
 # Order-line checks: unit price matches the catalogue, no negative net revenue, pending share is bounded.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import functions as F  # Spark column functions
 

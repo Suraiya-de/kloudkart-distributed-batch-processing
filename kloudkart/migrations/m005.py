@@ -1,6 +1,8 @@
 # M005 (the improvement beyond the brief, improvement.md): every promotion gets a 95 % range for its retail lift and a
 # trust grade (firm, provisional, weak, not_measurable) with reasons; four columns added, the 74-row table recomputed.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 from pyspark.sql import functions as F  # literal for the overwrite condition
@@ -13,7 +15,7 @@ def m005_promotion_confidence(spark: SparkSession, s: Settings, run_id: str) -> 
     """Adds lift-range and trust-grade columns to promo_performance, recomputes it; returns grade counts."""
     # Add the lift range and trust grade to promo_performance and fill them. The table is recomputed whole from
     # hourly_activity on every build (74 rows), so the fill is the marts-phase computation, written to staging.
-    from ..marts import promo_performance   # marts imports runtime; keep this lazy
+    from ..marts import promo_performance  # marts imports runtime; keep this lazy
     t = s.table("promo_performance")  # the table that gains columns
     cols = {f.name for f in spark.table(t).schema.fields}  # columns it has today
     if "confidence" not in cols:  # add the columns only once

@@ -2,7 +2,9 @@
 from pyspark.sql import functions as F  # column helpers for the snapshot queries
 
 from kloudkart import config as C  # settings module, for the staging branch name
-from kloudkart.tables import PUBLISHED_TABLES  # the short names of every published table
+from kloudkart.tables import (
+    PUBLISHED_TABLES,  # the short names of every published table
+)
 
 
 def print_published(spark, s) -> None:  # shows main vs staging per table

@@ -1,5 +1,9 @@
 # Inputs of the promotion analysis: the promotion frame with its hours, and the comparable ordinary baseline days.
-from pyspark.sql import DataFrame, SparkSession, functions as F  # types and Spark's built-in function library
+from pyspark.sql import (  # types and Spark's built-in function library
+    DataFrame,
+    SparkSession,
+)
+from pyspark.sql import functions as F
 
 from .. import config as C  # project configuration (history range, dark days)
 from .consts import BASELINE_WEEKS  # how many weeks either side count as comparable

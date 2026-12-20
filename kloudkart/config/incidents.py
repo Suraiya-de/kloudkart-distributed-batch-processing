@@ -1,5 +1,7 @@
 # Dates and constants for the platform cut-over, the gateway clock defect and the staging branch.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import datetime as dt  # calendar dates for the incident windows
 

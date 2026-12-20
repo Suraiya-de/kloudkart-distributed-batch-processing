@@ -1,5 +1,7 @@
 # Cross-checks: orders must link to purchase events and agree with their clock (validates the clock fix).
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import functions as F  # Spark column functions
 

@@ -1,6 +1,8 @@
 # The Contract record (one accepted physical layout of a raw export) and the helper that builds one.
 # Both a Spark and an Arrow schema are kept: Spark returns NULL for a missing column, so footers are checked first.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from dataclasses import dataclass  # builds the immutable Contract record
 

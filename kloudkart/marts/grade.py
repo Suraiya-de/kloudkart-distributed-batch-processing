@@ -1,5 +1,8 @@
 # Grades how far each promotion's headline figure can be trusted (confidence, 95 % lift range, reasons) - ADR-005.
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 from .consts import MAX_FIRM_PENDING_SHARE, MIN_FIRM_BASELINE_DAYS  # trust thresholds
 from .grade_parts import _pending, _range  # range and pending share builders

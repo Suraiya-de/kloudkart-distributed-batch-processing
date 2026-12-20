@@ -55,7 +55,7 @@ See the [user guide](USER_GUIDE.md) for setup and every command.
 
 ```
 kloudkart/        the pipeline package (pure DataFrame transforms + I/O orchestration);
-                  every module is a folder of small files (<= 50 lines each) that its
+                  every module is a folder of small files (<= 60 lines each) that its
                   __init__.py re-exports, so `from kloudkart import marts` still works
   schemas/     explicit schemas + contract versions for every raw source
   contracts/   footer validation, routing, loud failure on drift

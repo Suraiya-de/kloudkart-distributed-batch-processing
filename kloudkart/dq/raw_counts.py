@@ -1,5 +1,7 @@
 # Keeps raw row counts per month and reject reason until the curated side is known.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from ..runtime import RunContext  # run bookkeeping holding the facts dictionary
 

@@ -1,5 +1,7 @@
 # Settings mixin that maps a short table name to its fully qualified Iceberg name.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 
 class TableNamesMixin:  # adds table() to Settings; relies on the namespace properties

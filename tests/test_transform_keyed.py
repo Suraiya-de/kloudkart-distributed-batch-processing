@@ -4,8 +4,8 @@ import datetime as dt  # builds event timestamps
 from decimal import Decimal  # exact decimal prices
 
 import pytest  # provides the raises helper
-
 from helpers_dedupe import _dedupe_input  # builds a frame with the pre-dedupe columns
+
 from kloudkart import transform as X  # the cleaning functions under test
 
 

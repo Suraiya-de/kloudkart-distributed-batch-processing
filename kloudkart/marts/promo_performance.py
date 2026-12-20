@@ -1,10 +1,24 @@
 # Promotion performance mart: each promotion's window against the mean of comparable ordinary days, graded for trust.
-from pyspark.sql import DataFrame, SparkSession, functions as F  # types and Spark's built-in function library
+from pyspark.sql import (  # types and Spark's built-in function library
+    DataFrame,
+    SparkSession,
+)
+from pyspark.sql import functions as F
 
 from .grade import grade_promotions  # confidence grading of each promotion's figures
-from .promo_assemble import _assemble  # joins window sums and baseline means into the final columns
-from .promo_inputs import _baseline_candidates, _promo_frame  # promotion frame and comparable baseline days
-from .promo_windows import METRICS, _baseline, _shift, _window_sum  # window sums over the hourly mart
+from .promo_assemble import (
+    _assemble,  # joins window sums and baseline means into the final columns
+)
+from .promo_inputs import (  # promotion frame and comparable baseline days
+    _baseline_candidates,
+    _promo_frame,
+)
+from .promo_windows import (  # window sums over the hourly mart
+    METRICS,
+    _baseline,
+    _shift,
+    _window_sum,
+)
 
 
 def promo_performance(spark: SparkSession, promos: DataFrame, hourly: DataFrame,  # returns (performance, baseline days)

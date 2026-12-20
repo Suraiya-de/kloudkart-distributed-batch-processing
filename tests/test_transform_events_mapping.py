@@ -4,6 +4,7 @@ import datetime as dt  # builds event timestamps
 from decimal import Decimal  # exact decimal prices for the comparisons
 
 from helpers_transform import _ev, _write  # event builder and parquet writer
+
 from kloudkart import schemas  # the legacy and platform clickstream contracts
 from kloudkart import transform as X  # the cleaning functions under test
 
@@ -16,10 +17,10 @@ def test_legacy_and_platform_map_to_one_vocabulary(spark, tmp_path):  # both sou
         _ev(event_id="E2", event_type="cart_add", event_ts=ts, price_ghs=10.5)])  # legacy cart add
     plat = _write(tmp_path, "clickstream/ingest_date=2025-08-01", schemas.CLICKSTREAM_PLATFORM, [  # writes two platform events
         _ev(event_id="ev3", event_type="view", customer_id=0,  # platform view from an anonymous (0) customer
-            event_ts=dt.datetime(2025, 8, 1, 9, tzinfo=dt.timezone.utc),  # timezone-aware platform timestamp
+            event_ts=dt.datetime(2025, 8, 1, 9, tzinfo=dt.UTC),  # timezone-aware platform timestamp
             price_pesewas=1050, app_version="5.4.4"),  # price in pesewas plus an app version
         _ev(event_id="ev4", event_type="add_to_cart", customer_id=42,  # platform cart add by a known customer
-            event_ts=dt.datetime(2025, 8, 1, 9, tzinfo=dt.timezone.utc),  # timezone-aware platform timestamp
+            event_ts=dt.datetime(2025, 8, 1, 9, tzinfo=dt.UTC),  # timezone-aware platform timestamp
             price_pesewas=1999, app_version=None)])  # price in pesewas, no app version
     df = X.read_clickstream(spark, schemas.CLICKSTREAM_LEGACY, leg).unionByName(  # reads the legacy file, then unions with
         X.read_clickstream(spark, schemas.CLICKSTREAM_PLATFORM, plat))  # the platform file read the same way

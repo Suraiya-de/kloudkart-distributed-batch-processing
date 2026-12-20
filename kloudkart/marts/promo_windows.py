@@ -1,5 +1,8 @@
 # Window sums over the hourly mart: inside each promotion window, the next 24 h, and the same clock windows on baseline days.
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 METRICS = ["views", "cart_adds", "purchase_events", "orders", "bulk_orders", "units",  # hourly columns summed per window ...
            "gross_ghs", "discount_ghs", "net_ghs", "bulk_net_ghs", "pending_net_ghs",  # ... money columns ...

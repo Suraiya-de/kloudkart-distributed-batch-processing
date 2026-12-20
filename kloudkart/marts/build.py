@@ -1,5 +1,8 @@
 # The marts phase of a run: builds hourly, daily and promotion marts on the staging branch for the given scope.
-from pyspark.sql import SparkSession, functions as F  # SparkSession type hint; F is Spark's built-in function library
+from pyspark.sql import (  # SparkSession type hint; F is Spark's built-in function library
+    SparkSession,
+)
+from pyspark.sql import functions as F
 
 from ..runtime import RunContext  # run context: schema names, staging tables, run id
 from .bulk import bulk_buyers  # detects the bulk-buyer account

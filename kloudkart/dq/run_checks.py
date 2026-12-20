@@ -1,10 +1,15 @@
 # Runs every data-quality check, stores the results and stops the run if an error-severity check failed.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 
 from ..runtime import DataQualityFailure, RunContext  # failure type and run bookkeeping
-from .checks_calendar import calendar_check, correction_checks  # corrections and calendar checks
+from .checks_calendar import (  # corrections and calendar checks
+    calendar_check,
+    correction_checks,
+)
 from .checks_events import event_checks  # event checks
 from .checks_links import link_checks  # order-to-event checks
 from .checks_orders import order_checks  # order-line checks

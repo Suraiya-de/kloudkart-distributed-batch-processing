@@ -175,8 +175,8 @@ class World:
                 launched = START - dt.timedelta(days=int(rng.integers(30, 900)))
                 if rng.random() < 0.12:        # some products launch mid-history
                     launched = START + dt.timedelta(days=int(rng.integers(0, 600)))
-                rows.append((pid, f"{brand} {sub[:-1] if sub.endswith('s') else sub} "
-                                  f"{chr(65 + i % 26)}{10 + i}", cat, sub, brand,
+                rows.append((pid, (f"{brand} {sub.removesuffix('s')} "
+                                  f"{chr(65 + i % 26)}{10 + i}"), cat, sub, brand,
                              round(price, 2), launched))
         self.products = rows
         self.pid = np.array([r[0] for r in rows], dtype=np.int32)
@@ -484,7 +484,6 @@ class Generator:
                 p = w.promos[pi]
                 m = (pp == pi) & ((w.pcat[o["prod"]] == p["cat"]) | (p["cat"] < 0))
                 shown[m] = np.round(o["price"][m] * (1 - p["discount_pct"] / 100), 2)
-            order_id = np.array([None] * L, dtype=object)
             for block, etype, ts, idx in (
                     ("v", T_VIEW, view_ts, vi),
                     ("c", T_CART, cart_ts, np.arange(L)),
@@ -708,9 +707,9 @@ class Generator:
                       f"files {self.click.files + self.orders.files:>6,}  {el:6.0f}s",
                       file=sys.stderr, flush=True)
             day = nxt
-        for k in self.click.keys():
+        for k in self.click.keys():  # noqa: SIM118  (Sink.keys, not a dict)
             self._flush_click(k)
-        for k in self.orders.keys():
+        for k in self.orders.keys():  # noqa: SIM118  (Sink.keys, not a dict)
             self.orders.flush(k)
 
     def _route_events(self, table: pa.Table, arrival: np.ndarray, platform: bool):
@@ -759,7 +758,7 @@ class Generator:
 
     def _close_click_partitions(self, day: dt.date):
         today = (day - EPOCH).days
-        for k in self.click.keys():
+        for k in self.click.keys():  # noqa: SIM118  (Sink.keys, not a dict)
             if k.startswith("ingest_date="):
                 d = dt.date.fromisoformat(k.split("=")[1])
                 if (d - EPOCH).days < today:
@@ -782,15 +781,14 @@ class Generator:
             if (y, m) == REEXPORT_MONTH:
                 self.reexport_keep.append((day, o))
         self.orders.flush(key)
-        if (export_date.year, export_date.month) == (REEXPORT_ON.year, REEXPORT_ON.month):
-            if self.reexport_keep:
-                rkey = f"export_date={REEXPORT_ON.isoformat()}"
-                for day, o in self.reexport_keep:
-                    t = self._order_table(o, REEXPORT_ON, day, final=True)
-                    self.truth["order_lines_reexported"] += t.num_rows
-                    self.orders.add(rkey, t, compression="snappy")
-                self.orders.flush(rkey)
-                self.reexport_keep = []
+        if (export_date.year, export_date.month) == (REEXPORT_ON.year, REEXPORT_ON.month) and self.reexport_keep:
+            rkey = f"export_date={REEXPORT_ON.isoformat()}"
+            for day, o in self.reexport_keep:
+                t = self._order_table(o, REEXPORT_ON, day, final=True)
+                self.truth["order_lines_reexported"] += t.num_rows
+                self.orders.add(rkey, t, compression="snappy")
+            self.orders.flush(rkey)
+            self.reexport_keep = []
 
     # ---- reference data ----------------------------------------------------
     def write_reference(self):

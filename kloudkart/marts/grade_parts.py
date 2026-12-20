@@ -1,5 +1,8 @@
 # Building blocks of promotion grading: the 95 % range of the retail lift, the pending share and the plain-word reasons.
-from pyspark.sql import Column, functions as F  # Column type hint; F is Spark's built-in function library
+from pyspark.sql import (  # Column type hint; F is Spark's built-in function library
+    Column,
+)
+from pyspark.sql import functions as F
 
 from .consts import T95  # the Student t table for the 95 % range
 

@@ -1,5 +1,8 @@
 # Joins a promotion's own window sums with its baseline means and derives lifts, increments, shares and the z-score.
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 
 def _assemble(p: DataFrame, inside: DataFrame, after: DataFrame, base: DataFrame, run_id: str) -> DataFrame:  # one row per promotion

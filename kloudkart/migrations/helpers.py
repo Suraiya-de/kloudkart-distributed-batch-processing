@@ -1,5 +1,7 @@
 # Helpers shared by migrations: create the migration log table, and fast-forward main to the staging branch.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 

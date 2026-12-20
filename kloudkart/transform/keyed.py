@@ -1,5 +1,8 @@
 # Consumes the scan result: splits it into accounting rows and duplicates, de-duplicates by key, and fixes the curated columns.
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 
 def split_event_keys(scanned: DataFrame) -> tuple[list, DataFrame]:  # (accounting rows as dicts, duplicates frame) from the scan

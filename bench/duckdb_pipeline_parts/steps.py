@@ -13,7 +13,11 @@ from .sql_orders_final import orders_final  # second half of the order-lines SQL
 from .sql_orders_raw import orders_raw  # first half of the order-lines SQL
 from .sql_promo_a import promo_a  # first half of the promotion report SQL
 from .sql_promo_b import promo_b  # second half of the promotion report SQL
-from .sql_reference import ARRIVAL, dup_keys, reference  # reference tables, duplicate keys, arrival expression
+from .sql_reference import (  # reference tables, duplicate keys, arrival expression
+    ARRIVAL,
+    dup_keys,
+    reference,
+)
 
 
 def run_steps(con, s, ns, rid, reps, lists):  # runs every step; lists = (legacy, platform, legacy orders, platform orders)

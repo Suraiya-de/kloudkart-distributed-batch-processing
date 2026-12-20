@@ -1,7 +1,12 @@
 # Builds the small per-file lookup table (URI, relative path, arrival folder, arrival order) that rows are joined to.
-from pyspark.sql import DataFrame, SparkSession  # DataFrame for the return type, SparkSession to create the lookup frame
+from pyspark.sql import (  # DataFrame for the return type, SparkSession to create the lookup frame
+    DataFrame,
+    SparkSession,
+)
 
-from .paths import relative_path  # Python twin used to compute each file's path relative to the export root
+from .paths import (
+    relative_path,  # Python twin used to compute each file's path relative to the export root
+)
 
 
 # One row per raw file: its URI as Spark reports it, its relative path, arrival folder and arrival-order number. It is joined

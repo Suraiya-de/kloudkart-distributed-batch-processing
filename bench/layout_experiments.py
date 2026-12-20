@@ -7,7 +7,7 @@ import sys  # exit code and import path
 
 sys.path.insert(0, "/home/jovyan/work")  # lets the job import kloudkart and bench from the work folder
 
-from bench.layout_experiments_parts.run import main  # noqa: E402  # the experiment's entry function
+from bench.layout_experiments_parts.run import main  # the experiment's entry function
 
 if __name__ == "__main__":  # only when run as a script
     sys.exit(main())  # exit with the experiment's status code

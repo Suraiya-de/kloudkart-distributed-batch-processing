@@ -1,7 +1,7 @@
 # PhaseMixin: the phase() timer that logs, times and labels one named phase of a run.
 import contextlib  # turns phase() into a `with` block
 import time  # phase timers
-from typing import Iterator  # return type of phase()
+from collections.abc import Iterator  # return type of phase()
 
 
 class PhaseMixin:  # gives a run its phase() context manager (needs self.run_id, self.spark, self.job, self.phases)

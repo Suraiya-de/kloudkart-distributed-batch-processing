@@ -3,13 +3,22 @@ from __future__ import annotations  # annotations are not evaluated at import ti
 
 import time  # elapsed seconds in the final log line
 import traceback  # prints the exception that ended a failed run
+from typing import (
+    TYPE_CHECKING,  # type-only import guard (RunContext imports this module)
+)
 
-from .disk import MIN_FREE_WHILE_RUNNING_GB, free_gb  # disk floor and the free-space probe
+from .disk import (  # disk floor and the free-space probe
+    MIN_FREE_WHILE_RUNNING_GB,
+    free_gb,
+)
 from .errors import DiskSpaceGuard  # raised when there is too little disk to start
+
+if TYPE_CHECKING:  # never runs: avoids a circular import with .context
+    from .context import RunContext
 
 
 class LifecycleMixin:  # adds the `with RunContext(...)` entry and exit to RunContext
-    def __enter__(self) -> "RunContext":  # begins the run
+    def __enter__(self) -> RunContext:  # begins the run
         """Starts a run: checks free disk, takes the lock, starts the disk watchdog, logs 'running' and returns self."""
         free = free_gb()  # free disk space now, in GB
         if free < self.min_free_to_start:  # too little space to start safely

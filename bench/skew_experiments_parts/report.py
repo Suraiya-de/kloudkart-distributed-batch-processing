@@ -21,8 +21,7 @@ def write_report(app_id, since, total, hot, results) -> None:  # saves results t
         f.write("| variant | s | join/slowest stage | tasks | task p50 ms | task max ms | max/p50 "  # table header, first half
                 "| shuffle read p50 MB | shuffle read max MB | spill disk MB |\n")  # table header, second half
         f.write("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")  # column alignment row
-        for r in results:  # one table row per variant
-            f.write(f"| {r['variant']} | {r['seconds']} | {r['stage']} | {r['tasks']} | "  # variant, seconds, stage, tasks
+        f.writelines(f"| {r['variant']} | {r['seconds']} | {r['stage']} | {r['tasks']} | "  # variant, seconds, stage, tasks
                     f"{r['task_p50_ms']:.0f} | {r['task_max_ms']:.0f} | "  # task time median and max
                     f"{r['skew_max_over_p50']} | {r['shuffle_read_p50_mb']} | "  # skew ratio and median shuffle read
-                    f"{r['shuffle_read_max_mb']} | {r['spill_disk_mb']} |\n")  # max shuffle read and spill
+                    f"{r['shuffle_read_max_mb']} | {r['spill_disk_mb']} |\n" for r in results)  # max shuffle read and spill

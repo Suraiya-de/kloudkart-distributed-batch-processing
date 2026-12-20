@@ -1,5 +1,7 @@
 # Reconciliation and the data-quality gate: re-exports every name other modules use.
-from ..runtime import DataQualityFailure  # re-exported so callers can write dq.DataQualityFailure
+from ..runtime import (
+    DataQualityFailure,  # re-exported so callers can write dq.DataQualityFailure
+)
 from .corrections import classify_corrections  # one outcome per Finance correction
 from .ledger import record_source_files  # source-file ledger
 from .ratio import _ratio  # safe ratio helper

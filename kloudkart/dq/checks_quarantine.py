@@ -1,5 +1,7 @@
 # Quarantine-rate checks: the share of raw rows rejected per source must stay tiny.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from ..runtime import RunContext  # run bookkeeping holding the reconciliation totals
 from .ratio import _ratio  # safe ratio

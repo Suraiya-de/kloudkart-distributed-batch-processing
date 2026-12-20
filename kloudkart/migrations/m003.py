@@ -1,7 +1,9 @@
 # M003: performance fixes from the stage evidence and layout experiments (ADR-002, ADR-004). Metadata only.
 # Write distribution becomes hash-by-partition (WRITE ORDERED BY had silently set range, costing ~290 s of extra scans);
 # events get no sort within files (+43 % write time for no pruning); order_lines keeps its local sort.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import SparkSession  # Spark session type
 

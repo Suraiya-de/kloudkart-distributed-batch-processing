@@ -1,7 +1,10 @@
 # Settles the one hour the gateway clock-skew rule cannot decide, using the order's own purchase events (F-03).
 import datetime as dt  # date arithmetic for the ambiguous hour
 
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 from .. import config as C  # project configuration (skew channel, end date, size)
 

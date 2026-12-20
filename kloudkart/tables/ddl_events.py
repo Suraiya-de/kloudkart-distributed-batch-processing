@@ -3,8 +3,10 @@
 from __future__ import annotations  # annotations are not evaluated at import time
 
 from ..config import Settings  # the settings object that knows the table names
-from .props import _props  # shared TBLPROPERTIES text, used inside the f-string pieces below
 from .ddl_events_head import events_part1  # part 1 lives in its own small module
+from .props import (
+    _props,  # shared TBLPROPERTIES text, used inside the f-string pieces below
+)
 
 
 # events: hash-clustered by partition, no sort within files (measured

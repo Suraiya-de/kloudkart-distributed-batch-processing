@@ -1,8 +1,13 @@
 # Replaces the scope's rows of a small, year-partitioned mart on the staging branch (full overwrite, or delete plus append).
-from pyspark.sql import DataFrame, functions as F  # DataFrame for type hints; F is Spark's built-in function library
+from pyspark.sql import (  # DataFrame for type hints; F is Spark's built-in function library
+    DataFrame,
+)
+from pyspark.sql import functions as F
 
 from .. import transform as X  # cleaning rules package, used here for month_bounds
-from ..runtime import RunContext  # run context: staging table names and the stage() writer
+from ..runtime import (
+    RunContext,  # run context: staging table names and the stage() writer
+)
 
 
 # overwrite(filter) only drops whole files, and a mart's yearly files hold twelve months, so a one-month replace is a DELETE

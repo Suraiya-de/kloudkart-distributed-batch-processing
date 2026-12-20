@@ -1,5 +1,7 @@
 # Schema of the audit.dq_results table that stores every data-quality check outcome.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from pyspark.sql import types as T  # Spark types
 

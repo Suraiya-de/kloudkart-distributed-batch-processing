@@ -1,9 +1,11 @@
 # The Migration record: an id, a description and the function that applies it.
 # Each migration runs once, in order, and is recorded in audit.schema_migrations; re-running is a no-op.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
+from collections.abc import Callable  # type of the apply function
 from dataclasses import dataclass  # builds the immutable Migration record
-from typing import Callable  # type of the apply function
 
 from pyspark.sql import SparkSession  # Spark session type
 

@@ -24,7 +24,7 @@ class RunBase(PhaseMixin):  # state shared by every part of RunContext; phase ti
         self.take_lock = take_lock  # whether this run takes the single-writer lock
         self.min_free_to_start = (MIN_FREE_TO_START_GB if min_free_to_start_gb is None  # use the default floor ...
                                   else min_free_to_start_gb)  # ... unless the caller gave one
-        now = dt.datetime.now(dt.timezone.utc)  # the start time, in UTC
+        now = dt.datetime.now(dt.UTC)  # the start time, in UTC
         self.run_id = f"{job}-{now:%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"  # job, timestamp and a random suffix
         self.started = now  # keep the start time
         self.phases: list[dict] = []  # timings of finished phases

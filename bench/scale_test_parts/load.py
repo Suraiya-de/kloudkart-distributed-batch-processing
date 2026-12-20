@@ -3,7 +3,11 @@ from pyspark.sql import functions as F  # column functions
 
 from kloudkart import contracts  # file discovery
 from kloudkart import transform as X  # the build's own transform code
-from kloudkart.pipeline import CONTRACT_BY_KEY, _files_in_arrival_window, _union  # pipeline helpers
+from kloudkart.pipeline import (  # pipeline helpers
+    CONTRACT_BY_KEY,
+    _files_in_arrival_window,
+    _union,
+)
 
 from .replicate import replicate  # row multiplier
 

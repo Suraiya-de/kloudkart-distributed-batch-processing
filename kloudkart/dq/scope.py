@@ -1,5 +1,7 @@
 # Builds the month-scope predicate used by every staging read, in a form Iceberg can push down.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 import datetime as dt  # month boundaries
 

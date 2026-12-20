@@ -1,5 +1,7 @@
 # Settings mixin that derives the Iceberg namespaces (curated, marts, audit) from the environment label.
-from __future__ import annotations  # lets annotations be written as plain text on older syntax
+from __future__ import (
+    annotations,  # lets annotations be written as plain text on older syntax
+)
 
 from .history import CATALOG  # catalog name that prefixes every namespace
 
