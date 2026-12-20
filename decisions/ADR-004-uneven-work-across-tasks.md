@@ -25,7 +25,7 @@ in this data, and each was measured, not assumed:
 1. **Never shuffle on a hot key. Broadcast the small side instead.** The
    catalogue (1,200 rows), the promotion calendar, the duplicate-id list
    (~430 k ids) and the bulk-buyer list are always joined with an explicit
-   `broadcast()` (`transform.py`, `marts.py`, `dq.py`). Aggregations over a hot
+   `broadcast()` (the `transform`, `marts` and `dq` packages). Aggregations over a hot
    key (`groupBy("customer_id")` for the bulk-buyer rule) are partial: each
    task pre-aggregates its own rows before the shuffle, so the hot key arrives
    as four rows, not four million.

@@ -22,7 +22,7 @@ def dedupe_events_keyed(valid: DataFrame, dups: DataFrame) -> DataFrame:  # de-d
              .drop("keep_seq"))  # the helper column is no longer needed
 
 
-def finalise_events(df: DataFrame, run_id: str) -> DataFrame:  # selects the curated column order (must match tables.py)
+def finalise_events(df: DataFrame, run_id: str) -> DataFrame:  # selects the curated column order (must match kloudkart/tables/)
     """Selects the curated events columns in table order, adding event_date and the run id."""
     return df.select(  # explicit column list fixes the order
         "event_id", "event_ts", F.to_date("event_ts").alias("event_date"), "event_type",  # key, time, derived date, type

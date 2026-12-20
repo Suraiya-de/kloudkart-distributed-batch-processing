@@ -78,5 +78,5 @@ In a notebook, wrap it as `q(""" ... """)` without the final `;` (docs/querying.
   `provisional` promotions as "re-score after the next export" and ignore
   `not_measurable` ones when it learns what a normal hour looks like.
 * **Cost:** under a second per build, four nullable columns, one migration.
-  The grade's thresholds are constants at the top of `marts.py`, named and
+  The grade's thresholds are constants in `kloudkart/marts/consts.py`, named and
   explained, so Finance can argue with them in one place.

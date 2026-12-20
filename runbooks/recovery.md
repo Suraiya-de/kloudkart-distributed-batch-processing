@@ -87,8 +87,14 @@ Spark settings, what was published) and, in the lake, `audit.runs`,
    references, plus the stale staging branch):
 
    ```bash
-   kk maintain --skip-compaction --orphan-age-hours 1
+   kk maintain --skip-compaction --orphan-age-hours 0
    ```
+
+   Use `0` straight after a kill. The files the killed job wrote are minutes
+   old, and `--orphan-age-hours 1` skips anything younger than an hour (the
+   rehearsal removed 0 files with it). Age 0 is safe here because the lock
+   below means no live write exists. Use `1` or more only for a routine
+   clean-up that might overlap something you are not sure has stopped.
 
    Safe while nothing else runs: maintenance takes the same lock as the builds,
    so it can never mistake a live write for an orphan. Iceberg's own procedure
@@ -180,8 +186,11 @@ Keep scratch notebooks under `work/`, never under `data/`.
 
 ## Lessons from drills
 
-One post-mortem so far:
-[postmortems/2026-12-13-stray-notebook-oom-kills-wrong-cohort.md](../postmortems/2026-12-13-stray-notebook-oom-kills-wrong-cohort.md).
+Two post-mortems so far:
+[postmortems/2026-12-13-stray-notebook-oom-kills-wrong-cohort.md](../postmortems/2026-12-13-stray-notebook-oom-kills-wrong-cohort.md)
+(a real incident) and
+[postmortems/2026-12-20-rehearsal-job-killed-mid-write.md](../postmortems/2026-12-20-rehearsal-job-killed-mid-write.md)
+(a self-run rehearsal of a killed job, in `dev`).
 Record each new one in `postmortems/` (copy `TEMPLATE.md`), then add its lesson here.
 
 * **A notebook's Spark session and a `kk.cmd` job do not fit in the 6 GB
@@ -189,6 +198,9 @@ Record each new one in `postmortems/` (copy `TEMPLATE.md`), then add its lesson 
   means the kernel killed the job for memory. Shut notebook kernels down (not
   just restart) before a job; `SparkUI could not bind on port 4040` in the job's
   output means another session is still running.
+* **After a kill, clean up with `--orphan-age-hours 0`, not 1.** The killed
+  job's file is younger than an hour, so the 1-hour setting leaves it behind.
+  A killed run also leaves no evidence JSON; find it with `kk status`.
 * **The cohort name is the generator's seed.** `cohort_1`, `Cohort-1` and
   `Cohort_1` produce three different datasets. Copy the name exactly; after
   changing it, empty the data and lake volumes, then run `generate`, `migrate`

@@ -30,6 +30,6 @@ def discover(root: Path, source: str, threads: int = 16) -> list[SourceFile]:  #
             f"{len(errors)} {source} file(s) under {root} do not match any accepted "  # count and location
             f"schema contract. Nothing was written.\n  - {shown}{more}\n"  # the listed problems
             "If the change is intended, add a contract version in "  # what to do about it
-            "kloudkart/schemas.py with the mapping to the curated columns, then "  # where to add it
+            "kloudkart/schemas/ with the mapping to the curated columns, then "  # where to add it
             "re-run. See runbooks/recovery.md#schema-contract-violation.")  # pointer to the runbook
     return [r for r, _ in results if r]  # the validated file records
