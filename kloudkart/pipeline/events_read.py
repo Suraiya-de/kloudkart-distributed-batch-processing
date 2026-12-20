@@ -7,16 +7,20 @@ from pyspark.sql import functions as F  # Spark column functions
 from .. import contracts  # file contracts
 from .. import transform as X  # clickstream reading and validation
 from ..runtime import RunContext  # the run context
-from .scope import CONTRACT_BY_KEY, _files_in_arrival_window, _union  # scope helpers
+from .scope import (  # scope helpers
+    CONTRACT_BY_KEY,
+    files_in_arrival_window,
+    union_frames,
+)
 
 
 def read_and_check(spark: SparkSession, ctx: RunContext, files: list[contracts.SourceFile],  # run inputs
                    products: DataFrame, scope: str | None):  # product table and month scope -> (files, checked, cond)
     """Reads clickstream files in the arrival window, labels rejects and months; returns files, rows, scope filter."""
-    files = _files_in_arrival_window(files, scope)  # only the folders that can hold the scope's events
+    files = files_in_arrival_window(files, scope)  # only the folders that can hold the scope's events
     ctx.facts["event_files_read"] = len(files)  # record how many files were read
     attrs = X.file_attributes(spark, [(f.path, f.partition) for f in files])  # per-file info (partition) for each row
-    raw = _union([X.read_clickstream(spark, CONTRACT_BY_KEY[k], contracts.files_for(files, k), attrs)  # read each format
+    raw = union_frames([X.read_clickstream(spark, CONTRACT_BY_KEY[k], contracts.files_for(files, k), attrs)  # read each format
                   for k in ("clickstream/legacy", "clickstream/platform")  # legacy and platform exports ...
                   if contracts.files_for(files, k)])  # ... that actually have files
     checked = X.event_reject_reason(raw, products).withColumn(  # label each row with why it is rejected, if it is

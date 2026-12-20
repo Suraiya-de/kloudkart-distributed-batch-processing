@@ -8,7 +8,7 @@ from .. import contracts, dq, schemas  # file contracts, classification, schemas
 from ..runtime import RunContext  # the run context
 from .corrections_merge import merge_corrections  # the MERGE into order_lines
 from .corrections_tags import tag_corrections  # before/after tags
-from .scope import _scope_filter  # the row filter for the scope
+from .scope import scope_filter  # the row filter for the scope
 
 
 # Merge Finance's correction list into order_lines (staging). Every row of the list gets an outcome, and only
@@ -33,7 +33,7 @@ def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -
     ), s.table("finance_corrections")).overwrite(F.lit(True))  # replace the table's contents
     outcomes = {r["outcome"]: r["count"] for r in classified.groupBy("outcome").count().collect()}  # count per outcome
     ctx.facts["correction_outcomes"] = outcomes  # record them
-    to_apply = classified.filter("outcome = 'applied'").filter(_scope_filter("order_ts", scope))  # applied, in scope
+    to_apply = classified.filter("outcome = 'applied'").filter(scope_filter("order_ts", scope))  # applied, in scope
     n = to_apply.count()  # how many lines will change
     ctx.facts["corrections_applied_in_scope"] = n  # record it
     if n == 0:  # nothing to merge

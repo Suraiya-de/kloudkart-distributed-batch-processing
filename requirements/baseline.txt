@@ -1,0 +1,2 @@
+# Single-machine baseline dependency, installed by `kk baseline-deps` into the git-ignored .pylibs folder.
+duckdb==1.4.1

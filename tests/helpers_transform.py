@@ -19,17 +19,17 @@ def _write(tmp_path, folder, contract, rows):  # writes rows as one parquet file
 def _ev(**kw):  # one clickstream event with sensible defaults, overridable by keyword
     """Returns a default clickstream event row as a dictionary, with any given fields overridden."""
     base = {"event_id": "E1", "session_id": "S1", "customer_id": None, "product_id": 10001,  # default id fields
-                "event_type": "page_view", "device": "android", "city": "Accra", "referrer": "direct",  # default descriptive fields
-                "order_id": None}  # an event with no order attached
+            "event_type": "page_view", "device": "android", "city": "Accra", "referrer": "direct",  # descriptive fields
+            "order_id": None}  # an event with no order attached
     base.update(kw)  # applies the caller's overrides
     return base  # returns the finished event dictionary
 
 
 def _order(**kw):  # one order line with sensible defaults, overridable by keyword
     """Returns a default order-line row as a dictionary, with any given fields overridden."""
-    base = {"order_id": "KK-1", "line_no": 1, "customer_id": 7, "product_id": 10001, "quantity": 1,  # default keys and quantity
-                "unit_price_ghs": Decimal("100.00"), "discount_ghs": Decimal("0.00"), "promo_code": None,  # default money fields
-                "channel": "app", "city": "Accra", "status": "delivered",  # default channel, city and status
-                "exported_at": dt.datetime(2026, 6, 2, 2, 15)}  # default export timestamp
+    base = {"order_id": "KK-1", "line_no": 1, "customer_id": 7, "product_id": 10001, "quantity": 1,  # keys and quantity
+            "unit_price_ghs": Decimal("100.00"), "discount_ghs": Decimal("0.00"), "promo_code": None,  # money fields
+            "channel": "app", "city": "Accra", "status": "delivered",  # channel, city and status
+            "exported_at": dt.datetime(2026, 6, 2, 2, 15)}  # default export timestamp
     base.update(kw)  # applies the caller's overrides
     return base  # returns the finished order dictionary

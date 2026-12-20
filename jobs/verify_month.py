@@ -2,8 +2,9 @@
 # Writes evidence/verify/<env>/<month>.json and exits non-zero on any difference.
 import json  # writes the evidence report
 import sys  # gives access to the module search path
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from jobs.verify_month_parts.checks import CHECKS  # tables to compare
 from jobs.verify_month_parts.compare import (  # comparison and snapshot lookup

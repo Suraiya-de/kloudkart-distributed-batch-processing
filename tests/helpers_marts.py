@@ -10,8 +10,14 @@ def _hour(spark, rows):  # builds an hourly activity frame from short (hour, cat
     cols = ["hour_start", "category", "views", "searches", "cart_adds", "wishlists",  # identity and event counters
             "purchase_events", "orders", "bulk_orders", "units", "gross_ghs", "discount_ghs",  # order counters and money
             "net_ghs", "bulk_net_ghs", "returned_net_ghs", "pending_net_ghs"]  # remaining money columns
-    full = [(h, c, v, 0, 0, 0, 0, o, 0, o, Decimal(n), D0, Decimal(n), D0, D0, D0)  # pads each short row to every column
-            for h, c, v, o, n in rows]  # one full row per short row
+    full = []  # one full row per short row
+    for hour, category, views, orders, net in rows:  # each short row names only the columns the tests care about
+        money = Decimal(net)  # gross and net are equal in these tests (no discount)
+        by_name = {"hour_start": hour, "category": category, "views": views, "searches": 0, "cart_adds": 0,
+                   "wishlists": 0, "purchase_events": 0, "orders": orders, "bulk_orders": 0, "units": orders,
+                   "gross_ghs": money, "discount_ghs": D0, "net_ghs": money, "bulk_net_ghs": D0,
+                   "returned_net_ghs": D0, "pending_net_ghs": D0}  # every column named, so no zero is anonymous
+        full.append(tuple(by_name[c] for c in cols))  # values in schema order
     schema = ("hour_start timestamp, category string, views long, searches long, "  # schema text, identity and counters
               "cart_adds long, wishlists long, purchase_events long, orders long, "  # more counters
               "bulk_orders long, units long, gross_ghs decimal(38,2), discount_ghs decimal(38,2), "  # order counters, money

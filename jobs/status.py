@@ -2,8 +2,9 @@
 # Read-only and lock-free, so it is safe to run while another job is running.
 import argparse  # command-line parsing for this read-only job
 import sys  # module search path and exit code
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from jobs.status_parts.published import print_published  # main vs staging report
 from jobs.status_parts.quality import (

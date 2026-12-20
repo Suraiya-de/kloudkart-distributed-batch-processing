@@ -7,8 +7,9 @@
 from __future__ import annotations  # lets annotations be evaluated lazily
 
 import sys  # exit code and import path
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # the work folder holds the kloudkart and bench packages
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from bench.duckdb_pipeline_parts.common import T0, TIMINGS, lst, step  # noqa: F401  # kept so the old names still import
 from bench.duckdb_pipeline_parts.run import main  # the pipeline's entry function

@@ -1,10 +1,11 @@
 # Local Spark session for unit tests: small, UTC, same correctness settings as the jobs.
 
 import sys  # standard library: used to extend the import path
+from pathlib import Path  # locates the project folder from this file
 
 import pytest  # test framework that provides the fixture decorator
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the tests import the kloudkart package from the mounted work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 
 @pytest.fixture(scope="session")  # one Spark session is shared by every test in the run

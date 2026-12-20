@@ -10,7 +10,7 @@ from .events_account import check_accounting  # row accounting checks
 from .events_dedupe import dedupe  # duplicate removal strategies
 from .events_read import read_and_check  # read and validate the raw files
 from .quarantine import _write_quarantine  # stages rejected rows
-from .scope import _scope_filter  # the row filter for the scope
+from .scope import scope_filter  # the row filter for the scope
 
 
 # Raw clickstream -> curated events for the scope. Two passes over the raw files, each reading only the columns it needs:
@@ -32,7 +32,7 @@ def build_events(spark: SparkSession, ctx: RunContext, files: list[contracts.Sou
     # (c) the curated write, replacing exactly the scope
     good = X.finalise_events(deduped, ctx.run_id)  # pick the curated columns and stamp the run id
     (ctx.stage(good, s.table("events"))  # a writer aimed at the events staging branch
-     .overwrite(_scope_filter("event_ts", scope)))  # replace exactly the scope's events on staging
+     .overwrite(scope_filter("event_ts", scope)))  # replace exactly the scope's events on staging
     # rejected rows -> quarantine (scanned again only if there are any)
     rejected = [r for r in acct if r["reject_reason"] and (scope is None or r["period_month"] == scope)]  # reject counts
     _write_quarantine(ctx, "clickstream", in_scope.filter("reject_reason IS NOT NULL").drop("file_seq"),  # rejected rows

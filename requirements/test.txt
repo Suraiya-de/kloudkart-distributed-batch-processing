@@ -1,0 +1,2 @@
+# Unit-test dependency, installed by `kk test-deps` into the git-ignored .pylibs folder.
+pytest==8.4.2

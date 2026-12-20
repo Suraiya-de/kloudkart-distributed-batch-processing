@@ -6,12 +6,14 @@ function Invoke-KkTest {  # runs the command if it is one of this group, and mar
     switch ($Command) {  # picks the branch that matches the typed command
         "test-deps" {  # install pytest once
             Invoke-Compose @("exec", "-T", "spark", "pip", "install", "-q",  # pip inside the Spark container
-                             "--target", "/home/jovyan/work/.pylibs", "pytest==8.4.2")  # into the git-ignored .pylibs folder
+                             "--target", "/home/jovyan/work/.pylibs",  # into the git-ignored .pylibs folder
+                             "-r", "/home/jovyan/work/requirements/test.txt")  # the pinned version lives in this file
             $script:Handled = $true  # marks the command as handled
         }  # end of test-deps
         "baseline-deps" {  # install DuckDB for the single-machine baseline
             Invoke-Compose @("exec", "-T", "spark", "pip", "install", "-q",  # pip inside the Spark container
-                             "--target", "/home/jovyan/work/.pylibs", "duckdb==1.4.1")  # into the git-ignored .pylibs folder
+                             "--target", "/home/jovyan/work/.pylibs",  # into the git-ignored .pylibs folder
+                             "-r", "/home/jovyan/work/requirements/baseline.txt")  # the pinned version lives in this file
             $script:Handled = $true  # marks the command as handled
         }  # end of baseline-deps
         "test" {  # run the unit tests

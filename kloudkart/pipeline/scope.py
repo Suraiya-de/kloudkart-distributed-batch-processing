@@ -13,7 +13,7 @@ CONTRACT_BY_KEY = {c.key: c for cs in schemas.CONTRACTS.values() for c in cs}  #
 
 
 # ===================================================================== scope
-def _scope_filter(col: str, scope: str | None):  # a column filter that keeps only the scope's rows
+def scope_filter(col: str, scope: str | None):  # a column filter that keeps only the scope's rows
     """Returns a filter keeping rows whose column falls in the scope's month; no scope keeps every row."""
     if scope is None:  # full rebuild: every row is in scope
         return F.lit(True)  # a condition that is always true
@@ -21,7 +21,7 @@ def _scope_filter(col: str, scope: str | None):  # a column filter that keeps on
     return (F.col(col) >= F.lit(start)) & (F.col(col) < F.lit(end))  # the column falls inside that month
 
 
-def _files_in_arrival_window(files: list[contracts.SourceFile], scope: str | None):  # raw files that can hold the month
+def files_in_arrival_window(files: list[contracts.SourceFile], scope: str | None):  # raw files that can hold the month
     """Returns only the raw files whose arrival folder can hold the scope month's events; no scope keeps all."""
     if scope is None:  # full rebuild: read every file
         return files  # nothing to drop
@@ -36,6 +36,6 @@ def _files_in_arrival_window(files: list[contracts.SourceFile], scope: str | Non
     return keep  # only the files that can hold the month's events
 
 
-def _union(dfs: list[DataFrame]) -> DataFrame:  # stacks frames with the same columns, matched by name
+def union_frames(dfs: list[DataFrame]) -> DataFrame:  # stacks frames with the same columns, matched by name
     """Stacks a list of DataFrames into one, matching columns by name."""
     return reduce(lambda left, right: left.unionByName(right), dfs)  # fold them together pairwise

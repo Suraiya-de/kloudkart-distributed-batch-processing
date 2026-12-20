@@ -8,7 +8,7 @@ from .. import contracts, dq  # file contracts and data-quality helpers
 from .. import transform as X  # order reading, validation and de-duplication
 from ..runtime import RunContext  # the run context
 from .quarantine import _write_quarantine  # stages rejected rows
-from .scope import CONTRACT_BY_KEY, _scope_filter, _union  # scope helpers
+from .scope import CONTRACT_BY_KEY, scope_filter, union_frames  # scope helpers
 
 
 # Order exports are small (one file per month); every export is read so a re-export of any month is always seen,
@@ -17,7 +17,7 @@ def build_order_lines(spark: SparkSession, ctx: RunContext, files: list[contract
                       products: DataFrame, scope: str | None) -> None:  # product table and month scope
     """Reads raw order exports, validates, de-duplicates, checks row counts and writes order lines and quarantine."""
     s = ctx.s  # the settings object
-    raw = _union([X.read_orders(spark, CONTRACT_BY_KEY[k], contracts.files_for(files, k))  # read each export format
+    raw = union_frames([X.read_orders(spark, CONTRACT_BY_KEY[k], contracts.files_for(files, k))  # read each export format
                   for k in ("orders/legacy", "orders/platform") if contracts.files_for(files, k)])  # that has files
     # Events are already on staging, so the boundary hour of the clock fix can
     # be settled from each order's own purchase events.
@@ -32,7 +32,7 @@ def build_order_lines(spark: SparkSession, ctx: RunContext, files: list[contract
     good = X.finalise_order_lines(  # pick the curated columns and stamp the run id
         X.dedupe_order_lines(in_scope.filter("reject_reason IS NULL")), ctx.run_id)  # on the de-duplicated valid rows
     (ctx.stage(good, s.table("order_lines"))  # a writer aimed at the order_lines staging branch
-     .overwrite(_scope_filter("order_ts", scope)))  # replace exactly the scope's order lines on staging
+     .overwrite(scope_filter("order_ts", scope)))  # replace exactly the scope's order lines on staging
     acct = checked.groupBy("period_month", "reject_reason").count().collect()  # row accounting per month and reason
     footer_rows = sum(f.num_rows for f in files)  # rows the file footers promise
     read_rows = sum(r["count"] for r in acct)  # rows Spark actually read

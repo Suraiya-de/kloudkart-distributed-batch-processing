@@ -1,8 +1,9 @@
 # Entry script: the summary tables quoted in data_findings.md, memo.md and improvement.md (kk facts).
 # Read-only and lock-free. Output: evidence/findings/<env>/facts_for_docs.txt
 import sys  # module search path and exit code
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from jobs.facts_for_docs_parts.daily_blocks import (
     add_daily_blocks,  # daily-activity tables

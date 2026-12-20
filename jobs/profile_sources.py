@@ -3,8 +3,9 @@
 import json  # writes profile.json
 import sys  # module search path and exit code
 import time  # timing of the whole job
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from jobs.profile_sources_parts import (  # check groups, part 1
     arrival,

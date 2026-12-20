@@ -4,8 +4,9 @@
 # three queries (adwoa_90d, promo_2h, full_scan), median of 3 timed runs. Results: evidence/layout/layout_experiments.json and .md
 # A batch that includes `raw_exports` starts a fresh result file; others add to it. Helpers: bench/layout_experiments_parts/.
 import sys  # exit code and import path
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the job import kloudkart and bench from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from bench.layout_experiments_parts.run import main  # the experiment's entry function
 

@@ -48,7 +48,20 @@ leaves `main` exactly as it was; re-running the same command recovers.
 
 ## Running it
 
-Run `.\kk.cmd help` for every command (`kk up`, `kk rebuild`, `kk month YYYY-MM`, `kk status`, `kk maintain`, ...). If a run fails, see [runbooks/recovery.md](runbooks/recovery.md).
+The minimum to get from nothing to the curated tables (Docker Desktop is the only
+requirement; run these from a terminal in this folder):
+
+```
+copy resources\.env.example .env     (then set COHORT and JUPYTER_TOKEN in .env)
+.\kk.cmd up                           start the Spark container
+.\kk.cmd generate                     write the raw exports for your cohort
+.\kk.cmd migrate                      create the tables
+.\kk.cmd rebuild                      build everything (about 20 minutes)
+```
+
+Then `.\kk.cmd month YYYY-MM` reprocesses one month, `.\kk.cmd status` shows the last
+runs and `.\kk.cmd help` lists every command. If a run fails, see
+[runbooks/recovery.md](runbooks/recovery.md).
 
 ## Repository layout
 
@@ -84,6 +97,7 @@ tests/            unit tests on synthetic rows
   test_marts_*.py              hourly/daily marts and promotion lift
   test_cli.py                  month argument checks
   helpers_*.py                 row builders shared by the test files
+requirements/     pinned test and baseline dependencies (pytest, duckdb)
 decisions/        architecture decision records (ADR-001 to ADR-006)
 runbooks/         recovery.md: what to do when a run fails
 postmortems/      blameless post-mortems (TEMPLATE.md and the first one, 13-14 Dec 2026)
@@ -98,7 +112,9 @@ kk.cmd, kk.ps1    the Windows launcher (`kk help` lists the commands); its comma
 
 Nothing is installed on the host except Docker. Python 3.13, Spark 4.1.2, Scala 2.13
 and Java 21 all come from the pinned image `quay.io/jupyter/pyspark-notebook:2026-07-13`
-(see `resources/docker-compose.yml`); `pytest` is pinned to 8.4.2 in `kk/cmd_test.ps1`.
+(see `resources/docker-compose.yml`). The two extra dependencies are pinned in
+`requirements/`: `pytest==8.4.2` for the tests (`kk test-deps`) and `duckdb==1.4.1` for the
+single-machine baseline (`kk baseline-deps`). Both install into the git-ignored `.pylibs`.
 Settings that differ between machines (`COHORT`, `JUPYTER_TOKEN`, `KK_ENV`,
 `KK_DATA`, `KK_PROFILE`, `KK_LAKE_DIR`, `KK_DATA_ROOT`, `KK_EVIDENCE_DIR`, the disk
 thresholds `KK_MIN_FREE_*`) are environment variables, never edited in code.

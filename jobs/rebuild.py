@@ -1,8 +1,9 @@
 # Entry script: full rebuild of the curated history and marts from the raw exports (kk rebuild).
 # Safe to re-run: replaces rows in one published step; nothing is visible to readers until every check has passed.
 import sys  # gives access to the module search path
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from kloudkart import (  # command-line helpers and the pipeline that does the work
     cli,

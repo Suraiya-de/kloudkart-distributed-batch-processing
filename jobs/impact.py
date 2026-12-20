@@ -2,8 +2,9 @@
 # Read-only and lock-free. Output: evidence/findings/<env>/impact.json and impact_by_promo.csv
 import argparse  # command-line parsing for this read-only job
 import sys  # module search path and exit code
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from jobs.impact_parts.report import build_report  # assembles the report
 from jobs.impact_parts.rows import promo_rows  # per-promotion figures for every variant

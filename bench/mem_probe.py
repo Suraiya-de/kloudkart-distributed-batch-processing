@@ -6,8 +6,9 @@
 from __future__ import annotations  # lets annotations be evaluated lazily
 
 import sys  # exit codes and the import path
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # the work folder holds the bench package (also mounted in the pandas container)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from bench.mem_probe_parts.run import main  # the probe's entry function
 

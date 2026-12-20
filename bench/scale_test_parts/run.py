@@ -1,42 +1,63 @@
 # The scale test itself: read, replicate, scan the keys and (unless --scan-only) write, then record the run.
-import sys  # stderr for the low-disk message
-import time  # run timing
+import datetime as dt
+import json
+import sys
+import time
 
-from kloudkart.config import load_settings  # reads the environment settings
-from kloudkart.runtime import free_gb  # free disk space probe
-from kloudkart.spark import build_session  # Spark session factory
+from kloudkart.config import load_settings
+from kloudkart.runtime import free_gb
+from kloudkart.spark import build_session
 
-from .args import parse_args  # command-line options
-from .load import load_events  # read, replicate and validate
-from .record import record  # result row
-from .scan import key_scan  # duplicate-key scan
-from .settings import MIN_FREE_GB, TABLE  # floor and throw-away table name
-from .watchdog import disk_watchdog  # disk guard thread
-from .write import write_events  # throw-away write
+from .config import MIN_FREE_GB, parse_args
+from .data import drop_table, key_scan, load_events, write_events
+from .watchdog import disk_watchdog
 
 
-def main(description: str) -> int:  # runs the test and returns the exit code
+def record(spark, ns, out_file, stats: dict, seen: dict) -> int:
+    """Prints one run's result row, appends it to the results file, stops Spark and returns 0."""
+    row = {
+        "replicas": ns.replicas,
+        "scope": ns.scope or "full",
+        "scan_only": ns.scan_only,
+        "app_id": spark.sparkContext.applicationId,  # for the history server
+        **stats,  # files, rows read, duplicates, rows written and the timings
+        "min_free_disk_gb": seen.get("min_free_gb"),  # lowest free disk the watchdog saw
+        "taken_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+    }
+    print(json.dumps(row))
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_file, "a") as f:
+        f.write(json.dumps(row) + "\n")
+    spark.stop()
+    return 0
+
+
+def main(description: str) -> int:
     """Runs the scale test (read, scan, optional write, record) and returns 0, or 2 if disk space is too low."""
-    ns = parse_args(description)  # command-line options
-    if free_gb() < MIN_FREE_GB:  # not enough disk to start safely
-        print(f"only {free_gb():.1f} GB free; need {MIN_FREE_GB} GB to start", file=sys.stderr)  # explain why
-        return 2  # refuse to start
+    ns = parse_args(description)
+    if free_gb() < MIN_FREE_GB:
+        print(f"only {free_gb():.1f} GB free; need {MIN_FREE_GB} GB to start", file=sys.stderr)
+        return 2
 
-    spark = build_session(f"kk-scale-{ns.replicas}x-{ns.scope or 'full'}", "tuned")  # tuned Spark session named after the run
-    s = load_settings()  # environment settings
+    spark = build_session(f"kk-scale-{ns.replicas}x-{ns.scope or 'full'}", "tuned")
+    s = load_settings()
     seen: dict = {}  # filled by the watchdog with the lowest free disk
-    stop_watch = disk_watchdog(spark, seen)  # start the disk guard
-    t0 = time.time()  # start of the measured work
-    files, checked, scope_cond, valid = load_events(spark, s, ns)  # read, replicate, validate
-    dups, read_rows, n_dups, scan_s = key_scan(checked, scope_cond, files, ns)  # find duplicated ids and verify the row count
+    stop_watch = disk_watchdog(spark, seen)
+    written = write_s = None  # stay None on a scan-only run
+    try:
+        t0 = time.time()
+        files, checked, scope_cond, valid = load_events(spark, s, ns)
+        dups, read_rows, n_dups, scan_s = key_scan(checked, scope_cond, files, ns)
+        if not ns.scan_only:
+            written, write_s = write_events(spark, ns, valid, dups)
+        total_s = time.time() - t0
+    finally:  # the same cleanup on every path: success, scan-only or a failure
+        stop_watch.set()
+        drop_table(spark)
 
-    if ns.scan_only:  # stop before the expensive write
-        stop_watch.set()  # end the disk guard
-        return record(spark, ns, files, read_rows, n_dups, None,  # record a scan-only run: no rows written,
-                      time.time() - t0, scan_s, None, seen)  # total time, scan time, no write time, disk figures
-
-    written, write_s = write_events(spark, ns, valid, dups)  # write into the throw-away table and count
-    total_s = time.time() - t0  # total measured seconds
-    stop_watch.set()  # end the disk guard
-    spark.sql(f"DROP TABLE IF EXISTS {TABLE} PURGE")  # remove the throw-away table with its files
-    return record(spark, ns, files, read_rows, n_dups, written, total_s, scan_s, write_s, seen)  # record the full run
+    stats = {
+        "files": len(files), "raw_rows_read": read_rows, "duplicate_ids": n_dups, "rows_written": written,
+        "seconds_total": round(total_s, 1), "seconds_key_scan": round(scan_s, 1),
+        "seconds_write": round(write_s, 1) if write_s is not None else None,
+    }
+    return record(spark, ns, s.evidence_dir / "scale" / "scale_test.jsonl", stats, seen)

@@ -10,7 +10,7 @@ from .run import (
 )
 from .scope import (  # scope helpers (used by bench/scale_test.py)
     CONTRACT_BY_KEY,
-    _files_in_arrival_window,
-    _scope_filter,
-    _union,
+    files_in_arrival_window,
+    scope_filter,
+    union_frames,
 )

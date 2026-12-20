@@ -1,8 +1,9 @@
 # Entry script: roll published tables back to a known-good run or tag (kk rollback <run_id>).
 # Only moves main to an earlier snapshot, so it can itself be undone; holds the pipeline lock and is recorded in audit.runs.
 import sys  # gives access to the module search path
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from jobs.rollback_parts.apply import (
     apply_plan,  # moves each table to its planned snapshot

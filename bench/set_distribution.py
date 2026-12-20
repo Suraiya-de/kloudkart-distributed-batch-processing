@@ -2,8 +2,9 @@
 # and the current one (hash, no sort).  Usage: KK_ENV=bench spark-submit bench/set_distribution.py range|hash
 # Refuses to touch any environment but `bench`.
 import sys  # command-line arguments and exit
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the job import the kloudkart package from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from kloudkart import config as C  # settings loader (which environment, which tables)
 from kloudkart.spark import (

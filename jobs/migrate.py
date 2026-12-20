@@ -2,8 +2,9 @@
 # Each migration runs once, is recorded in audit.schema_migrations, and the job holds the pipeline lock.
 import json  # prints the migration results as JSON
 import sys  # gives access to the module search path
+from pathlib import Path  # locates the project folder from this file
 
-sys.path.insert(0, "/home/jovyan/work")  # lets the kloudkart package and the helper packages be imported from the work folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the project folder, so the packages import from anywhere
 
 from kloudkart import (  # command-line helpers and the migration definitions
     cli,
