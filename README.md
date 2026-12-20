@@ -16,7 +16,6 @@ Everything runs on one ordinary machine inside the provided containers
 | [runbooks/recovery.md](runbooks/recovery.md) | On call: did it finish, recover, re-run a month, roll back |
 | [postmortems/](postmortems/) | Incident drills |
 | [improvement.md](improvement.md) | The improvement beyond the brief |
-| [USER_GUIDE.md](USER_GUIDE.md) | How to run the project, step by step |
 | [docs/querying.md](docs/querying.md) | How Adwoa queries the tables (SQL examples, time travel) |
 
 ## Architecture
@@ -49,7 +48,7 @@ leaves `main` exactly as it was; re-running the same command recovers.
 
 ## Running it
 
-See the [user guide](USER_GUIDE.md) for setup and every command.
+Run `.\kk.cmd help` for every command (`kk up`, `kk rebuild`, `kk month YYYY-MM`, `kk status`, `kk maintain`, ...). If a run fails, see [runbooks/recovery.md](runbooks/recovery.md).
 
 ## Repository layout
 
